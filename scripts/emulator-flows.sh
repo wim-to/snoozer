@@ -204,6 +204,10 @@ check_posted() {
     [ $((SECONDS - start)) -ge "$limit" ] && break
     sleep 1
   done
+  # Keep what Android reported, so a failure can be looked into.
+  { echo "== cmd notification list"; adb shell cmd notification list
+    echo "== dumpsys notification --noredact"; adb shell dumpsys notification --noredact; } \
+    > "$OUT/$FLOW-$1-notifications.txt" 2>&1
   result FAIL "$1" "the test notification is not $2 within $limit s"
 }
 
