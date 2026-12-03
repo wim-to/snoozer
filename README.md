@@ -47,7 +47,7 @@ cd snoozer
 | Platform APIs | `NotificationListenerService`, `TileService`, `AutomaticZenRule` (modes), app shortcuts, Locale/Tasker plug-in intents |
 | Build | Gradle 9.8 (Kotlin DSL, version catalog), AGP 9.4, R8 |
 | CI/CD | GitHub Actions: tests, lint and an installable debug APK on every pull request; versioned, signed release APKs; Dependabot |
-| Tests | JUnit 4 (JVM unit tests) |
+| Tests | JUnit 4 (JVM unit tests); emulator tests started by hand (shell script with `adb`, see [Testing](docs/testing.md)) |
 
 ## Quick installation
 
@@ -67,7 +67,7 @@ A single DataStore switch is the source of truth. Every control surface (app, ti
 snoozer/
 ├── .github/            CI and release workflows, PR template, Dependabot
 ├── CLAUDE.md           Rules for Claude Code sessions
-├── scripts/            Release helpers (versioning, keystore secret) with tests
+├── scripts/            Release helpers (versioning, keystore secret) and the emulator tests, with tests
 ├── app/src/main/kotlin/io/github/impca201/snoozer/
 │   ├── SnoozerApp.kt   Application: app scope, repository, cross-surface sync
 │   ├── data/           DataStore repository (switch, settings, snoozed keys)

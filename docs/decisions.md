@@ -1,5 +1,25 @@
 # Technical decisions
 
+## 2026-12-03: Emulator tests, started by hand when a change needs them
+
+Bugs that pass every unit test and still fail on the phone (gestures, a screen that loses its state
+when the phone turns) are found at once on an emulator, so Snoozer gets the same check as the other
+apps (`.github/workflows/emulator.yml`, `docs/testing.md`, "Emulator tests"): the debug APK on an
+Android 14 emulator (Pixel 6), walked through with `adb` and `uiautomator` taps from a shell
+script, with a small, tested Python helper. It covers what is reachable from the app's screens:
+the start screen without notification access, the access guide, Settings, and, after the script
+gives Snoozer notification access (`cmd notification allow_listener`), snoozing and bringing back
+a real notification, plus rotation, dark mode, the largest text and Dutch. Not covered: the
+Quick Settings tile, the launcher shortcut, the Tasker plug-in and the Android 15 mode (the
+emulator runs Android 14); no app code was changed to reach them. Every step keeps a screenshot,
+and the results are pushed to a branch `emulator-results/<branch>` so they can be read on
+GitHub without downloading anything. The owner chose to run it only by hand (Actions → Run
+workflow, or a session starts it), not on every pull request: a run takes 10 to 15 minutes and
+most changes don't need a device. It is not a required status check. No new dependency:
+instrumented or Compose UI tests were rejected because they need AndroidX Test and Compose test
+libraries and are harder for the owner to read than a page of screenshots. Rejected too: running
+it on every pull request (slower pull requests for changes that don't need it).
+
 ## 2026-11-22: Icons: same padding in every app, white background, white details; colour scheme follows the icon
 
 Part of the owner's icon family for all apps. Snoozer goes back to the icon from before the
