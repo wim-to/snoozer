@@ -9,16 +9,19 @@ snoozer/
 │   ├── pull_request_template.md      Plain-language PR description + checklist
 │   └── workflows/
 │       ├── ci.yml                    Script tests, unit tests, lint, debug + release builds, debug APK artifact
+│       ├── emulator.yml              Emulator tests, started by hand (Actions › Emulator tests › Run workflow)
 │       └── release.yml               Release rules → verify signing key → build APK → publish GitHub Release
 ├── CLAUDE.md                         Rules for Claude Code sessions (workflow, never-dos, code rules)
 ├── DESIGN.md                         Visual design: colour, shape, motion
 ├── LICENSE                           Copyright notice: all rights reserved, no open-source licence
 ├── PRIVACY.md                        Privacy policy
-├── scripts/                          Release helpers, shared with the android-app template
+├── scripts/                          Release helpers and emulator tests, shared with the android-app template
 │   ├── release_version.py            Tag parsing, next version, versionCode, "is newer"
 │   ├── decode_keystore.py            Decodes the keystore secret tolerantly, explains failures
 │   ├── VerifySigningKey.java         Checks the key password before the build
-│   └── tests/                        unittest suites for both Python scripts
+│   ├── emulator-flows.sh             Emulator tests: taps through the app with adb, keeps a screenshot per step
+│   ├── emulator_ui.py                Reads uiautomator dumps and writes the results table for the emulator tests
+│   └── tests/                        unittest suites for the Python scripts
 ├── build.bat                         Windows helper: debug | install | test | lint | all | clean
 ├── build.gradle.kts                  Root build: plugin declarations, Kotlin Gradle plugin pin
 ├── settings.gradle.kts               Repositories, single :app module
