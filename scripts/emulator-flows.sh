@@ -224,7 +224,9 @@ check_text mode-unsupported "Requires Android 15 or newer"
 # Follow Bedtime: without the one-time adb setup it says so, and shows the steps.
 scroll_to "Follow Bedtime"
 check_text bedtime "Experimental: only tested on Pixel phones"
-check_text bedtime-status "Setup needed: follow the steps under One-time setup." 10
+# The emulator already allows reading Bedtime, so it says Bedtime is off and keeps the steps folded.
+check_text bedtime-status "Bedtime is off right now." 10
+check_tap open-steps "One-time setup"
 check_text bedtime-steps "Build number seven times"
 check_tap fold-steps "One-time setup"
 check_gone steps-hidden "Build number seven times"
@@ -250,7 +252,9 @@ FLOW=snooze
 adb shell cmd notification allow_listener "$PKG/io.github.impca201.snoozer.service.SnoozeListenerService" > /dev/null
 start_app
 check_text access-granted "Notifications are on" 30
-adb shell cmd notification post -t "Emulator test" emutag "Hello from the emulator tests" > /dev/null
+# The shell needs permission to post a notification on Android 13 and newer.
+adb shell pm grant com.android.shell android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+adb shell cmd notification post -t "Emulator test" emutag "Hello from the emulator tests" > "$OUT/post.txt" 2>&1
 check_shade notification-in-shade present "Hello from the emulator tests"
 # The optional "Snoozing notifications" notification.
 check_tap open-settings "Settings"
@@ -315,7 +319,7 @@ check_tap open-settings "Instellingen"
 check_text settings "Tijdens snoozen" 10
 scroll_to "Bedtijd volgen"
 check_text bedtime "Experimenteel: alleen getest op Pixel-telefoons"
-check_text bedtime-status "Instelling nodig: volg de stappen onder Eenmalige instelling." 10
+check_text bedtime-status "Bedtijd staat nu uit." 10
 adb shell cmd locale set-app-locales "$PKG" --locales ""
 
 # ================================================================== End of the app flows
