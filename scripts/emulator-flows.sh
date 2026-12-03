@@ -191,6 +191,22 @@ check_shade() {
   result FAIL "$1" "the notification \"$3\" is not $2 within $limit s"
 }
 
+# check_posted STEP present|absent TAG [SECONDS]: the test notification posted with TAG is (or is
+# not) among the active notifications (`cmd notification list`), within SECONDS (default 10).
+check_posted() {
+  local start=$SECONDS limit=${4:-10} found
+  while :; do
+    if adb shell cmd notification list | grep -qF "|$3|"; then found=present; else found=absent; fi
+    if [ "$found" = "$2" ]; then
+      result OK "$1" "the test notification is $2 after $((SECONDS - start)) s"
+      return
+    fi
+    [ $((SECONDS - start)) -ge "$limit" ] && break
+    sleep 1
+  done
+  result FAIL "$1" "the test notification is not $2 within $limit s"
+}
+
 # ------------------------------------------------------------------ start (no notification access yet)
 FLOW=start
 start_app
@@ -255,7 +271,7 @@ check_text access-granted "Notifications are on" 30
 # The shell needs permission to post a notification on Android 13 and newer.
 adb shell pm grant com.android.shell android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 adb shell cmd notification post -t "Emulator test" emutag "Hello from the emulator tests" > "$OUT/post.txt" 2>&1
-check_shade notification-in-shade present "Hello from the emulator tests"
+check_posted notification-in-shade present emutag
 # The optional "Snoozing notifications" notification.
 check_tap open-settings "Settings"
 check_tap indicator-on "Show persistent notification" --contains
@@ -263,7 +279,7 @@ back
 rec_start snooze
 check_tap snooze "Snooze"
 check_text snoozed "All notifications snoozed" 10
-check_shade notification-hidden absent "Hello from the emulator tests"
+check_posted notification-hidden absent emutag
 check_shade indicator-shown present "New notifications are put aside until you unsnooze."
 # Turning the phone keeps the state.
 rotate 1
@@ -272,7 +288,7 @@ rotate 0
 check_text portrait-keeps-snoozing "All notifications snoozed"
 check_tap unsnooze "Unsnooze"
 check_text unsnoozed "Notifications are on" 10
-check_shade notification-back present "Hello from the emulator tests" 15
+check_posted notification-back present emutag 15
 check_shade indicator-gone absent "New notifications are put aside until you unsnooze."
 rec_stop snooze
 check_tap reopen-settings "Settings"
