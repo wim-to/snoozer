@@ -274,7 +274,8 @@ start_app
 check_text access-granted "Notifications are on" 30
 # The shell needs permission to post a notification on Android 13 and newer.
 adb shell pm grant com.android.shell android.permission.POST_NOTIFICATIONS 2>/dev/null || true
-adb shell cmd notification post -t "Emulator test" emutag "Hello from the emulator tests" > "$OUT/post.txt" 2>&1
+# One quoted string: adb shell joins its arguments, so a title with a space would otherwise become the tag.
+adb shell "cmd notification post -t 'Emulator test' emutag 'Hello from the emulator tests'" > "$OUT/post.txt" 2>&1
 check_posted notification-in-shade present emutag
 # The optional "Snoozing notifications" notification.
 check_tap open-settings "Settings"
