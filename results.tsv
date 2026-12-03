@@ -1,0 +1,71 @@
+OK	start	opens	shows Notification access needed after 7 s	start-opens.png
+OK	start	explains	shows Grant notification access to start snoozing. after 5 s	start-explains.png
+OK	start	open-guide	tapped Allow access	start-open-guide.png
+OK	start	guide	shows Why is this needed? after 5 s	start-guide.png
+OK	start	how	shows How to enable it after 6 s	start-how.png
+OK	start	privacy	shows Your privacy after 4 s	start-privacy.png
+OK	start	landscape	shows Notification access after 5 s	start-landscape.png
+OK	start	portrait	shows Notification access after 4 s	start-portrait.png
+OK	start	back-home	shows Notification access needed after 5 s	start-back-home.png
+OK	settings	open	tapped Settings	settings-open.png
+OK	settings	title	shows While snoozing after 5 s	settings-title.png
+OK	settings	toast-switch	shows Enable toast notification after 4 s	settings-toast-switch.png
+OK	settings	toast-on	tapped Enable toast notification	settings-toast-on.png
+OK	settings	toast-off	tapped Enable toast notification	settings-toast-off.png
+OK	settings	mode-unsupported	shows Requires Android 15 or newer after 4 s	settings-mode-unsupported.png
+OK	settings	bedtime	shows Experimental: only tested on Pixel phones after 4 s	settings-bedtime.png
+OK	settings	bedtime-status	shows Bedtime is off right now. after 4 s	settings-bedtime-status.png
+OK	settings	open-steps	tapped One-time setup	settings-open-steps.png
+OK	settings	bedtime-steps	shows Build number seven times after 5 s	settings-bedtime-steps.png
+OK	settings	fold-steps	tapped One-time setup	settings-fold-steps.png
+OK	settings	steps-hidden	no longer shows Build number seven times after 5 s	settings-steps-hidden.png
+OK	settings	open-tile	tapped Quick Settings tile	settings-open-tile.png
+OK	settings	tile-steps	shows Swipe down twice from the top of the screen after 4 s	settings-tile-steps.png
+OK	settings	open-tasker-steps	tapped Add the Snoozer action	settings-open-tasker-steps.png
+OK	settings	tasker-steps	shows Plugin after 4 s	settings-tasker-steps.png
+OK	settings	theme-light	tapped Light	settings-theme-light.png
+OK	settings	light-applied	shows Appearance after 4 s	settings-light-applied.png
+OK	settings	theme-dark	tapped Dark	settings-theme-dark.png
+OK	settings	dark-applied	shows Appearance after 4 s	settings-dark-applied.png
+OK	settings	theme-system	tapped System	settings-theme-system.png
+OK	settings	system-applied	shows Appearance after 4 s	settings-system-applied.png
+OK	settings	back-home	shows Notification access needed after 4 s	settings-back-home.png
+OK	snooze	access-granted	shows Notifications are on after 4 s	snooze-access-granted.png
+FAIL	snooze	notification-in-shade	the test notification is not present within 10 s	
+OK	snooze	open-settings	tapped Settings	snooze-open-settings.png
+OK	snooze	indicator-on	tapped Show persistent notification	snooze-indicator-on.png
+OK	snooze	snooze	tapped Snooze	snooze-snooze.png
+OK	snooze	snoozed	shows All notifications snoozed after 4 s	snooze-snoozed.png
+OK	snooze	notification-hidden	the test notification is absent after 0 s	
+OK	snooze	indicator-shown	the notification "New notifications are put aside until you unsnooze." is present after 0 s	
+OK	snooze	landscape-keeps-snoozing	shows All notifications snoozed after 5 s	snooze-landscape-keeps-snoozing.png
+OK	snooze	portrait-keeps-snoozing	shows All notifications snoozed after 5 s	snooze-portrait-keeps-snoozing.png
+OK	snooze	unsnooze	tapped Unsnooze	snooze-unsnooze.png
+OK	snooze	unsnoozed	shows Notifications are on after 4 s	snooze-unsnoozed.png
+FAIL	snooze	notification-back	the test notification is not present within 15 s	
+OK	snooze	indicator-gone	the notification "New notifications are put aside until you unsnooze." is absent after 0 s	
+OK	snooze	reopen-settings	tapped Settings	snooze-reopen-settings.png
+OK	snooze	indicator-off	tapped Show persistent notification	snooze-indicator-off.png
+OK	dark	opens	shows Notifications are on after 4 s	dark-opens.png
+OK	dark	snooze	tapped Snooze	dark-snooze.png
+OK	dark	snoozed	shows All notifications snoozed after 5 s	dark-snoozed.png
+OK	dark	unsnooze	tapped Unsnooze	dark-unsnooze.png
+OK	dark	unsnoozed	shows Notifications are on after 4 s	dark-unsnoozed.png
+OK	large-text	opens	shows Notifications are on after 4 s	large-text-opens.png
+OK	large-text	snooze	tapped Snooze	large-text-snooze.png
+OK	large-text	snoozed	shows All notifications snoozed after 5 s	large-text-snoozed.png
+OK	large-text	unsnooze	tapped Unsnooze	large-text-unsnooze.png
+OK	large-text	unsnoozed	shows Notifications are on after 4 s	large-text-unsnoozed.png
+OK	large-text	open-settings	tapped Settings	large-text-open-settings.png
+OK	large-text	settings	shows While snoozing after 4 s	large-text-settings.png
+OK	dutch	opens	shows Meldingen staan aan after 5 s	dutch-opens.png
+OK	dutch	snooze	tapped Snoozen	dutch-snooze.png
+OK	dutch	snoozed	shows Alle meldingen gesnoozed after 4 s	dutch-snoozed.png
+OK	dutch	unsnooze	tapped Stop snoozen	dutch-unsnooze.png
+OK	dutch	unsnoozed	shows Meldingen staan aan after 4 s	dutch-unsnoozed.png
+OK	dutch	open-settings	tapped Instellingen	dutch-open-settings.png
+OK	dutch	settings	shows Tijdens snoozen after 4 s	dutch-settings.png
+OK	dutch	bedtime	shows Experimenteel: alleen getest op Pixel-telefoons after 4 s	dutch-bedtime.png
+OK	dutch	bedtime-status	shows Bedtijd staat nu uit. after 5 s	dutch-bedtime-status.png
+OK	health	crashes	no crash or freeze in logcat	
+OK	health	running	the app still runs	
