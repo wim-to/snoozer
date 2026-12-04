@@ -28,7 +28,7 @@ Details of each finding (what happens, how it is reached, evidence) are in `docs
 
 # Visual pass
 
-Not done yet.
+Not done on a device: this repository's emulator workflow has no manual start, and adding one is a workflow change for the owner to decide. The code review of the screens found nothing to report.
 
 # Verified sound
 
