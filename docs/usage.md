@@ -47,8 +47,8 @@ Open the cogwheel on the home screen.
 From a computer with [Platform-Tools](https://developer.android.com/tools/releases/platform-tools) and USB debugging on (the screen has a **Copy commands** button):
 
 ```bash
-adb shell pm grant io.github.impca201.snoozer android.permission.DUMP
-adb shell pm grant io.github.impca201.snoozer android.permission.PACKAGE_USAGE_STATS
+adb shell pm grant to.wim.snoozer android.permission.DUMP
+adb shell pm grant to.wim.snoozer android.permission.PACKAGE_USAGE_STATS
 ```
 
 Then tap **Check now** and switch on **Snooze during Bedtime**. The status line reads one of:

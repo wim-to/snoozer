@@ -68,7 +68,7 @@ snoozer/
 ├── .github/            CI and release workflows, PR template, Dependabot
 ├── CLAUDE.md           Rules for Claude Code sessions
 ├── scripts/            Release helpers (versioning, keystore secret) with tests
-├── app/src/main/kotlin/io/github/impca201/snoozer/
+├── app/src/main/kotlin/to/wim/snoozer/
 │   ├── SnoozerApp.kt   Application: app scope, repository, cross-surface sync
 │   ├── data/           DataStore repository (switch, settings, snoozed keys)
 │   ├── service/        Notification listener, persistent notification, mode, toasts

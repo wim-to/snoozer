@@ -1,5 +1,16 @@
 # Technical decisions
 
+## 2026-12-04: The package name is `to.wim.snoozer`
+
+The owner chose `to.wim.snoozer` as the package name, replacing `io.github.impca201.snoozer`. It
+changes the application ID, the code namespace and Kotlin packages, the shortcut action
+(`to.wim.snoozer.action.TOGGLE`) and the Tasker extra (`to.wim.snoozer.extra.COMMAND`). The
+Tasker command ids (`toggle`, …) and the shortcut id stay the same. Android treats the renamed
+app as a new one: versions up to 1.5.9 don't update to it, so the new version is installed
+next to the old one, which is then uninstalled. Settings, notification access, the Tasker
+actions and the Quick Tap choice have to be set up again once. Debug builds become
+`to.wim.snoozer.debug`. The entries below keep the old names as they were at the time.
+
 ## 2026-12-04: No shared DESIGN.md; this app's decisions stay in this app
 
 `DESIGN.md` was a copy of design rules shared with the sibling apps, and choices made while
