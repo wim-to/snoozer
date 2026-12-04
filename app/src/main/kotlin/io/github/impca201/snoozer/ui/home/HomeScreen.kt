@@ -139,7 +139,7 @@ fun HomeScreen(
                     )
                     StatusText(snoozed = active, accessGranted = accessGranted)
                     // Setup needed: the step that makes the toggle work, right under the message
-                    // that asks for it (DESIGN.md, "Empty and setup states").
+                    // that asks for it.
                     AnimatedVisibility(
                         visible = !accessGranted,
                         enter = fadeIn() + expandVertically(),

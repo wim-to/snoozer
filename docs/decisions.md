@@ -1,6 +1,18 @@
 # Technical decisions
 
+## 2026-12-04: No shared DESIGN.md; this app's decisions stay in this app
+
+`DESIGN.md` was a copy of design rules shared with the sibling apps, and choices made while
+working on one app ended up as rules for all of them without the owner noticing. It is removed.
+This app's own design choices are in `docs/design.md`; everything else follows Material 3 (the
+`material-design-3-ui` skill). `CLAUDE.md` gained "Decisions stay in this repository": a choice
+made for this app is never copied into the template or another app, or written down as a rule
+for all apps, unless the owner asks for exactly that. Rejected: keeping a shared design file (it
+turned one app's choices into rules for every app).
+
 ## 2026-11-22: Icons: same padding in every app, white background, white details; colour scheme follows the icon
+
+_Replaced on 2026-12-04: the shared DESIGN.md was removed; see that entry. Kept for history, not as a rule._
 
 Part of the owner's icon family for all apps. Snoozer goes back to the icon from before the
 "bell with a Z" change: the nine-lobed cookie (teal → blue → indigo) with a white bell, now with
@@ -14,6 +26,8 @@ has no plate behind its logo, and the colour scheme already used the icon's midd
 `#3E7BDA` as seed, so it did not change.
 
 ## 2026-11-22: New icon: a bell with a Z
+
+_Replaced on 2026-12-04: the shared DESIGN.md was removed; see that entry. Kept for history, not as a rule._
 
 Part of the owner's icon family for all apps: one meaningful shape with one gradient on a soft
 plate tinted with the app colour, never white. Snoozer's icon is now the bell itself (teal →
@@ -79,17 +93,25 @@ failure would then cost a CI round trip).
 
 ## 2026-10-17: Shared shapes and readable width
 
+_Replaced on 2026-12-04: the shared DESIGN.md was removed; see that entry. Kept for history, not as a rule._
+
 A design review of the sibling apps added shared rules to `DESIGN.md` (reordering, navigation icons, readable width, wording). Snoozer has no lists to reorder, so it leaves `Reorder.kt` out, but it takes `Layout.kt`: the Tasker action screen keeps a readable width on wide windows. Hand-typed corner sizes became the shared tokens: the Tasker command card and the info banners use `AppShapes.Group`, as banners do in every app, and the adb command box uses Material's medium shape. Rejected: nothing else changes on screen.
 
 ## 2026-10-17: Less help text
+
+_Replaced on 2026-12-04: the shared DESIGN.md was removed; see that entry. Kept for history, not as a rule._
 
 The owner found the app over-explanatory; the shared rule is in `DESIGN.md` ("Wording"): help text only says what the screen can't. Removed: the "why Snoozer has no schedules of its own" paragraph in the Tasker section. Shortened: the long mode explanation under "Turn on a mode while snoozing", the home status line ("Tap to snooze all notifications.") and the Dynamic color line. Kept: consequences, privacy notes and setup steps. Rejected: removing every hint (the remaining ones say something the screen doesn't).
 
 ## 2026-10-16: Notification access: a button under the toggle instead of a banner
 
+_Replaced on 2026-12-04: the shared DESIGN.md was removed; see that entry. Kept for history, not as a rule._
+
 Without notification access the home screen showed a red banner at the top and, under the disabled toggle, the same message again. The shared design rules now say a screen that can't work shows what to do in place, not in a banner (`DESIGN.md`, "Empty and setup states"). The banner is gone; the message under the toggle got an "Allow access" button that opens the same guide. Rejected: replacing the toggle with a generic empty state (the toggle is the app's signature and shows what will work once access is given).
 
 ## 2026-10-16: Settings as one list; guide pages without a card per section
+
+_Replaced on 2026-12-04: the shared DESIGN.md was removed; see that entry. Kept for history, not as a rule._
 
 A Material 3 audit (owner's request) found that every setting sat in its own collapsed card, so a
 single switch took two taps to reach. Settings are now one list grouped by section headers, from
@@ -101,6 +123,8 @@ are plain page content, as Material 3 advises against a card around every sectio
 keeping a section per switch (two section headers with one row each).
 
 ## 2026-10-15: Settings screens make room for the keyboard
+
+_Replaced on 2026-12-04: the shared DESIGN.md was removed; see that entry. Kept for history, not as a rule._
 
 The app targets Android 15+ and draws edge to edge, so the system no longer shrinks the screen when the keyboard opens. `SettingsScaffold` (shared design kit, same change in every app) now adds the keyboard to its content insets, so a focused text field scrolls into view instead of hiding behind the keyboard. Rejected: opting out of edge-to-edge (not possible for apps targeting Android 15+).
 
@@ -117,6 +141,8 @@ The owner can't review code and can't always test a pull request on the device r
 The owner chose to publish through GitHub Releases again, as before the Google Play entry below. The Release workflow once more builds a signed APK and attaches it (with the R8 mapping file) to a GitHub Release with the `vX.Y.Z` tag; the Play upload job, the AAB and the `PLAY_SERVICE_ACCOUNT_JSON` secret are no longer used. The signing key stays the one already in the GitHub secrets, so phones that installed a GitHub APK keep updating. Trade-off: the repository is public, so anyone can download the APK. Rejected: keeping Play internal testing (the developer account and its setup are not wanted for now).
 
 ## 2026-10-14: Shared design rules have their master copy in the template
+
+_Replaced on 2026-12-04: the shared DESIGN.md was removed; see that entry. Kept for history, not as a rule._
 
 `DESIGN.md` was kept identical in the three sibling apps by hand, with no single place to start a change, and the copies had drifted (Snoozer was missing the Loading section; the Tracker for Simkl icon row was out of date in two apps). The android-app template (`wimvdon/android-app`) now holds the master copy; each app keeps a full copy so Claude sessions can read the rules without opening another repository, and only its "This app" section is its own. This change also brings Snoozer's copy up to date. Rejected: keeping the file only in the template (sessions in an app would have to fetch it every time) and a shared library for the design kit (a new dependency and more setup than three small apps need). The design kit files (`ui/theme/`) stay in the apps.
 
