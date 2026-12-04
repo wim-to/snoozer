@@ -12,3 +12,21 @@ This app's own design choices. They apply to this app only (see CLAUDE.md, "Deci
   "Notification access needed" under it and an "Allow access" button that opens the guide.
   No banner on top. Snoozer has no lists, so it has no `EmptyState.kt`, `Skeleton.kt` or
   `Reorder.kt`.
+- Grouped look: settings rows sit on tiles in `surfaceContainer` on the lighter page (`surface`).
+  A group has 20dp outer corners, 4dp corners between its tiles, 2dp gaps and 16dp side margins,
+  and never a divider line. Row titles are `titleMedium`; switches show a check when on.
+  The pieces are in `ui/theme/Tiles.kt`, `TopBars.kt` and `SettingsKit.kt`.
+- Screen titles are bold: `titleLarge` is SemiBold in the theme (the home screen's top bar and
+  status line). Settings pages and the notification access guide have a large bold title that
+  shrinks into the bar on scroll, and their Back arrow sits in a round tonal container. Other
+  top-bar icons (the cogwheel) stay plain.
+- Settings is a short list of six rows, each with an icon, in three groups without labels:
+  While snoozing, Mode, Follow Bedtime / Shortcuts, Tasker plugin / Appearance. Under it the app
+  name and version. Each row opens a page with the settings of that subject.
+- The Mode page is about one switch, so that switch is the page's one stand-out element: a pill
+  in `primaryContainer` at the top. When Do Not Disturb access is missing, a notice in
+  `errorContainer` under it says so and opens the system setting. No other page has a pill.
+- The theme is chosen with three connected buttons (System, Light, Dark), not chips or a dropdown.
+- Banners and callouts (the "experimental" note, the guide's cards) have the 20dp group corner.
+  The "Switch greyed out?" card in the guide and the box of choices on the Tasker action screen
+  have the tile colour.

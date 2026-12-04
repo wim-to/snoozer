@@ -1,5 +1,23 @@
 # Technical decisions
 
+## 2026-12-04: Grouped look and settings as pages
+
+The owner liked the look of another app of theirs (grouped rounded tiles, bold titles) and asked
+for it in Snoozer, with Snoozer's own colours and icon. Settings rows now sit on tiles in
+`surfaceContainer` with 20dp outer and 4dp inner corners and 2dp gaps; screen titles are bold; the
+Back button of a settings page and of the access guide sits in a round container; switches show a
+check when on. Settings was one long page of six sections and is now a short list that opens a
+page per subject: While snoozing, Mode, Follow Bedtime, Shortcuts, Tasker plugin and Appearance.
+The back stack holds `Screen`s (a `Destination` or one `SettingsPage`) and is saved as text, so
+an open page survives rotation and process death; a saved text this version does not know is
+skipped instead of crashing. On the Mode page the on/off switch is a pill at the top, and the
+"needs Do Not Disturb access" warning is a notice under it instead of red text in the row. No
+setting was added, removed or renamed, no string changed, and no new library: only stable
+Material 3 components and five small Material icons as drawables. Opening Snoozer from Android's
+Settings › Modes still lands on the Settings list, not on the Mode page. Details are in
+`docs/design.md`. Rejected: the experimental Material 3 Expressive list components, because the
+same look is possible with stable ones.
+
 ## 2026-12-04: No shared DESIGN.md; this app's decisions stay in this app
 
 `DESIGN.md` was a copy of design rules shared with the sibling apps, and choices made while

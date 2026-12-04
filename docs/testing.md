@@ -55,6 +55,8 @@ Test and lint reports are attached to every run as the `reports` artifact, also 
 | `bedtime/BedtimeMonitorTest` | `BedtimeMonitor.adbCommands` | The Settings screen shows these commands; they must name the installed package (`.debug` for test builds) |
 | `bedtime/BedtimeParserTest` | `BedtimeParser` + `ProtoReader` on hand-built protobuf dumps | The dump format is internal to Android; these pin the expected layout and the safety rules |
 | `data/RemoveKeysMigrationTest` | `RemoveKeysMigration` | Data of the removed "Do later" feature (notification texts) is deleted on update, and nothing the app still uses |
+| `ui/ScreenTest` | `Screen`, `SettingsPage` | The open screens are saved as text across rotation and process death; a text from an older or newer version must never crash the app |
+| `ui/theme/TilePositionTest` | `tilePosition` | Which corners of a tile in a group are rounded |
 | `tasker/TaskerContractTest` | `TaskerContract.Command` ids | Ids live inside users' Tasker tasks; renaming one would silently break them |
 
 `BedtimeParserTest` cases:

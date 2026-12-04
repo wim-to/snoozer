@@ -130,7 +130,7 @@ private fun TaskerEditScreen(
             )
             Card(
                 shape = AppShapes.Group,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
             ) {
                 Column(Modifier.selectableGroup().padding(vertical = 8.dp)) {
                     Command.entries.forEach { command ->

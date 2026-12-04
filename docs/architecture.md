@@ -36,7 +36,7 @@ No component calls another to "snooze now". They change state, and the listener 
 | `SnoozeTileService` | `tile/` | Toggleable Quick Settings tile; opens the access guide when access is missing. |
 | `ShortcutActivity` | `shortcut/` | Invisible trampoline behind the launcher shortcut: toggles and shows a toast. |
 | `TaskerEditActivity` / `TaskerFireReceiver` / `TaskerContract` | `tasker/` | Locale plug-in: configure and execute Snooze, Unsnooze or Toggle. |
-| `MainActivity` + `SnoozerNavigation` | `ui/` | Compose UI with an enum back stack (`Home`, `AccessGuide`, `Settings`). |
+| `MainActivity` + `SnoozerNavigation` | `ui/` | Compose UI with a small back stack of `Screen`s: a `Destination` (`Home`, `AccessGuide`, `Settings`) or one `SettingsPage` of Settings. The stack is saved as text, so it survives rotation and process death. |
 
 ## System flow
 

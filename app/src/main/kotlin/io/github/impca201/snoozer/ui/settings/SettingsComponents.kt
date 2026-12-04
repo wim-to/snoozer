@@ -18,10 +18,13 @@ import io.github.impca201.snoozer.ui.theme.AppShapes
 
 /** A small highlighted note, e.g. "experimental" or "only on Pixel". */
 @Composable
-fun InfoBanner(text: String) {
+fun InfoBanner(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
     Row(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.secondaryContainer, AppShapes.Group)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
