@@ -261,7 +261,7 @@ jobs:
   #   permissions:
   #     contents: read
   #   env:
-  #     PACKAGE_NAME: io.github.impca201.snoozer
+  #     PACKAGE_NAME: to.wim.snoozer
   #   steps:
   #     - uses: actions/checkout@v7
   #       with:

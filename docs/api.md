@@ -13,7 +13,7 @@ Implements the [Locale plug-in contract](https://tasker.joaoapps.com/plugins.htm
 | Intent action | `com.twofortyfouram.locale.intent.action.EDIT_SETTING` |
 | Exported | yes |
 | Input | Optional `com.twofortyfouram.locale.intent.extra.BUNDLE` (previous configuration, used to preselect the command; defaults to Snooze) |
-| Output (`RESULT_OK`) | `…extra.BUNDLE` = `{ "io.github.impca201.snoozer.extra.COMMAND": "<id>" }` and `…extra.BLURB` = localized command label |
+| Output (`RESULT_OK`) | `…extra.BUNDLE` = `{ "to.wim.snoozer.extra.COMMAND": "<id>" }` and `…extra.BLURB` = localized command label |
 | Cancel | `RESULT_CANCELED`, nothing stored |
 
 ### Fire: `TaskerFireReceiver`
@@ -22,7 +22,7 @@ Implements the [Locale plug-in contract](https://tasker.joaoapps.com/plugins.htm
 |---|---|
 | Intent action | `com.twofortyfouram.locale.intent.action.FIRE_SETTING` |
 | Exported | yes (hosts must be able to deliver the broadcast) |
-| Input | `com.twofortyfouram.locale.intent.extra.BUNDLE` containing `io.github.impca201.snoozer.extra.COMMAND` |
+| Input | `com.twofortyfouram.locale.intent.extra.BUNDLE` containing `to.wim.snoozer.extra.COMMAND` |
 | Effect | Writes the switch on `appScope` using `goAsync()`, so the write completes after `onReceive` returns |
 
 ### Commands
@@ -39,7 +39,7 @@ Example bundle a host stores:
 
 ```
 com.twofortyfouram.locale.intent.extra.BUNDLE = Bundle {
-    "io.github.impca201.snoozer.extra.COMMAND" = "toggle"
+    "to.wim.snoozer.extra.COMMAND" = "toggle"
 }
 ```
 
@@ -60,8 +60,8 @@ Static shortcut `toggle_snooze` (`res/xml/shortcuts.xml`):
 
 | | |
 |---|---|
-| Target | `io.github.impca201.snoozer.shortcut.ShortcutActivity` |
-| Action | `io.github.impca201.snoozer.action.TOGGLE` |
+| Target | `to.wim.snoozer.shortcut.ShortcutActivity` |
+| Action | `to.wim.snoozer.action.TOGGLE` |
 | Exported | no; only the launcher (with Snoozer's identity) or gesture features such as Pixel Quick Tap can start it |
 | Effect | `toggleSnooze()`, then a toast "snoozed" / "unsnoozed". Without notification access it opens the access guide instead. |
 
@@ -80,7 +80,7 @@ Static shortcut `toggle_snooze` (`res/xml/shortcuts.xml`):
 | `MAIN` / `LAUNCHER` | Home |
 | `android.app.action.AUTOMATIC_ZEN_RULE` (from Settings › Modes › Snoozer) | Settings |
 | `android.service.quicksettings.action.QS_TILE_PREFERENCES` | Home |
-| Internal extra `io.github.impca201.snoozer.extra.DESTINATION` = `Home` / `AccessGuide` / `Settings` | That screen (used by tile, shortcut and notification) |
+| Internal extra `to.wim.snoozer.extra.DESTINATION` = `Home` / `AccessGuide` / `Settings` | That screen (used by tile, shortcut and notification) |
 
 ## Persistent notification action
 

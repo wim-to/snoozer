@@ -7,8 +7,8 @@
         android:shortcutLongLabel="@string/shortcut_toggle_long"
         android:shortcutShortLabel="@string/shortcut_toggle_short">
         <intent
-            android:action="io.github.impca201.snoozer.action.TOGGLE"
-            android:targetClass="io.github.impca201.snoozer.shortcut.ShortcutActivity"
-            android:targetPackage="io.github.impca201.snoozer" />
+            android:action="to.wim.snoozer.action.TOGGLE"
+            android:targetClass="to.wim.snoozer.shortcut.ShortcutActivity"
+            android:targetPackage="to.wim.snoozer" />
     </shortcut>
 </shortcuts>

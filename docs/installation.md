@@ -32,7 +32,7 @@ On Windows, `build.bat` writes `local.properties` from `ANDROID_HOME`, `ANDROID_
 ## 3. Build
 
 ```bash
-./gradlew assembleDebug          # APK: app/build/outputs/apk/debug/app-debug.apk (ID io.github.impca201.snoozer.debug)
+./gradlew assembleDebug          # APK: app/build/outputs/apk/debug/app-debug.apk (ID to.wim.snoozer.debug)
 ```
 
 ```bat
@@ -51,7 +51,7 @@ With USB debugging enabled:
 
 Or open the project in Android Studio and press **Run**.
 
-Debug builds use the application ID `io.github.impca201.snoozer.debug` and the name **Snoozer Dev**, so they install **next to** a released Snoozer with their own data and their own notification access (grant it to "Snoozer Dev"). Uninstall it when you are done.
+Debug builds use the application ID `to.wim.snoozer.debug` and the name **Snoozer Dev**, so they install **next to** a released Snoozer with their own data and their own notification access (grant it to "Snoozer Dev"). Uninstall it when you are done.
 
 To test a pull request without building, open it on GitHub › **Checks** › **CI** › **Artifacts** and install `snoozer-<version>-debug.apk`.
 
@@ -74,11 +74,11 @@ adb shell cmd notification allowed_listeners | grep snoozer
 ## Optional: Follow Bedtime permissions
 
 ```bash
-adb shell pm grant io.github.impca201.snoozer android.permission.DUMP
-adb shell pm grant io.github.impca201.snoozer android.permission.PACKAGE_USAGE_STATS
+adb shell pm grant to.wim.snoozer android.permission.DUMP
+adb shell pm grant to.wim.snoozer android.permission.PACKAGE_USAGE_STATS
 ```
 
-For a debug build, use `io.github.impca201.snoozer.debug`; the Settings screen shows the right commands for the installed build. These survive updates but not reinstalls.
+For a debug build, use `to.wim.snoozer.debug`; the Settings screen shows the right commands for the installed build. These survive updates but not reinstalls.
 
 ## Release builds
 

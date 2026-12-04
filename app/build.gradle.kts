@@ -5,9 +5,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// App identity: the only place to change the package / application ID. It is already
-// released, so it must never change (phones would treat it as a different app).
-val appId = "io.github.impca201.snoozer"
+// App identity: the only place to change the package / application ID. Changing it makes
+// phones treat the app as a different one (no update over the old install, settings start
+// fresh), so don't change it again. See docs/decisions.md, 2026-12-04.
+val appId = "to.wim.snoozer"
 
 // Versioning
 //  - Release builds: the release workflow passes -PappVersionName=X.Y.Z and
