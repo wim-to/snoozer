@@ -43,9 +43,9 @@ import to.wim.snoozer.ui.theme.Motion
 import kotlinx.coroutines.launch
 
 private val BackStackSaver =
-    listSaver<SnapshotStateList<Destination>, String>(
-        save = { stack -> stack.map { it.name } },
-        restore = { names -> names.map(Destination::valueOf).toMutableStateList() },
+    listSaver<SnapshotStateList<Screen>, String>(
+        save = { stack -> stack.map { it.encode() } },
+        restore = { texts -> Screen.decodeStack(texts).toMutableStateList() },
     )
 
 @Composable
@@ -102,10 +102,10 @@ fun SnoozerNavigation(
         }
     }
 
-    val backStack = rememberSaveable(saver = BackStackSaver) { mutableStateListOf(Destination.Home) }
+    val backStack = rememberSaveable(saver = BackStackSaver) { mutableStateListOf(Screen.Home) }
 
-    fun push(destination: Destination) {
-        if (backStack.last() != destination) backStack.add(destination)
+    fun push(screen: Screen) {
+        if (backStack.last() != screen) backStack.add(screen)
     }
 
     fun pop() {
@@ -117,7 +117,7 @@ fun SnoozerNavigation(
             if (requested == Destination.Home) {
                 while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
             } else {
-                push(requested)
+                push(Screen(requested))
             }
             onRequestHandled()
         }
@@ -129,11 +129,11 @@ fun SnoozerNavigation(
     AnimatedContent(
         targetState = backStack.last(),
         transitionSpec = {
-            Motion.sharedAxisX(forward = targetState.ordinal > initialState.ordinal, offsetPx = axisOffset)
+            Motion.sharedAxisX(forward = targetState.depth > initialState.depth, offsetPx = axisOffset)
         },
         label = "screen",
-    ) { destination ->
-        when (destination) {
+    ) { screen ->
+        when (screen.destination) {
             Destination.Home -> {
                 HomeScreen(
                     snoozed = snoozed == true,
@@ -142,8 +142,8 @@ fun SnoozerNavigation(
                         app.appScope.launch { repository.setSnoozeEnabled(enabled) }
                         if (enabled && indicatorEnabled) ensureCanPostNotifications(fromSettingsItem = false)
                     },
-                    onOpenAccessGuide = { push(Destination.AccessGuide) },
-                    onOpenSettings = { push(Destination.Settings) },
+                    onOpenAccessGuide = { push(Screen(Destination.AccessGuide)) },
+                    onOpenSettings = { push(Screen.Settings) },
                 )
             }
 
@@ -155,6 +155,8 @@ fun SnoozerNavigation(
                 // One fresh Bedtime reading so the status line is current.
                 LaunchedEffect(Unit) { app.appScope.launch { BedtimeMonitor.read(app) } }
                 SettingsScreen(
+                    page = screen.page,
+                    onOpenPage = { push(Screen.page(it)) },
                     state =
                         SettingsState(
                             toastEnabled = toastEnabled,

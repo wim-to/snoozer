@@ -23,24 +23,25 @@ Snoozing survives app restarts and phone reboots. After a reboot, unsnoozing sti
 
 | Surface | How to set it up | Behaviour |
 |---|---|---|
-| **Quick Settings tile** | Settings › Shortcuts › **Add tile** (Android 13+), or edit Quick Settings manually | Tap toggles; subtitle shows the state; long-press opens the app |
+| **Quick Settings tile** | Settings › Shortcuts › Quick Settings tile › **Add tile** (Android 13+), or edit Quick Settings manually | Tap toggles; subtitle shows the state; long-press opens the app |
 | **Launcher shortcut** | Long-press the Snoozer icon; drag **Toggle** to the home screen if wanted | Toggles and shows a short toast |
 | **Pixel Quick Tap** | Settings › System › Gestures › **Quick Tap to start actions** › **Open app**, then the settings icon next to Snoozer › pick the toggle shortcut | Double-tap the back of the phone to toggle |
-| **Persistent notification** | Settings › **Persistent notification** | **Unsnooze** button while snoozing |
+| **Persistent notification** | Settings › While snoozing › **Show persistent notification** | **Unsnooze** button while snoozing |
 | **Tasker and similar apps** | See [Automation](#automation) | Snooze, Unsnooze or Toggle from any task |
 
 ## Settings
 
-Open the cogwheel on the home screen.
+Open the cogwheel on the home screen. Settings is a short list; each row opens its own page.
 
-| Setting | Default | Effect |
-|---|---|---|
-| **Toast notification** | Off | "Notification from *app* snoozed" each time something is snoozed. Bursts are merged ("Notifications from 3 apps snoozed"). |
-| **Persistent notification** | Off | Silent ongoing notification with status-bar icon and **Unsnooze** while snoozing. Asks for notification permission on Android 13+. If swiped away, it comes back. |
-| **Mode** (Android 15+) | Off | Turns on a system mode named "Snoozer" (or a custom name) while snoozing. Needs Do Not Disturb access. Configure its effects under Android **Settings › Modes**. Switching it off deletes the mode. |
-| **Follow Bedtime** (experimental) | Off | Snoozes when Pixel Bedtime starts and unsnoozes when it ends. Needs the one-time adb setup below. |
-| **Shortcuts** | | Add the tile, and a guide for the launcher shortcut |
-| **Tasker plugin** | | Setup steps and links |
+| Page | Setting | Default | Effect |
+|---|---|---|---|
+| **While snoozing** | **Toast notification** | Off | "Notification from *app* snoozed" each time something is snoozed. Bursts are merged ("Notifications from 3 apps snoozed"). |
+| **While snoozing** | **Persistent notification** | Off | Silent ongoing notification with status-bar icon and **Unsnooze** while snoozing. Asks for notification permission on Android 13+. If swiped away, it comes back. |
+| **Mode** | **Mode** (Android 15+) | Off | Turns on a system mode named "Snoozer" (or a custom name) while snoozing. Needs Do Not Disturb access. Configure its effects under Android **Settings › Modes**. Switching it off deletes the mode. |
+| **Follow Bedtime** | **Follow Bedtime** (experimental) | Off | Snoozes when Pixel Bedtime starts and unsnoozes when it ends. Needs the one-time adb setup below. |
+| **Shortcuts** | | | Add the tile, and a guide for the launcher shortcut |
+| **Tasker plugin** | | | Setup steps and links |
+| **Appearance** | **Theme**, **Dynamic color** | System, off | Light or dark, and colors from your wallpaper (Android 12+) |
 
 ### Follow Bedtime setup
 

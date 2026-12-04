@@ -77,7 +77,7 @@ fun AccessGuideScreen(
                     title = stringResource(R.string.guide_access_restricted_title),
                     text = stringResource(R.string.guide_access_restricted_body),
                     iconRes = R.drawable.ic_info,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     actions = {
                         OutlinedButton(

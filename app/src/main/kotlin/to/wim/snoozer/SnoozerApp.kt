@@ -42,7 +42,7 @@ class SnoozerApp : Application() {
             combine(
                 repository.snoozeEnabled.filterNotNull(),
                 repository.indicatorEnabled,
-                repository.modeEnabled,
+                repository.modeSettings.filterNotNull(),
             ) { _, _, _ -> }
                 .collect { refreshSnoozeCues() }
         }
@@ -70,11 +70,13 @@ class SnoozerApp : Application() {
      */
     fun refreshSnoozeCues() {
         SnoozeIndicator.update(this, indicatorWanted())
+        // Until the settings are read, leave the mode as it is (see SnoozeRepository.modeSettings).
+        val (modeEnabled, modeName) = repository.modeSettings.value ?: return
         SnoozeMode.apply(
             this,
-            enabled = repository.modeEnabled.value,
+            enabled = modeEnabled,
             active = repository.snoozeEnabled.value == true && NotificationAccess.isGranted(this),
-            name = repository.modeName.value,
+            name = modeName,
         )
     }
 

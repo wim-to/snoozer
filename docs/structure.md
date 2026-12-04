@@ -57,13 +57,13 @@ snoozer/
         │   │   ├── tile/
         │   │   │   └── SnoozeTileService.kt
         │   │   └── ui/
-        │   │       ├── Destination.kt         Home | AccessGuide | Settings
+        │   │       ├── Destination.kt         Destination, SettingsPage and Screen (a back stack entry)
         │   │       ├── MainActivity.kt        Intent → destination routing
         │   │       ├── SnoozerNavigation.kt   Back stack, permission requests, screen wiring
         │   │       ├── guide/                 Notification access guide + shared guide widgets
         │   │       ├── home/                  Snooze toggle, glow, expressive shapes
-        │   │       ├── settings/              Settings screen: one list of sections
-        │   │       └── theme/                 Material 3 theme, dynamic colour, shapes, motion, settings kit
+        │   │       ├── settings/              Settings: a list of pages, and each page
+        │   │       └── theme/                 Material 3 theme, dynamic colour, shapes, motion, tiles and settings kit
         │   └── res/
         │       ├── drawable/                  Vector icons (launcher, tile, settings)
         │       ├── mipmap-anydpi/             Adaptive launcher icons

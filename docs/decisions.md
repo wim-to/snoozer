@@ -1,8 +1,26 @@
 # Technical decisions
 
+## 2026-12-04: Grouped look and settings as pages
+
+The owner liked the look of another app of theirs (grouped rounded tiles, bold titles) and asked
+for it in Snoozer, with Snoozer's own colours and icon. Settings rows now sit on tiles in
+`surfaceContainer` with 20dp outer and 4dp inner corners and 2dp gaps; screen titles are bold; the
+Back button of a settings page and of the access guide sits in a round container; switches show a
+check when on. Settings was one long page of six sections and is now a short list that opens a
+page per subject: While snoozing, Mode, Follow Bedtime, Shortcuts, Tasker plugin and Appearance.
+The back stack holds `Screen`s (a `Destination` or one `SettingsPage`) and is saved as text, so
+an open page survives rotation and process death; a saved text this version does not know is
+skipped instead of crashing. On the Mode page the on/off switch is a pill at the top, and the
+"needs Do Not Disturb access" warning is a notice under it instead of red text in the row. No
+setting was added, removed or renamed, no string changed, and no new library: only stable
+Material 3 components and five small Material icons as drawables. Opening Snoozer from Android's
+Settings › Modes still lands on the Settings list, not on the Mode page. Details are in
+`docs/design.md`. Rejected: the experimental Material 3 Expressive list components, because the
+same look is possible with stable ones.
+
 ## 2026-12-04: The package name is `to.wim.snoozer`
 
-The owner chose `to.wim.snoozer` as the package name, replacing `io.github.impca201.snoozer`. It
+The owner chose `to.wim.snoozer` as the package name, replacing `to.wim.snoozer`. It
 changes the application ID, the code namespace and Kotlin packages, the shortcut action
 (`to.wim.snoozer.action.TOGGLE`) and the Tasker extra (`to.wim.snoozer.extra.COMMAND`). The
 Tasker command ids (`toggle`, …) and the shortcut id stay the same. Android treats the renamed
@@ -72,7 +90,7 @@ moves the home screen behind any task whose first intent has `FLAG_ACTIVITY_NEW_
 FLAG_ACTIVITY_TASK_ON_HOME` the moment that task starts, so the relay's own task already put home
 in between. Only a shortcut that never gets `TASK_ON_HOME` avoids this: a dynamic shortcut
 published with `ShortcutManager` (`Shortcuts.publish`, id `snooze_toggle`, same action
-`io.github.impca201.snoozer.action.TOGGLE`). `ShortcutActionActivity` and both copies of
+`to.wim.snoozer.action.TOGGLE`). `ShortcutActionActivity` and both copies of
 `res/xml/shortcuts.xml` are removed. Open question: the first try (PR #47) could not be chosen in
 Quick Tap; the app now has to be opened once after installing so the shortcut exists before
 picking it. Rejected: a usage-access permission to bring the previous app back.

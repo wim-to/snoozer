@@ -3,6 +3,7 @@ package to.wim.snoozer.ui.theme
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -11,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import to.wim.snoozer.data.ThemeMode
 import to.wim.snoozer.snoozerApp
@@ -93,6 +95,10 @@ private val DarkColors =
         surfaceContainerHighest = Color(0xFF343538),
     )
 
+// Screen titles (top bars, the status on the home screen) are bold.
+private val AppTypography: Typography =
+    Typography().run { copy(titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold)) }
+
 @Composable
 fun SnoozerTheme(
     mode: ThemeMode = ThemeMode.System,
@@ -114,7 +120,7 @@ fun SnoozerTheme(
             else -> LightColors
         }
     SystemBarsFollowTheme(dark)
-    MaterialTheme(colorScheme = colors, content = content)
+    MaterialTheme(colorScheme = colors, typography = AppTypography, content = content)
 }
 
 /** [SnoozerTheme] with the user's theme settings. Draws nothing until they're read (a few ms). */

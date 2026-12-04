@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -50,14 +51,18 @@ import to.wim.snoozer.bedtime.BedtimeMonitor
 import to.wim.snoozer.data.Appearance
 import to.wim.snoozer.data.ThemeMode
 import to.wim.snoozer.tile.SnoozeTileService
+import to.wim.snoozer.ui.SettingsPage
 import to.wim.snoozer.ui.theme.AppearanceSettings
 import to.wim.snoozer.ui.theme.ExpandableSetting
+import to.wim.snoozer.ui.theme.MainSwitch
 import to.wim.snoozer.ui.theme.SettingItem
 import to.wim.snoozer.ui.theme.SettingsBlock
 import to.wim.snoozer.ui.theme.SettingsFooter
+import to.wim.snoozer.ui.theme.SettingsNotice
 import to.wim.snoozer.ui.theme.SettingsScaffold
 import to.wim.snoozer.ui.theme.SettingsSection
 import to.wim.snoozer.ui.theme.SwitchSetting
+import to.wim.snoozer.ui.theme.TileDefaults
 import to.wim.snoozer.ui.theme.rememberAppVersion
 import to.wim.snoozer.ui.guide.ButtonIconSpacing
 import to.wim.snoozer.ui.guide.NumberedSteps
@@ -65,11 +70,28 @@ import android.graphics.drawable.Icon as PlatformIcon
 
 private const val TASKER_PACKAGE = "net.dinglisch.android.taskerm"
 
-/** Everything that can be configured or set up, as one list of sections. */
+/**
+ * Settings: a short list of pages when [page] is null, otherwise that page with the settings of
+ * one subject.
+ */
 @Composable
 fun SettingsScreen(
+    page: SettingsPage?,
+    onOpenPage: (SettingsPage) -> Unit,
     state: SettingsState,
     actions: SettingsActions,
+    onBack: () -> Unit,
+) {
+    if (page == null) {
+        SettingsList(onOpenPage = onOpenPage, onBack = onBack)
+    } else {
+        SettingsPageScreen(page = page, state = state, actions = actions, onBack = onBack)
+    }
+}
+
+@Composable
+private fun SettingsList(
+    onOpenPage: (SettingsPage) -> Unit,
     onBack: () -> Unit,
 ) {
     SettingsScaffold(
@@ -77,17 +99,89 @@ fun SettingsScreen(
         backLabel = stringResource(R.string.action_back),
         onBack = onBack,
     ) {
-        item(key = "snoozing") { SnoozingSection(state, actions) }
-        item(key = "mode") { ModeSection(state, actions) }
-        item(key = "bedtime") { BedtimeSection(state, actions) }
-        item(key = "shortcuts") { ShortcutsSection() }
-        item(key = "tasker") { TaskerSection() }
-        item(key = "appearance") { AppearanceSection(state, actions) }
+        item(key = "snoozing") {
+            SettingsSection(title = null) {
+                PageRow(SettingsPage.Snoozing, onOpenPage)
+                PageRow(SettingsPage.Mode, onOpenPage)
+                PageRow(SettingsPage.Bedtime, onOpenPage)
+            }
+        }
+        item(key = "automation") {
+            SettingsSection(title = null) {
+                PageRow(SettingsPage.Shortcuts, onOpenPage)
+                PageRow(SettingsPage.Tasker, onOpenPage)
+            }
+        }
+        item(key = "app") {
+            SettingsSection(title = null) {
+                PageRow(SettingsPage.Appearance, onOpenPage)
+            }
+        }
         item(key = "footer") {
             SettingsFooter("${stringResource(R.string.app_name)} ${rememberAppVersion()}")
         }
     }
 }
+
+@Composable
+private fun PageRow(
+    page: SettingsPage,
+    onOpenPage: (SettingsPage) -> Unit,
+) {
+    SettingItem(
+        title = stringResource(page.titleRes()),
+        summary = null,
+        icon = painterResource(page.iconRes()),
+        onClick = { onOpenPage(page) },
+    )
+}
+
+@Composable
+private fun SettingsPageScreen(
+    page: SettingsPage,
+    state: SettingsState,
+    actions: SettingsActions,
+    onBack: () -> Unit,
+) {
+    SettingsScaffold(
+        title = stringResource(page.titleRes()),
+        backLabel = stringResource(R.string.action_back),
+        onBack = onBack,
+    ) {
+        item(key = page.name) {
+            when (page) {
+                SettingsPage.Snoozing -> SnoozingPage(state, actions)
+                SettingsPage.Mode -> ModePage(state, actions)
+                SettingsPage.Bedtime -> BedtimePage(state, actions)
+                SettingsPage.Shortcuts -> ShortcutsPage()
+                SettingsPage.Tasker -> TaskerPage()
+                SettingsPage.Appearance -> AppearancePage(state, actions)
+            }
+        }
+    }
+}
+
+@StringRes
+private fun SettingsPage.titleRes(): Int =
+    when (this) {
+        SettingsPage.Snoozing -> R.string.section_snoozing
+        SettingsPage.Mode -> R.string.section_mode
+        SettingsPage.Bedtime -> R.string.section_bedtime
+        SettingsPage.Shortcuts -> R.string.guide_shortcuts_title
+        SettingsPage.Tasker -> R.string.guide_tasker_title
+        SettingsPage.Appearance -> R.string.section_appearance
+    }
+
+@DrawableRes
+private fun SettingsPage.iconRes(): Int =
+    when (this) {
+        SettingsPage.Snoozing -> R.drawable.ic_notifications_paused
+        SettingsPage.Mode -> R.drawable.ic_do_not_disturb_on
+        SettingsPage.Bedtime -> R.drawable.ic_bedtime
+        SettingsPage.Shortcuts -> R.drawable.ic_widgets
+        SettingsPage.Tasker -> R.drawable.ic_bolt
+        SettingsPage.Appearance -> R.drawable.ic_palette
+    }
 
 data class SettingsState(
     val toastEnabled: Boolean,
@@ -116,11 +210,11 @@ class SettingsActions(
 )
 
 @Composable
-private fun AppearanceSection(
+private fun AppearancePage(
     state: SettingsState,
     actions: SettingsActions,
 ) {
-    SettingsSection(title = stringResource(R.string.section_appearance)) {
+    SettingsSection(title = null) {
         AppearanceSettings(
             themeLabel = stringResource(R.string.setting_theme_title),
             themeOptions = ThemeMode.entries.map { stringResource(it.labelRes()) },
@@ -145,11 +239,11 @@ private fun ThemeMode.labelRes(): Int =
 
 /** What Snoozer shows while it is snoozing. */
 @Composable
-private fun SnoozingSection(
+private fun SnoozingPage(
     state: SettingsState,
     actions: SettingsActions,
 ) {
-    SettingsSection(title = stringResource(R.string.section_snoozing)) {
+    SettingsSection(title = null) {
         SwitchSetting(
             title = stringResource(R.string.setting_toast_title),
             summary = stringResource(R.string.setting_toast_summary),
@@ -167,27 +261,36 @@ private fun SnoozingSection(
     }
 }
 
+/** The page is about one switch (the mode on or off); its name and the link depend on it. */
 @Composable
-private fun ModeSection(
+private fun ModePage(
     state: SettingsState,
     actions: SettingsActions,
 ) {
     val appName = stringResource(R.string.app_name)
     val displayName = state.modeName.ifBlank { appName }
-    SettingsSection(title = stringResource(R.string.section_mode)) {
-        SwitchSetting(
-            title = stringResource(R.string.setting_mode_title),
-            summary =
-                stringResource(
-                    if (state.modeSupported) R.string.setting_mode_summary else R.string.setting_mode_unsupported,
-                ),
-            checked = state.modeSupported && state.modeEnabled,
-            enabled = state.modeSupported,
-            onCheckedChange = actions.onModeEnabledChange,
-            warning = if (state.modeSupported && state.modeBlocked) stringResource(R.string.setting_mode_blocked) else null,
-            onWarningClick = { actions.onModeEnabledChange(true) },
+    MainSwitch(
+        title = stringResource(R.string.setting_mode_title),
+        summary =
+            stringResource(
+                if (state.modeSupported) R.string.setting_mode_summary else R.string.setting_mode_unsupported,
+            ),
+        checked = state.modeSupported && state.modeEnabled,
+        enabled = state.modeSupported,
+        onCheckedChange = actions.onModeEnabledChange,
+        modifier = Modifier.padding(top = 12.dp),
+    )
+    if (state.modeSupported && state.modeBlocked) {
+        SettingsNotice(
+            icon = painterResource(R.drawable.ic_info),
+            title = stringResource(R.string.setting_mode_blocked),
+            text = null,
+            onClick = { actions.onModeEnabledChange(true) },
+            modifier = Modifier.padding(top = 12.dp),
         )
-        if (state.modeSupported) {
+    }
+    if (state.modeSupported) {
+        SettingsSection(title = null) {
             SettingsBlock {
                 ModeNameField(current = displayName, onSave = actions.onModeNameSave)
                 SectionText(stringResource(R.string.setting_mode_details))
@@ -230,14 +333,17 @@ private fun ModeNameField(
 private const val MAX_MODE_NAME_LENGTH = 40
 
 @Composable
-private fun BedtimeSection(
+private fun BedtimePage(
     state: SettingsState,
     actions: SettingsActions,
 ) {
     val context = LocalContext.current
     val commands = BedtimeMonitor.adbCommands(context.packageName).joinToString("\n")
-    SettingsSection(title = stringResource(R.string.section_bedtime)) {
-        SettingsBlock { InfoBanner(stringResource(R.string.bedtime_experimental)) }
+    InfoBanner(
+        text = stringResource(R.string.bedtime_experimental),
+        modifier = Modifier.padding(start = TileDefaults.Margin, end = TileDefaults.Margin, top = 12.dp),
+    )
+    SettingsSection(title = null) {
         SwitchSetting(
             title = stringResource(R.string.setting_bedtime_title),
             summary = null,
@@ -313,14 +419,14 @@ private fun copyToClipboard(
 }
 
 @Composable
-private fun ShortcutsSection() {
+private fun ShortcutsPage() {
     val context = LocalContext.current
     val appName = stringResource(R.string.app_name)
     val tileName = stringResource(R.string.tile_label)
     val shortcutName = stringResource(R.string.shortcut_toggle_short)
     var addResult by rememberSaveable { mutableStateOf<Int?>(null) }
 
-    SettingsSection(title = stringResource(R.string.guide_shortcuts_title)) {
+    SettingsSection(title = null) {
         SettingsBlock { SectionText(stringResource(R.string.guide_shortcuts_intro)) }
         ExpandableSetting(key = "shortcuts-tile", title = stringResource(R.string.guide_tile_title)) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -365,12 +471,12 @@ private fun ShortcutsSection() {
 }
 
 @Composable
-private fun TaskerSection() {
+private fun TaskerPage() {
     val context = LocalContext.current
     val appName = stringResource(R.string.app_name)
     val taskerLaunchIntent = remember(context) { context.packageManager.getLaunchIntentForPackage(TASKER_PACKAGE) }
 
-    SettingsSection(title = stringResource(R.string.guide_tasker_title)) {
+    SettingsSection(title = null) {
         SettingsBlock {
             SectionText(stringResource(R.string.guide_tasker_intro, appName))
         }
