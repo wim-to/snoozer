@@ -94,6 +94,17 @@ class SnoozeRepository(
             .distinctUntilChanged()
             .stateIn(scope, SharingStarted.Eagerly, "")
 
+    /**
+     * The mode switch and name together, null until the settings file has been read. What applies
+     * the mode waits for this: acting on the not-yet-loaded "off" would delete the user's mode,
+     * with everything they set up in it, each time the app starts.
+     */
+    val modeSettings: StateFlow<Pair<Boolean, String>?> =
+        settings
+            .map { (it[MODE_ENABLED] ?: false) to it[MODE_NAME].orEmpty() }
+            .distinctUntilChanged()
+            .stateIn(scope, SharingStarted.Eagerly, null)
+
     suspend fun setModeName(name: String) {
         settingsStore.edit { it[MODE_NAME] = name.trim() }
     }
