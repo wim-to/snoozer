@@ -18,6 +18,17 @@ Settings › Modes still lands on the Settings list, not on the Mode page. Detai
 `docs/design.md`. Rejected: the experimental Material 3 Expressive list components, because the
 same look is possible with stable ones.
 
+## 2026-12-04: The package name is `to.wim.snoozer`
+
+The owner chose `to.wim.snoozer` as the package name, replacing `to.wim.snoozer`. It
+changes the application ID, the code namespace and Kotlin packages, the shortcut action
+(`to.wim.snoozer.action.TOGGLE`) and the Tasker extra (`to.wim.snoozer.extra.COMMAND`). The
+Tasker command ids (`toggle`, …) and the shortcut id stay the same. Android treats the renamed
+app as a new one: versions up to 1.5.9 don't update to it, so the new version is installed
+next to the old one, which is then uninstalled. Settings, notification access, the Tasker
+actions and the Quick Tap choice have to be set up again once. Debug builds become
+`to.wim.snoozer.debug`. The entries below keep the old names as they were at the time.
+
 ## 2026-12-04: No shared DESIGN.md; this app's decisions stay in this app
 
 `DESIGN.md` was a copy of design rules shared with the sibling apps, and choices made while
@@ -79,7 +90,7 @@ moves the home screen behind any task whose first intent has `FLAG_ACTIVITY_NEW_
 FLAG_ACTIVITY_TASK_ON_HOME` the moment that task starts, so the relay's own task already put home
 in between. Only a shortcut that never gets `TASK_ON_HOME` avoids this: a dynamic shortcut
 published with `ShortcutManager` (`Shortcuts.publish`, id `snooze_toggle`, same action
-`io.github.impca201.snoozer.action.TOGGLE`). `ShortcutActionActivity` and both copies of
+`to.wim.snoozer.action.TOGGLE`). `ShortcutActionActivity` and both copies of
 `res/xml/shortcuts.xml` are removed. Open question: the first try (PR #47) could not be chosen in
 Quick Tap; the app now has to be opened once after installing so the shortcut exists before
 picking it. Rejected: a usage-access permission to bring the previous app back.

@@ -32,7 +32,7 @@ snoozer/
         ├── debug/res/                    Debug build only: "Snoozer Dev" name, shortcut for the .debug ID
         ├── main/
         │   ├── AndroidManifest.xml
-        │   ├── kotlin/io/github/impca201/snoozer/
+        │   ├── kotlin/to/wim/snoozer/
         │   │   ├── SnoozerApp.kt
         │   │   ├── bedtime/
         │   │   │   ├── BedtimeMonitor.kt      Runs dumpsys, publishes status
@@ -70,7 +70,7 @@ snoozer/
         │       ├── values/ values-night/      Colours, themes, English strings
         │       ├── values-{nl,fr,de,es,it}/   Translations
         │       └── xml/                       Shortcuts, backup rules (the locale list is generated)
-        └── test/kotlin/io/github/impca201/snoozer/
+        └── test/kotlin/to/wim/snoozer/
             ├── bedtime/BedtimeMonitorTest.kt
             ├── bedtime/BedtimeParserTest.kt
             ├── data/RemoveKeysMigrationTest.kt
