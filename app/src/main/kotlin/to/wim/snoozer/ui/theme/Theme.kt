@@ -2,7 +2,8 @@ package to.wim.snoozer.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -120,7 +121,11 @@ fun SnoozerTheme(
             else -> LightColors
         }
     SystemBarsFollowTheme(dark)
-    MaterialTheme(colorScheme = colors, typography = AppTypography, content = content)
+    // Material 3 Expressive (2026-12-05, owner's choice for all Android apps): its springier motion
+    // for buttons, switches, menus and sheets. Page transitions keep their own shared axis.
+    MaterialExpressiveTheme(
+        motionScheme = MotionScheme.expressive(),
+        colorScheme = colors, typography = AppTypography, content = content)
 }
 
 /** [SnoozerTheme] with the user's theme settings. Draws nothing until they're read (a few ms). */

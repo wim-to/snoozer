@@ -1,5 +1,19 @@
 # Technical decisions
 
+## 2026-12-05: Material 3 Expressive, experimental APIs included
+
+- The owner's choice, for all of the owner's Android apps: use the newest Material 3 Expressive components,
+  experimental ones included. This replaces the kit's earlier rule of stable Compose Material 3 APIs
+  only.
+- Compose BOM 2026.09.00 → 2026.12.00 (Material3 1.4.0 → 1.5.0, the first stable release with the
+  Expressive components, behind `@ExperimentalMaterial3ExpressiveApi`), and compileSdk 37 → 37.2,
+  which the new Compose needs (targetSdk and minSdk stay).
+- The theme is `MaterialExpressiveTheme` with `MotionScheme.expressive()`.
+- Every one-of-a-few choice is the connected button group (`ui/theme/ConnectedChoice.kt`,
+  `ToggleButton` with the connected shapes) instead of the segmented button.
+- Risk accepted: experimental APIs may change name in a later Compose update; CI catches that at the
+  update.
+
 ## 2026-12-05: Subtext under settings rows
 
 The owner approved one rule for the text under settings rows, following Android's settings pattern
