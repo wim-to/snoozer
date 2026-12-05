@@ -3,7 +3,9 @@ package to.wim.snoozer.ui.guide
 import android.os.Build
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -61,8 +63,9 @@ fun AccessGuideScreen(
                     Button(
                         onClick = { NotificationAccess.openSettings(context) },
                         modifier = Modifier.fillMaxWidth(),
+                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                     ) {
-                        Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null)
+                        Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                         Text(
                             text = stringResource(R.string.guide_access_open_settings),
                             modifier = Modifier.padding(start = ButtonIconSpacing),

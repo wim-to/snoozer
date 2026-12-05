@@ -16,11 +16,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -55,9 +57,11 @@ import to.wim.snoozer.ui.SettingsPage
 import to.wim.snoozer.ui.theme.AppearanceSettings
 import to.wim.snoozer.ui.theme.ExpandableSetting
 import to.wim.snoozer.ui.theme.MainSwitch
+import to.wim.snoozer.ui.theme.QuickSettingsIllustration
 import to.wim.snoozer.ui.theme.SettingItem
 import to.wim.snoozer.ui.theme.SettingsBlock
 import to.wim.snoozer.ui.theme.SettingsFooter
+import to.wim.snoozer.ui.theme.SettingsInfo
 import to.wim.snoozer.ui.theme.SettingsNotice
 import to.wim.snoozer.ui.theme.SettingsScaffold
 import to.wim.snoozer.ui.theme.SettingsSection
@@ -317,7 +321,6 @@ private fun ModePage(
         SettingsSection(title = null) {
             SettingsBlock {
                 ModeNameField(current = displayName, onSave = actions.onModeNameSave)
-                SectionText(stringResource(R.string.setting_mode_details))
             }
             if (state.modeEnabled && !state.modeBlocked) {
                 SettingItem(
@@ -328,6 +331,7 @@ private fun ModePage(
                 )
             }
         }
+        SettingsInfo(stringResource(R.string.setting_mode_details))
     }
 }
 
@@ -450,6 +454,7 @@ private fun ShortcutsPage() {
     val shortcutName = stringResource(R.string.shortcut_toggle_short)
     var addResult by rememberSaveable { mutableStateOf<Int?>(null) }
 
+    QuickSettingsIllustration(icon = painterResource(R.drawable.ic_tile))
     SettingsSection(title = null) {
         SettingsBlock { SectionText(stringResource(R.string.guide_shortcuts_intro)) }
         ExpandableSetting(key = "shortcuts-tile", title = stringResource(R.string.guide_tile_title)) {
@@ -458,8 +463,9 @@ private fun ShortcutsPage() {
                 Button(
                     onClick = { requestAddTile(context) { addResult = it } },
                     modifier = Modifier.fillMaxWidth(),
+                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                 ) {
-                    Icon(painterResource(R.drawable.ic_add), contentDescription = null)
+                    Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                     Text(
                         text = stringResource(R.string.guide_tile_quick_add_button),
                         modifier = Modifier.padding(start = ButtonIconSpacing),

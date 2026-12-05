@@ -33,3 +33,10 @@ This app's own design choices. They apply to this app only (see CLAUDE.md, "Deci
 - Banners and callouts (the "experimental" note, the guide's cards) have the 20dp group corner.
   The "Switch greyed out?" card in the guide and the box of choices on the Tasker action screen
   have the tile colour.
+- Illustrations: only where a page sets up something outside the app that the page can't show.
+  The Shortcuts page opens with a drawing of Android's Quick Settings with the Snooze tile
+  (`ui/theme/QuickSettingsIllustration.kt`, on a 20dp `surfaceContainer` card, drawn with the
+  theme's colour roles, hidden from screen readers). No other page has one: the empty states keep
+  their icon, and Tasker's own screens aren't drawn.
+- A longer explanation under a group is footer text with the info icon above it
+  (`ui/theme/SettingsInfo.kt`), as on the Mode page.
