@@ -11,6 +11,8 @@
 - The theme is `MaterialExpressiveTheme` with `MotionScheme.expressive()`.
 - Every one-of-a-few choice is the connected button group (`ui/theme/ConnectedChoice.kt`,
   `ToggleButton` with the connected shapes) instead of the segmented button.
+  The unchosen buttons sit on `secondaryContainer` (owner's request, same day): Material's default
+  for them, `surfaceContainer`, is the settings tiles' own tone, so on a tile they read as plain text.
 - Risk accepted: experimental APIs may change name in a later Compose update; CI catches that at the
   update.
 
