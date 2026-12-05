@@ -1,5 +1,15 @@
 # Technical decisions
 
+## 2026-12-05: Subtext under settings rows
+
+The owner approved one rule for the text under settings rows, following Android's settings pattern
+("If the label is sufficient on its own, don't add secondary text ... show the setting status
+instead of describing the setting") and settings guidelines (menu links show status). The rows
+that open a page now show its state (While snoozing "Off" / "1 of 2 on", Mode and Follow Bedtime
+"On" / "Off", Appearance the theme; Shortcuts and Tasker plugin have none). The descriptions under
+the toast and persistent notification switches were removed. The state is computed in
+`ui/settings/PageSummary.kt` and unit tested. The rule is in `CLAUDE.md`.
+
 ## 2026-12-04: Grouped look and settings as pages
 
 The owner liked the look of another app of theirs (grouped rounded tiles, bold titles) and asked

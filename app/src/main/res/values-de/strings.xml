@@ -18,7 +18,7 @@
     <string name="status_no_access_action">Zugriff erlauben</string>
     <string name="menu_settings">Einstellungen</string>
     <string name="setting_toast_title">Toast-Hinweis aktivieren</string>
-    <string name="setting_toast_summary">Kurz anzeigen, von welcher App eine Benachrichtigung schlummert</string>
+    <string name="setting_state_count">%1$d von %2$d an</string>
     <string name="section_snoozing">Beim Schlummern</string>
     <string name="section_mode">Modus</string>
     <string name="section_expanded">Ausgeklappt</string>
@@ -48,7 +48,6 @@
     <string name="bedtime_step5">Komm hierher zurück und tippe auf Jetzt prüfen.</string>
     <string name="mode_trigger_description">Während Snoozer Benachrichtigungen schlummern lässt</string>
     <string name="setting_indicator_title">Dauerhafte Benachrichtigung anzeigen</string>
-    <string name="setting_indicator_summary">Eine lautlose Benachrichtigung mit Aufwecken-Button, solange Benachrichtigungen schlummern</string>
     <string name="setting_indicator_blocked">Benachrichtigungen für Snoozer sind aus. Tippe, um sie zu erlauben.</string>
     <string name="indicator_channel_name">Schlummerstatus</string>
     <string name="indicator_channel_description">Zeigt an, dass Benachrichtigungen schlummern</string>

@@ -18,7 +18,7 @@
     <string name="status_no_access_action">Autoriser l\'accès</string>
     <string name="menu_settings">Paramètres</string>
     <string name="setting_toast_title">Activer le message toast</string>
-    <string name="setting_toast_summary">Indique brièvement de quelle app provenait la notification mise en pause</string>
+    <string name="setting_state_count">%1$d sur %2$d activés</string>
     <string name="section_snoozing">Pendant la pause</string>
     <string name="section_mode">Mode</string>
     <string name="section_expanded">Développé</string>
@@ -48,7 +48,6 @@
     <string name="bedtime_step5">Revenez ici et appuyez sur Vérifier maintenant.</string>
     <string name="mode_trigger_description">Pendant que Snoozer met les notifications en pause</string>
     <string name="setting_indicator_title">Afficher une notification permanente</string>
-    <string name="setting_indicator_summary">Une notification silencieuse avec un bouton Reprendre pendant la pause</string>
     <string name="setting_indicator_blocked">Les notifications de Snoozer sont désactivées. Appuyez pour les autoriser.</string>
     <string name="indicator_channel_name">État de la pause</string>
     <string name="indicator_channel_description">Indique que les notifications sont en pause</string>

@@ -24,7 +24,7 @@
     <!-- Home: app bar menus -->
     <string name="menu_settings">Settings</string>
     <string name="setting_toast_title">Enable toast notification</string>
-    <string name="setting_toast_summary">Briefly show which app\'s notification was snoozed</string>
+    <string name="setting_state_count">%1$d of %2$d on</string>
     <string name="section_snoozing">While snoozing</string>
     <string name="section_mode">Mode</string>
     <string name="section_expanded">Expanded</string>
@@ -54,7 +54,6 @@
     <string name="bedtime_step5">Come back here and tap Check now.</string>
     <string name="mode_trigger_description">While Snoozer is snoozing notifications</string>
     <string name="setting_indicator_title">Show persistent notification</string>
-    <string name="setting_indicator_summary">A silent notification with an Unsnooze button while snoozing</string>
     <string name="setting_indicator_blocked">Notifications are off for Snoozer. Tap to allow.</string>
     <string name="indicator_channel_name">Snoozing status</string>
     <string name="indicator_channel_description">Shows that notifications are being snoozed</string>

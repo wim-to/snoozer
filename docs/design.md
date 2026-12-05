@@ -22,7 +22,10 @@ This app's own design choices. They apply to this app only (see CLAUDE.md, "Deci
   top-bar icons (the cogwheel) stay plain.
 - Settings is a short list of six rows, each with an icon, in three groups without labels:
   While snoozing, Mode, Follow Bedtime / Shortcuts, Tasker plugin / Appearance. Under it the app
-  name and version. Each row opens a page with the settings of that subject.
+  name and version. Each row opens a page with the settings of that subject and shows that page's
+  state under its name: While snoozing "Off" or "1 of 2 on", Mode and Follow Bedtime "On" or
+  "Off", Appearance the theme. Shortcuts and Tasker plugin have no single state, so no subtext.
+  The two switches on While snoozing have no subtext either: their labels are enough.
 - The Mode page is about one switch, so that switch is the page's one stand-out element: a pill
   in `primaryContainer` at the top. When Do Not Disturb access is missing, a notice in
   `errorContainer` under it says so and opens the system setting. No other page has a pill.

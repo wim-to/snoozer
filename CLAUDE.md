@@ -99,6 +99,15 @@ English, Dutch, German, French, Spanish and Italian).
   specials" needs no "Leave out special episodes"), describes a standard control (drag handles,
   switches, tapping a row) or explains why the app was built this way. One sentence where
   possible; longer setup steps go in an `ExpandableSetting` or the user guide.
+- Subtext under settings rows (Snoozer's own rule, owner-approved 2026-12-05; see Android's
+  settings pattern and settings guidelines):
+  1. A row that holds a value shows the current value.
+  2. A row that opens a settings page shows that page's state when it has one ("Off", "1 of 2 on",
+     "System"). No single state means no subtext. Never a list of what is inside or a description.
+  3. A switch or action row has subtext only for a consequence, where data goes or a term people
+     may not know: one short sentence. It never restates the label or says what tapping does.
+  4. A longer explanation goes in footer text below the group or on the page the row opens.
+  Warning lines, disabled-state status and the shared Dynamic color line stay.
 - Buttons name the action as briefly as the language allows; drop "mark as", "markeren als",
   "als … markieren" and the like when the screen already makes it clear ("Gezien", not
   "Markeren als gezien").

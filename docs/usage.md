@@ -31,7 +31,7 @@ Snoozing survives app restarts and phone reboots. After a reboot, unsnoozing sti
 
 ## Settings
 
-Open the cogwheel on the home screen. Settings is a short list; each row opens its own page.
+Open the cogwheel on the home screen. Settings is a short list; each row opens its own page and shows its state (for example "Off" or "1 of 2 on").
 
 | Page | Setting | Default | Effect |
 |---|---|---|---|
