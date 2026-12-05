@@ -18,7 +18,7 @@
     <string name="status_no_access_action">Toegang geven</string>
     <string name="menu_settings">Instellingen</string>
     <string name="setting_toast_title">Toastmelding inschakelen</string>
-    <string name="setting_toast_summary">Toon kort van welke app een melding is gesnoozed</string>
+    <string name="setting_state_count">%1$d van %2$d aan</string>
     <string name="section_snoozing">Tijdens snoozen</string>
     <string name="section_mode">Modus</string>
     <string name="section_expanded">Uitgevouwen</string>
@@ -48,7 +48,6 @@
     <string name="bedtime_step5">Kom hier terug en tik op Nu controleren.</string>
     <string name="mode_trigger_description">Terwijl Snoozer meldingen snoozet</string>
     <string name="setting_indicator_title">Permanente melding tonen</string>
-    <string name="setting_indicator_summary">Een stille melding met een knop Stop snoozen zolang je snoozet</string>
     <string name="setting_indicator_blocked">Meldingen staan uit voor Snoozer. Tik om toe te staan.</string>
     <string name="indicator_channel_name">Snoozestatus</string>
     <string name="indicator_channel_description">Laat zien dat meldingen worden gesnoozed</string>

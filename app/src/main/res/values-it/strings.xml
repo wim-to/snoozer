@@ -18,7 +18,7 @@
     <string name="status_no_access_action">Consenti accesso</string>
     <string name="menu_settings">Impostazioni</string>
     <string name="setting_toast_title">Attiva messaggio toast</string>
-    <string name="setting_toast_summary">Mostra per un attimo di quale app era la notifica posticipata</string>
+    <string name="setting_state_count">%1$d di %2$d attivi</string>
     <string name="section_snoozing">Durante la posticipazione</string>
     <string name="section_mode">Modalità</string>
     <string name="section_expanded">Espanso</string>
@@ -48,7 +48,6 @@
     <string name="bedtime_step5">Torna qui e tocca Controlla ora.</string>
     <string name="mode_trigger_description">Mentre Snoozer posticipa le notifiche</string>
     <string name="setting_indicator_title">Mostra notifica persistente</string>
-    <string name="setting_indicator_summary">Una notifica silenziosa con un pulsante Riprendi mentre le notifiche sono posticipate</string>
     <string name="setting_indicator_blocked">Le notifiche di Snoozer sono disattivate. Tocca per consentirle.</string>
     <string name="indicator_channel_name">Stato posticipo</string>
     <string name="indicator_channel_description">Indica che le notifiche sono posticipate</string>

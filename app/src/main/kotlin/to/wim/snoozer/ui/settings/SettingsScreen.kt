@@ -83,7 +83,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
 ) {
     if (page == null) {
-        SettingsList(onOpenPage = onOpenPage, onBack = onBack)
+        SettingsList(state = state, onOpenPage = onOpenPage, onBack = onBack)
     } else {
         SettingsPageScreen(page = page, state = state, actions = actions, onBack = onBack)
     }
@@ -91,6 +91,7 @@ fun SettingsScreen(
 
 @Composable
 private fun SettingsList(
+    state: SettingsState,
     onOpenPage: (SettingsPage) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -101,20 +102,20 @@ private fun SettingsList(
     ) {
         item(key = "snoozing") {
             SettingsSection(title = null) {
-                PageRow(SettingsPage.Snoozing, onOpenPage)
-                PageRow(SettingsPage.Mode, onOpenPage)
-                PageRow(SettingsPage.Bedtime, onOpenPage)
+                PageRow(SettingsPage.Snoozing, state, onOpenPage)
+                PageRow(SettingsPage.Mode, state, onOpenPage)
+                PageRow(SettingsPage.Bedtime, state, onOpenPage)
             }
         }
         item(key = "automation") {
             SettingsSection(title = null) {
-                PageRow(SettingsPage.Shortcuts, onOpenPage)
-                PageRow(SettingsPage.Tasker, onOpenPage)
+                PageRow(SettingsPage.Shortcuts, state, onOpenPage)
+                PageRow(SettingsPage.Tasker, state, onOpenPage)
             }
         }
         item(key = "app") {
             SettingsSection(title = null) {
-                PageRow(SettingsPage.Appearance, onOpenPage)
+                PageRow(SettingsPage.Appearance, state, onOpenPage)
             }
         }
         item(key = "footer") {
@@ -126,11 +127,12 @@ private fun SettingsList(
 @Composable
 private fun PageRow(
     page: SettingsPage,
+    state: SettingsState,
     onOpenPage: (SettingsPage) -> Unit,
 ) {
     SettingItem(
         title = stringResource(page.titleRes()),
-        summary = null,
+        summary = pageSummary(page, state)?.let { summaryText(it) },
         icon = painterResource(page.iconRes()),
         onClick = { onOpenPage(page) },
     )
@@ -160,6 +162,28 @@ private fun SettingsPageScreen(
         }
     }
 }
+
+private fun pageSummary(
+    page: SettingsPage,
+    state: SettingsState,
+): PageSummary? =
+    when (page) {
+        SettingsPage.Snoozing -> PageSummary.forSnoozing(state.toastEnabled, state.indicatorEnabled)
+        SettingsPage.Mode -> PageSummary.forMode(state.modeSupported, state.modeEnabled)
+        SettingsPage.Bedtime -> PageSummary.forBedtime(state.followBedtime)
+        SettingsPage.Appearance -> PageSummary.forAppearance(state.appearance.themeMode)
+        SettingsPage.Shortcuts, SettingsPage.Tasker -> null
+    }
+
+@Composable
+private fun summaryText(summary: PageSummary): String =
+    when (summary) {
+        PageSummary.On -> stringResource(R.string.tile_subtitle_on)
+        PageSummary.Off -> stringResource(R.string.tile_subtitle_off)
+        PageSummary.Unsupported -> stringResource(R.string.setting_mode_unsupported)
+        is PageSummary.Count -> stringResource(R.string.setting_state_count, summary.on, summary.total)
+        is PageSummary.Theme -> stringResource(summary.mode.labelRes())
+    }
 
 @StringRes
 private fun SettingsPage.titleRes(): Int =
@@ -246,13 +270,13 @@ private fun SnoozingPage(
     SettingsSection(title = null) {
         SwitchSetting(
             title = stringResource(R.string.setting_toast_title),
-            summary = stringResource(R.string.setting_toast_summary),
+            summary = null,
             checked = state.toastEnabled,
             onCheckedChange = actions.onToastEnabledChange,
         )
         SwitchSetting(
             title = stringResource(R.string.setting_indicator_title),
-            summary = stringResource(R.string.setting_indicator_summary),
+            summary = null,
             checked = state.indicatorEnabled,
             onCheckedChange = actions.onIndicatorEnabledChange,
             warning = if (state.indicatorBlocked) stringResource(R.string.setting_indicator_blocked) else null,

@@ -18,7 +18,7 @@
     <string name="status_no_access_action">Permitir acceso</string>
     <string name="menu_settings">Ajustes</string>
     <string name="setting_toast_title">Activar aviso emergente</string>
-    <string name="setting_toast_summary">Muestra brevemente de qué app era la notificación pospuesta</string>
+    <string name="setting_state_count">%1$d de %2$d activados</string>
     <string name="section_snoozing">Al posponer</string>
     <string name="section_mode">Modo</string>
     <string name="section_expanded">Desplegado</string>
@@ -48,7 +48,6 @@
     <string name="bedtime_step5">Vuelve aquí y toca Comprobar ahora.</string>
     <string name="mode_trigger_description">Mientras Snoozer pospone las notificaciones</string>
     <string name="setting_indicator_title">Mostrar notificación persistente</string>
-    <string name="setting_indicator_summary">Una notificación silenciosa con un botón Reanudar mientras se pospone</string>
     <string name="setting_indicator_blocked">Las notificaciones de Snoozer están desactivadas. Toca para permitirlas.</string>
     <string name="indicator_channel_name">Estado de posposición</string>
     <string name="indicator_channel_description">Indica que las notificaciones están pospuestas</string>
