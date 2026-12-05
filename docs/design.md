@@ -40,3 +40,4 @@ This app's own design choices. They apply to this app only (see CLAUDE.md, "Deci
   their icon, and Tasker's own screens aren't drawn.
 - A longer explanation under a group is footer text with the info icon above it
   (`ui/theme/SettingsInfo.kt`), as on the Mode page.
+- Where connected buttons get less than 112dp each (scaled with the text size: a three-way choice with large text), they use 8dp side padding and the chosen one shows only its fill, without the check, so a word never breaks in the middle ("Syst-em" before 2026-12-05).
