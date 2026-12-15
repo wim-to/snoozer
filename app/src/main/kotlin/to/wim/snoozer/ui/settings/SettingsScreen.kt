@@ -352,7 +352,7 @@ private fun ModeNameField(
             keyboardActions = KeyboardActions(onDone = { if (changed) onSave(text.trim()) }),
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = { onSave(text.trim()) }, enabled = changed) {
+        TextButton(onClick = { onSave(text.trim()) }, shapes = ButtonDefaults.shapes(), enabled = changed) {
             Text(stringResource(R.string.action_save))
         }
     }
@@ -393,7 +393,7 @@ private fun BedtimePage(
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
-            OutlinedButton(onClick = actions.onBedtimeCheckNow, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = actions.onBedtimeCheckNow, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.bedtime_check_now))
             }
         }
@@ -422,7 +422,7 @@ private fun BedtimePage(
                             .padding(12.dp),
                 )
             }
-            FilledTonalButton(onClick = { copyToClipboard(context, commands) }, modifier = Modifier.fillMaxWidth()) {
+            FilledTonalButton(onClick = { copyToClipboard(context, commands) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.bedtime_copy))
             }
             SectionText(stringResource(R.string.bedtime_setup))
@@ -462,6 +462,7 @@ private fun ShortcutsPage() {
                 SectionText(stringResource(R.string.guide_tile_quick_add_body))
                 Button(
                     onClick = { requestAddTile(context) { addResult = it } },
+                    shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                 ) {
