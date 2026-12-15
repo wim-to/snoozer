@@ -75,11 +75,11 @@
     <string name="guide_access_title">Toegang tot meldingen</string>
     <string name="guide_access_why_title">Waarom is dit nodig?</string>
     <string name="guide_access_why_body">Android laat alleen apps met toegang tot meldingen de meldingen van andere apps snoozen. Zonder deze toegang kan Snoozer zijn werk niet doen.</string>
-    <string name="guide_access_step1">Tik hieronder op \"Instellingen openen\".</string>
+    <string name="guide_access_step1">Tik hieronder op \"Naar instellingen\".</string>
     <string name="guide_access_step2">Zoek %1$s in de lijst en zet \"Toegang tot meldingen toestaan\" aan.</string>
     <string name="guide_access_step3">Bevestig door op \"Toestaan\" te tikken.</string>
     <string name="guide_access_step4">Kom hier terug. De snoozeknop is nu klaar voor gebruik.</string>
-    <string name="guide_access_open_settings">Instellingen openen</string>
+    <string name="guide_access_open_settings">Naar instellingen</string>
     <string name="guide_access_granted_title">Je bent er klaar voor</string>
     <string name="guide_access_granted_body">Toegang tot meldingen staat aan. Je kunt nu met één tik alle meldingen snoozen.</string>
     <string name="guide_access_back_home">Terug naar Snoozer</string>

@@ -8,6 +8,9 @@ sealed interface PageSummary {
 
     data object Off : PageSummary
 
+    /** Something on the page is on but Android doesn't allow it yet (the page says what to do). */
+    data object SetupNeeded : PageSummary
+
     /** The mode switch is unavailable on this Android version. */
     data object Unsupported : PageSummary
 
@@ -25,7 +28,9 @@ sealed interface PageSummary {
         fun forSnoozing(
             toastEnabled: Boolean,
             indicatorEnabled: Boolean,
+            indicatorBlocked: Boolean = false,
         ): PageSummary {
+            if (indicatorBlocked) return SetupNeeded
             val on = listOf(toastEnabled, indicatorEnabled).count { it }
             return if (on == 0) Off else Count(on = on, total = 2)
         }
@@ -33,14 +38,24 @@ sealed interface PageSummary {
         fun forMode(
             supported: Boolean,
             enabled: Boolean,
+            blocked: Boolean = false,
         ): PageSummary =
             when {
                 !supported -> Unsupported
+                enabled && blocked -> SetupNeeded
                 enabled -> On
                 else -> Off
             }
 
-        fun forBedtime(follow: Boolean): PageSummary = if (follow) On else Off
+        fun forBedtime(
+            follow: Boolean,
+            ready: Boolean = true,
+        ): PageSummary =
+            when {
+                follow && !ready -> SetupNeeded
+                follow -> On
+                else -> Off
+            }
 
         fun forAppearance(mode: ThemeMode): PageSummary = Theme(mode)
     }

@@ -68,8 +68,8 @@
     <string name="tile_subtitle_off">Désactivé</string>
     <string name="tile_subtitle_setup">Configuration requise</string>
 
-    <string name="shortcut_toggle_short">Pause on/off</string>
-    <string name="shortcut_toggle_long">Pause on/off</string>
+    <string name="shortcut_toggle_short">Pause oui/non</string>
+    <string name="shortcut_toggle_long">Activer/désactiver la pause</string>
 
     <string name="guide_how_title">Comment l\'activer</string>
 

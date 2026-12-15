@@ -75,11 +75,11 @@
     <string name="guide_access_title">Benachrichtigungszugriff</string>
     <string name="guide_access_why_title">Warum ist das nötig?</string>
     <string name="guide_access_why_body">Android erlaubt nur Apps mit Benachrichtigungszugriff, Benachrichtigungen anderer Apps schlummern zu lassen. Ohne diesen Zugriff kann Snoozer nicht arbeiten.</string>
-    <string name="guide_access_step1">Tippe unten auf „Einstellungen öffnen“.</string>
+    <string name="guide_access_step1">Tippe unten auf „Zu den Einstellungen“.</string>
     <string name="guide_access_step2">Suche %1$s in der Liste und aktiviere „Benachrichtigungszugriff zulassen“.</string>
     <string name="guide_access_step3">Bestätige mit „Zulassen“.</string>
     <string name="guide_access_step4">Komm hierher zurück. Der Schlummer-Button ist jetzt einsatzbereit.</string>
-    <string name="guide_access_open_settings">Einstellungen öffnen</string>
+    <string name="guide_access_open_settings">Zu den Einstellungen</string>
     <string name="guide_access_granted_title">Alles bereit</string>
     <string name="guide_access_granted_body">Der Benachrichtigungszugriff ist aktiv. Du kannst jetzt mit einem Tippen alle Benachrichtigungen schlummern lassen.</string>
     <string name="guide_access_back_home">Zurück zu Snoozer</string>
