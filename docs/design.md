@@ -3,8 +3,9 @@
 This app's own design choices. They apply to this app only (see CLAUDE.md, "Decisions stay in this repository"). Everything not covered here follows Material 3 (the material-design-3-ui skill).
 
 - Seed `#3E7BDA` (blue), tertiary from the icon's teal (`#22C3B4`).
-- Signature element: the home screen toggle, a cookie shape that morphs into a flower while
-  snoozing, with a slow glow behind it.
+- Signature element: the home screen toggle, a cookie shape that morphs into a soft clover while
+  snoozing, with a slow glow behind it. Both are Material's own shapes (`MaterialShapes.Cookie9Sided`
+  and `MaterialShapes.Clover8Leaf`); Material's `Flower` was tried and looked too spiky.
 - The launcher icon is the toggle's nine-lobed cookie (teal to blue to indigo) with a white bell
   and a Z cut into it, on white; the shortcut shows the same icon. The status bar, Quick
   Settings tile and Do Not Disturb mode use the bare bell with the Z, without the cookie.
@@ -15,6 +16,11 @@ This app's own design choices. They apply to this app only (see CLAUDE.md, "Deci
 - Grouped look: settings rows sit on tiles in `surfaceContainer` on the lighter page (`surface`).
   A group has 20dp outer corners, 4dp corners between its tiles, 2dp gaps and 16dp side margins,
   and never a divider line. Row titles are `titleMedium`; switches show a check when on.
+  Rows that do something are Material's segmented list items (`TileButton`): same shape and colour
+  at rest, their corners round to 16dp while pressed.
+- Buttons and icon buttons morph their shape while pressed (`ButtonDefaults.shapes()`,
+  `IconButtonDefaults.shapes()`). Icon-only buttons (Back, the cogwheel) show their name in a
+  plain tooltip on long press.
   The pieces are in `ui/theme/Tiles.kt`, `TopBars.kt` and `SettingsKit.kt`.
 - Screen titles are bold: `titleLarge` is SemiBold in the theme (the home screen's top bar and
   status line). Settings pages and the notification access guide have a large bold title that

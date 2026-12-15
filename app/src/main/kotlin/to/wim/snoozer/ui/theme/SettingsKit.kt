@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -245,6 +246,18 @@ fun SwitchSetting(
     warning: String? = null,
     onWarningClick: (() -> Unit)? = null,
 ) {
+    if (warning == null) {
+        TileButton(
+            title = title,
+            summary = summary,
+            enabled = enabled,
+            checked = checked,
+            onClick = { onCheckedChange(!checked) },
+            leading = icon?.let { { Icon(it, contentDescription = null) } },
+            trailing = { SettingSwitch(checked = checked, enabled = enabled) },
+        )
+        return
+    }
     Tile {
         Column {
             TileRow(
@@ -290,13 +303,13 @@ fun SettingItem(
     icon: Painter? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    TileItem(
+    TileButton(
         title = title,
         summary = summary,
         enabled = enabled,
+        onClick = onClick,
         leading = icon?.let { { Icon(it, contentDescription = null) } },
         trailing = trailing,
-        modifier = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
     )
 }
 
@@ -351,7 +364,7 @@ fun ChoiceSetting(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { open = false }) { Text(cancelLabel) } },
+            confirmButton = { TextButton(onClick = { open = false }, shapes = ButtonDefaults.shapes()) { Text(cancelLabel) } },
         )
     }
 }

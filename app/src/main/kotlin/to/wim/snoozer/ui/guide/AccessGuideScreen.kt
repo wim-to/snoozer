@@ -42,7 +42,7 @@ fun AccessGuideScreen(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     actions = {
-                        Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
+                        Button(onClick = onBack, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.guide_access_back_home))
                         }
                     },
@@ -62,6 +62,7 @@ fun AccessGuideScreen(
                 footer = {
                     Button(
                         onClick = { NotificationAccess.openSettings(context) },
+                        shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                     ) {
@@ -85,6 +86,7 @@ fun AccessGuideScreen(
                     actions = {
                         OutlinedButton(
                             onClick = { NotificationAccess.openAppInfo(context) },
+                            shapes = ButtonDefaults.shapes(),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.guide_access_open_app_info))

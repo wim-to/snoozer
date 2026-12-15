@@ -1,5 +1,13 @@
 # Technical decisions
 
+## 2026-12-15: Material's own parts instead of hand-built ones
+
+The owner asked to use the Material 3 (1.5.0) parts the app still built by hand, and to check
+every screen visually. The toggle's cookie and flower are now `MaterialShapes` (the clover, since
+`Flower` looked too spiky), the settings rows are `SegmentedListItem` with the tile shape and
+colour, buttons and icon buttons have the press shape morph, and the Back button and the cogwheel
+have a tooltip. No new dependency; `MaterialShapes` is still experimental (accepted on 2026-12-05).
+
 ## 2026-12-05: Material 3 Expressive, experimental APIs included
 
 - The owner's choice, for all of the owner's Android apps: use the newest Material 3 Expressive components,
