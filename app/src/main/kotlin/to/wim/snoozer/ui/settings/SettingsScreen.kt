@@ -172,9 +172,9 @@ private fun pageSummary(
     state: SettingsState,
 ): PageSummary? =
     when (page) {
-        SettingsPage.Snoozing -> PageSummary.forSnoozing(state.toastEnabled, state.indicatorEnabled)
-        SettingsPage.Mode -> PageSummary.forMode(state.modeSupported, state.modeEnabled)
-        SettingsPage.Bedtime -> PageSummary.forBedtime(state.followBedtime)
+        SettingsPage.Snoozing -> PageSummary.forSnoozing(state.toastEnabled, state.indicatorEnabled, state.indicatorBlocked)
+        SettingsPage.Mode -> PageSummary.forMode(state.modeSupported, state.modeEnabled, state.modeBlocked)
+        SettingsPage.Bedtime -> PageSummary.forBedtime(state.followBedtime, state.bedtimeReady)
         SettingsPage.Appearance -> PageSummary.forAppearance(state.appearance.themeMode)
         SettingsPage.Shortcuts, SettingsPage.Tasker -> null
     }
@@ -184,6 +184,7 @@ private fun summaryText(summary: PageSummary): String =
     when (summary) {
         PageSummary.On -> stringResource(R.string.tile_subtitle_on)
         PageSummary.Off -> stringResource(R.string.tile_subtitle_off)
+        PageSummary.SetupNeeded -> stringResource(R.string.tile_subtitle_setup)
         PageSummary.Unsupported -> stringResource(R.string.setting_mode_unsupported)
         is PageSummary.Count -> stringResource(R.string.setting_state_count, summary.on, summary.total)
         is PageSummary.Theme -> stringResource(summary.mode.labelRes())
