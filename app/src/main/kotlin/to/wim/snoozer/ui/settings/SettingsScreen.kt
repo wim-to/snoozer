@@ -14,6 +14,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -343,7 +345,7 @@ private fun ModeNameField(
 ) {
     var text by rememberSaveable(current) { mutableStateOf(current) }
     val changed = text.isNotBlank() && text.trim() != current
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val field: @Composable (Modifier) -> Unit = { modifier ->
         OutlinedTextField(
             value = text,
             onValueChange = { text = it.take(MAX_MODE_NAME_LENGTH) },
@@ -351,10 +353,24 @@ private fun ModeNameField(
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (changed) onSave(text.trim()) }),
-            modifier = Modifier.weight(1f),
+            modifier = modifier,
         )
+    }
+    val save: @Composable () -> Unit = {
         TextButton(onClick = { onSave(text.trim()) }, shapes = ButtonDefaults.shapes(), enabled = changed) {
             Text(stringResource(R.string.action_save))
+        }
+    }
+    // With large text the button would leave the field too narrow to read, so it goes below.
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            field(Modifier.fillMaxWidth())
+            save()
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            field(Modifier.weight(1f))
+            save()
         }
     }
 }

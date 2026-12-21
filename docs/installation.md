@@ -15,7 +15,7 @@ Gradle 9.8.1 is downloaded by the wrapper. No environment variables, database or
 ## 1. Clone the repo
 
 ```bash
-git clone https://github.com/wimvdon/snoozer.git
+git clone https://github.com/wim-to/snoozer.git
 cd snoozer
 ```
 

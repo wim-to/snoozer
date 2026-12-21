@@ -47,15 +47,16 @@ No component calls another to "snooze now". They change state, and the listener 
 3. `SnoozeListenerService` collects the new value and snoozes every entry in `activeNotifications`.
 4. Each later `onNotificationPosted` is snoozed too. A notification is skipped when it is not clearable (`isClearable == false`) or belongs to Snoozer itself.
 5. Each snooze lasts 7 days. If the notification resurfaces while snoozing is still on, it is simply snoozed again.
-6. The notification's key is persisted (`snoozed_keys`, capped at 1000) on `appScope`, so the write finishes even if the listener disconnects.
+6. The notification's key is persisted (`snoozed_keys`, above 1000 the ones Android no longer holds are dropped, see `SnoozedKeys`) on `appScope`, in order, so the write finishes even if the listener disconnects.
 
 ### Restoring
 
 Android has no public "unsnooze" call. When the switch turns off, the listener:
 
-1. Atomically takes and clears all persisted keys (plus its in-memory set).
+1. Reads all persisted keys (plus its in-memory set).
 2. Drops keys whose notification is visible again (re-snoozing those would hide and re-alert them).
 3. Re-snoozes the rest for 1 second, so the system reposts them almost immediately.
+4. Only then forgets them. If notification access is taken away halfway, the rest stays on the list and is restored when the listener reconnects.
 
 Persisting the keys is what lets a restore work after the process was killed or the phone restarted while snoozing.
 
@@ -76,7 +77,7 @@ There is no polling. While Follow Bedtime is on, the listener registers a non-ex
 ## Patterns used
 
 - **Single source of truth / unidirectional data flow:** DataStore → `StateFlow` → observers. UI and surfaces never hold their own copy of the switch.
-- **Repository:** `SnoozeRepository` hides DataStore keys and provides intent-level operations (`toggleSnooze`, `onBedtimeReading`, `takeSnoozedKeys`) as single transactions.
+- **Repository:** `SnoozeRepository` hides DataStore keys and provides intent-level operations (`toggleSnooze`, `onBedtimeReading`, `addSnoozedKeys`) as single transactions.
 - **Manual dependency access:** `Context.snoozerApp` gives access to the repository and scope. No DI framework for a dozen classes.
 - **Graceful degradation:** every settings deep link tries the most specific intent first and falls back to more general screens. OEM `RuntimeException`s from zen and listener APIs are caught and logged.
 

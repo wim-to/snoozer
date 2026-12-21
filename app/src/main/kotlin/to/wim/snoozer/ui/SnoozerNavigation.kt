@@ -40,6 +40,7 @@ import to.wim.snoozer.ui.settings.SettingsActions
 import to.wim.snoozer.ui.settings.SettingsScreen
 import to.wim.snoozer.ui.settings.SettingsState
 import to.wim.snoozer.ui.theme.Motion
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private val BackStackSaver =
@@ -179,7 +180,15 @@ fun SnoozerNavigation(
                                 if (enabled) ensureCanPostNotifications(fromSettingsItem = true)
                             },
                             onModeEnabledChange = { enabled ->
-                                app.appScope.launch { repository.setModeEnabled(enabled) }
+                                app.appScope.launch {
+                                    repository.setModeEnabled(enabled)
+                                    if (!enabled) {
+                                        // Wait until everyone sees "off", so nothing recreates the mode.
+                                        repository.modeSettings.first { it?.first == false }
+                                        SnoozeMode.remove(app)
+                                        app.refreshSnoozeCues() // In case it was switched on again meanwhile.
+                                    }
+                                }
                                 // Normally already granted together with notification access.
                                 if (enabled && !SnoozeMode.hasAccess(context)) openPolicyAccessSettings(context)
                             },

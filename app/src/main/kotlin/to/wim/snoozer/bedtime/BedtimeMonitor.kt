@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -60,13 +61,17 @@ object BedtimeMonitor {
     private suspend fun runDumpsys(): ByteArray? =
         withContext(Dispatchers.IO) {
             try {
-                val process = ProcessBuilder("dumpsys", "notification", "--proto").start()
+                val process =
+                    ProcessBuilder("dumpsys", "notification", "--proto")
+                        // Nobody reads the error output; a full pipe would stall the command.
+                        .redirectError(File("/dev/null"))
+                        .start()
                 coroutineScope {
                     // Read stdout concurrently so a large dump can't fill the pipe and stall.
                     val output = async { process.inputStream.use { it.readBytes() } }
                     val finished = process.waitFor(DUMPSYS_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                     if (!finished) {
-                        process.destroy()
+                        process.destroyForcibly()
                         null
                     } else {
                         output.await().takeIf { process.exitValue() == 0 && it.isNotEmpty() }

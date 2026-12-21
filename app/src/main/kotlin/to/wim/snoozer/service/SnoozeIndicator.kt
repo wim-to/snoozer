@@ -29,7 +29,6 @@ object SnoozeIndicator {
     private const val CHANNEL_ID = "snooze_status"
 
     fun createChannel(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel =
             NotificationChannel(
                 CHANNEL_ID,

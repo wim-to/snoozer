@@ -18,9 +18,11 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -40,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import to.wim.snoozer.R
 import kotlin.math.roundToInt
 
@@ -60,7 +63,9 @@ fun SnoozeToggle(
     animate: Boolean,
     onSnoozeChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    size: Dp = SnoozeToggleSize,
 ) {
+    val small = size < SnoozeToggleSize
     val colors = MaterialTheme.colorScheme
     val containerColor by animateColorAsState(
         targetValue =
@@ -128,7 +133,7 @@ fun SnoozeToggle(
     Box(
         modifier =
             modifier
-                .size(SnoozeToggleSize)
+                .size(size)
                 .graphicsLayer {
                     val scale = pressScale * (breathScale?.value ?: 1f)
                     scaleX = scale
@@ -155,11 +160,16 @@ fun SnoozeToggle(
                 painter = painterResource(if (snoozed) R.drawable.ic_notifications_paused else R.drawable.ic_notifications),
                 contentDescription = null,
                 tint = contentColor,
-                modifier = Modifier.size(72.dp),
+                modifier = Modifier.size(if (small) 48.dp else 72.dp),
             )
+            val labelStyle = if (small) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall
             Text(
                 text = stringResource(if (snoozed) R.string.toggle_unsnooze else R.string.toggle_snooze),
-                style = MaterialTheme.typography.headlineSmall,
+                style = labelStyle,
+                // Large text shrinks to fit rather than running over the edge of the shape.
+                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = labelStyle.fontSize),
+                maxLines = 1,
+                modifier = Modifier.padding(horizontal = 24.dp),
                 fontWeight = FontWeight.SemiBold,
                 color = contentColor,
                 textAlign = TextAlign.Center,

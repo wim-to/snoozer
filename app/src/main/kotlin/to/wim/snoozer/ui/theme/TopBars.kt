@@ -6,6 +6,7 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
@@ -47,7 +48,12 @@ fun BoldLargeTopAppBar(
             ),
     ) {
         LargeTopAppBar(
-            title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            title = {
+                // The closed bar has room for one line; the open one shows a long title (large
+                // text, German) in full.
+                val open = LocalTextStyle.current.fontSize == type.headlineLarge.fontSize
+                Text(title, maxLines = if (open) 2 else 1, overflow = TextOverflow.Ellipsis)
+            },
             modifier = modifier,
             navigationIcon = navigationIcon,
             actions = actions,
