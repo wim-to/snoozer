@@ -1,5 +1,33 @@
 # Technical decisions
 
+## 2026-12-21: Nothing snoozed or set up gets lost (full audit)
+
+- **Restoring forgets a notification only after it is back.** The list used to be emptied first, so
+  losing notification access (or the app being stopped) halfway left the rest hidden for up to 7 days.
+- **Only the user's own switch deletes Snoozer's mode.** Any "off" used to delete it, so a damaged or
+  reset settings file would have thrown away everything set up in the mode. Now such an "off" only
+  deactivates it.
+- **A damaged settings file starts over empty** instead of refusing every later change.
+- **Tasker can't switch snoozing on without notification access**, like the tile and the shortcut.
+- **Any app can still fire the Tasker action.** Accepted: the Locale plug-in protocol has no sender
+  check, and a secret in the bundle would break the Tasker tasks people already have.
+- **Very large text:** page titles take two lines, words in choice buttons and in the toggle shrink to fit, and on a phone on its side the toggle is smaller so the status stays visible.
+
+## 2026-12-21: A release checks CI once, and CI on main tests only the newest commit
+
+Three changes merged one after another made a release give up: CI ran on `main` for each of them,
+and the release waited (up to 20 minutes) on a runner for the run on its own commit. That waiting
+cost Actions minutes, and so did testing commits that were replaced minutes later. Now:
+- CI on `main` cancels an older run as soon as a newer commit arrives, as on pull requests, so a
+  burst of merges only tests the newest commit.
+- The release checks CI on its commit once. Green: it builds. Still running, or stopped because
+  newer changes arrived: it stops within a minute and asks to run the release again once CI on the
+  newest commit of `main` is green. Failed: it refuses, as before.
+
+Wim's goal: no test runs twice and no runner sits waiting. Rejected: a longer wait (still billed
+while waiting) and starting the release from CI's completion (a release needs its patch/minor/major
+choice, which a CI run can't pass on).
+
 ## 2026-12-21: Tests and lint run once on GitHub, not at every step
 
 A Claude session runs the tests and lint before it opens a pull request, and CI used to run them

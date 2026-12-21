@@ -20,7 +20,9 @@ import to.wim.snoozer.ui.MainActivity
  * Optional Android 15+ "mode" (an AutomaticZenRule owned by Snoozer) that is switched on while
  * snoozing. Snoozer creates it with Android's defaults and never changes what it does: the user
  * configures it under Settings › Modes (dim wallpaper, dark theme, who may interrupt, …) and can
- * combine it with other modes. Only the name is managed here. Switching the setting off deletes it.
+ * combine it with other modes. Only the name is managed here. Only [remove], called when the user
+ * switches the setting off, deletes it: a setting that merely reads as "off" (a damaged or restored
+ * settings file) must not throw away what the user set up in the mode.
  */
 object SnoozeMode {
     // Kept from the first version so modes created back then keep working.
@@ -36,7 +38,8 @@ object SnoozeMode {
     fun hasAccess(context: Context): Boolean =
         context.getSystemService(NotificationManager::class.java)?.isNotificationPolicyAccessGranted == true
 
-    /** Creates, (de)activates or removes the mode so it matches the current state. */
+    /** Creates and (de)activates the mode so it matches the current state. Never deletes it. */
+    @Synchronized
     fun apply(
         context: Context,
         enabled: Boolean,
@@ -59,25 +62,38 @@ object SnoozeMode {
         try {
             // Only rules owned by this app are returned.
             val existingId = manager.automaticZenRules.keys.firstOrNull()
-            if (!enabled) {
-                existingId?.let(manager::removeAutomaticZenRule)
-                lastRuleId = null
-                return
-            }
-            val id = existingId ?: manager.addAutomaticZenRule(buildRule(context, name)) ?: return
+            val id =
+                existingId
+                    ?: (if (enabled) manager.addAutomaticZenRule(buildRule(context, name)) else null)
+                    ?: return
             // Every write changes the Do Not Disturb configuration (and wakes automation apps
             // watching it), so only send the state when it actually changes.
-            if (id == lastRuleId && active == lastActive) return
-            val state = if (active) Condition.STATE_TRUE else Condition.STATE_FALSE
+            val on = enabled && active
+            if (id == lastRuleId && on == lastActive) return
+            val state = if (on) Condition.STATE_TRUE else Condition.STATE_FALSE
             manager.setAutomaticZenRuleState(
                 id,
                 Condition(CONDITION_ID, context.getString(R.string.mode_trigger_description), state),
             )
             lastRuleId = id
-            lastActive = active
+            lastActive = on
         } catch (error: RuntimeException) {
             // OEM builds or user-managed modes can refuse changes; the mode is a nice-to-have.
             Log.w("Snoozer", "Could not update the Snoozer mode", error)
+        }
+    }
+
+    /** Deletes the mode with everything the user set up in it. */
+    @Synchronized
+    fun remove(context: Context) {
+        if (!isSupported()) return
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        if (!manager.isNotificationPolicyAccessGranted) return
+        try {
+            manager.automaticZenRules.keys.forEach(manager::removeAutomaticZenRule)
+            lastRuleId = null
+        } catch (error: RuntimeException) {
+            Log.w("Snoozer", "Could not remove the Snoozer mode", error)
         }
     }
 
@@ -123,6 +139,7 @@ object SnoozeMode {
      * Renames the mode. Called only when the user saves a new name in Snoozer; Android keeps a
      * name the user set in Settings › Modes, in which case this has no effect.
      */
+    @Synchronized
     fun rename(
         context: Context,
         name: String,

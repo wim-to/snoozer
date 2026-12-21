@@ -33,6 +33,20 @@ object TaskerContract {
 
     fun bundleFor(command: Command): Bundle = Bundle().apply { putString(KEY_COMMAND, command.id) }
 
+    /**
+     * What [command] can do now. Without notification access nothing can be snoozed, and storing
+     * "on" would snooze everything unexpectedly once access is given; switching off always works.
+     */
+    fun possible(
+        command: Command,
+        hasAccess: Boolean,
+    ): Command? =
+        when {
+            hasAccess -> command
+            command == Command.SNOOZE -> null
+            else -> Command.UNSNOOZE
+        }
+
     /** Parses a bundle coming from another app; returns null for anything unexpected. */
     fun commandFrom(bundle: Bundle?): Command? =
         try {

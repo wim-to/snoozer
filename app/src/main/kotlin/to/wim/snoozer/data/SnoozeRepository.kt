@@ -2,6 +2,7 @@ package to.wim.snoozer.data
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -20,14 +21,22 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.io.IOException
 
+/**
+ * A damaged file (the phone lost power mid-write, for example) starts over empty. Without this,
+ * every later change would fail too, and the app would stay stuck until its data was cleared.
+ */
+internal fun startOverWhenDamaged() = ReplaceFileCorruptionHandler { emptyPreferences() }
+
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = DataFiles.DEVICE_STATE,
+    corruptionHandler = startOverWhenDamaged(),
     // Versions 1.5.1 to 1.5.3 stored "Do later" items here; delete them once.
     produceMigrations = { listOf(RemoveKeysMigration(RemoveKeysMigration.DO_LATER_KEYS)) },
 )
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(
     name = DataFiles.BACKED_UP_SETTINGS,
+    corruptionHandler = startOverWhenDamaged(),
     // Settings used to live in the device-state file; move them over once.
     produceMigrations = { context -> listOf(MoveKeysMigration(context.dataStore, SnoozeRepository.SETTINGS_KEYS)) },
 )
@@ -39,12 +48,13 @@ private val Context.settingsStore: DataStore<Preferences> by preferencesDataStor
  * The settings live in their own file, which Android backs up; the rest stays on this phone
  * (see [DataFiles]).
  */
-class SnoozeRepository(
-    context: Context,
+class SnoozeRepository internal constructor(
+    private val dataStore: DataStore<Preferences>,
+    private val settingsStore: DataStore<Preferences>,
     scope: CoroutineScope,
 ) {
-    private val dataStore = context.applicationContext.dataStore
-    private val settingsStore = context.applicationContext.settingsStore
+    constructor(context: Context, scope: CoroutineScope) :
+        this(context.applicationContext.dataStore, context.applicationContext.settingsStore, scope)
 
     private val preferences: Flow<Preferences> = dataStore.data.ignoringReadErrors()
     private val settings: Flow<Preferences> = settingsStore.data.ignoringReadErrors()
@@ -96,8 +106,8 @@ class SnoozeRepository(
 
     /**
      * The mode switch and name together, null until the settings file has been read. What applies
-     * the mode waits for this: acting on the not-yet-loaded "off" would delete the user's mode,
-     * with everything they set up in it, each time the app starts.
+     * the mode waits for this: acting on the not-yet-loaded "off" would switch the user's mode off
+     * for a moment each time the app starts.
      */
     val modeSettings: StateFlow<Pair<Boolean, String>?> =
         settings
@@ -190,23 +200,19 @@ class SnoozeRepository(
 
     suspend fun snoozedKeys(): Set<String> = preferences.first()[SNOOZED_KEYS].orEmpty()
 
-    suspend fun addSnoozedKey(key: String) {
-        dataStore.edit {
-            val current = it[SNOOZED_KEYS].orEmpty()
-            if (key !in current && current.size < MAX_TRACKED_KEYS) {
-                it[SNOOZED_KEYS] = current + key
-            }
-        }
+    /** [stillSnoozed] asks Android what it holds; only called when the list has grown too long. */
+    suspend fun addSnoozedKeys(
+        keys: Set<String>,
+        stillSnoozed: () -> Set<String>,
+    ) {
+        dataStore.edit { it[SNOOZED_KEYS] = SnoozedKeys.add(it[SNOOZED_KEYS].orEmpty(), keys, stillSnoozed) }
     }
 
-    /** Returns every tracked key and forgets them in the same transaction. */
-    suspend fun takeSnoozedKeys(): Set<String> {
-        var taken: Set<String> = emptySet()
+    suspend fun forgetSnoozedKeys(keys: Set<String>) {
         dataStore.edit {
-            taken = it[SNOOZED_KEYS].orEmpty()
-            it.remove(SNOOZED_KEYS)
+            val left = it[SNOOZED_KEYS].orEmpty() - keys
+            if (left.isEmpty()) it.remove(SNOOZED_KEYS) else it[SNOOZED_KEYS] = left
         }
-        return taken
     }
 
     companion object {
@@ -221,9 +227,6 @@ class SnoozeRepository(
         private val SNOOZED_KEYS = stringSetPreferencesKey("snoozed_keys")
         private val THEME_MODE = stringPreferencesKey("theme_mode")
         private val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
-
-        /** The platform caps concurrent snoozes well below this; it only bounds storage. */
-        private const val MAX_TRACKED_KEYS = 1000
 
         /** Moved to the backed-up settings file. Follow Bedtime stays: it needs adb set-up per phone. */
         internal val SETTINGS_KEYS: Set<Preferences.Key<*>> =

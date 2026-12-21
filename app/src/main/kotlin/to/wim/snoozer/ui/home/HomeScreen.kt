@@ -123,6 +123,8 @@ fun HomeScreen(
                     .fillMaxSize()
                     .padding(innerPadding),
             ) {
+                // On a phone on its side the full size would push the status text off the screen.
+                val toggleSize = (maxHeight * 0.55f).coerceIn(144.dp, SnoozeToggleSize)
                 Column(
                     modifier =
                         Modifier
@@ -140,8 +142,9 @@ fun HomeScreen(
                         onSnoozeChange = onSnoozeChange,
                         modifier =
                             Modifier
-                                .padding(24.dp)
+                                .padding(if (toggleSize < SnoozeToggleSize) 12.dp else 24.dp)
                                 .onGloballyPositioned { toggleCenter = it.boundsInRoot().center },
+                        size = toggleSize,
                     )
                     StatusText(snoozed = active, accessGranted = accessGranted)
                     // Setup needed: the step that makes the toggle work, right under the message
@@ -187,7 +190,8 @@ private fun StatusText(
         Text(
             text = stringResource(body),
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // The glow behind it leaves too little contrast for the softer text color.
+            color = if (snoozed) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }

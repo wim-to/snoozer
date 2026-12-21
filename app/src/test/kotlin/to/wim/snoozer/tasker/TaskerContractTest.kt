@@ -27,4 +27,16 @@ class TaskerContractTest {
         assertNull(Command.fromId("SNOOZE"))
         assertNull(Command.fromId("delete-everything"))
     }
+
+    @Test
+    fun `with notification access every command runs as asked`() {
+        for (command in Command.entries) assertEquals(command, TaskerContract.possible(command, hasAccess = true))
+    }
+
+    @Test
+    fun `without notification access snoozing can only be switched off`() {
+        assertNull(TaskerContract.possible(Command.SNOOZE, hasAccess = false))
+        assertEquals(Command.UNSNOOZE, TaskerContract.possible(Command.UNSNOOZE, hasAccess = false))
+        assertEquals(Command.UNSNOOZE, TaskerContract.possible(Command.TOGGLE, hasAccess = false))
+    }
 }
