@@ -16,8 +16,9 @@ time.
    CI builds the debug and release APKs on every push, so don't build them here unless a step below asks for it.
    If you touched `scripts/` or the workflows, also run `python3 -m unittest discover -s scripts/tests`.
    Then push and make sure CI on the pull request is green. On a `claude/` branch CI
-   only builds (no tests or lint), so the run above is the only one before the merge; they run
-   again on `main` afterwards.
+   only builds (no tests or lint), so **the run above is the only test and lint run before the merge**; they run
+   again on `main` afterwards. A newer merge cancels the older run on `main`, so merges
+   don't need to wait for each other.
 3. **Write the pull request description in plain language** (fill in `.github/pull_request_template.md`):
    what changed and why, in words a non-developer understands, and **exactly what to tap on the
    phone to test it** (step by step, with what they should see). The owner tests by installing
@@ -127,3 +128,6 @@ A choice made for this app (a look, a component, a rule) applies to this app onl
 ## Releasing (only when the owner asks)
 Actions → Release → Run workflow on `main` → choose `patch`, `minor` or `major`.
 See `docs/installation.md`, "Making a release".
+
+Start it only once CI on the newest commit of `main` is green: the release checks that once and
+stops within a minute (it doesn't wait) while CI is still running.
