@@ -38,6 +38,11 @@ python3 -m unittest discover -s scripts/tests
 
 `.github/workflows/ci.yml`, on every pull request and push to `main`:
 
+**Pull requests from a Claude session** (branch `claude/…`) skip the tests and lint and only
+build, because the session ran them before opening the pull request (`CLAUDE.md`). They run on
+every push to `main`, on Dependabot's and on other pull requests. The release workflow doesn't run
+them again: it checks that CI passed on the commit it releases.
+
 | Check | Command | Catches |
 |---|---|---|
 | Release script tests | `python3 -m unittest discover -s scripts/tests` | Version maths, keystore-secret decoding |
@@ -46,7 +51,7 @@ python3 -m unittest discover -s scripts/tests
 | Debug build | `./gradlew assembleDebug` | Compile errors; produces `snoozer-<version>-debug.apk` to test on the phone |
 | Release build | `./gradlew assembleRelease` | Problems caused by R8 minification and resource shrinking |
 
-Test and lint reports are attached to every run as the `reports` artifact, also when it fails. The release workflow runs the unit tests and lint again before it builds a signed APK.
+Test and lint reports are attached to every run as the `reports` artifact, also when it fails. The release workflow doesn't run them again: it checks that CI passed on that commit of `main`.
 
 ## What is covered
 
