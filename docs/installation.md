@@ -82,7 +82,7 @@ For a debug build, use `to.wim.snoozer.debug`; the Settings screen shows the rig
 
 ## Release builds
 
-Release APKs are signed only in CI (`.github/workflows/release.yml`). The workflow decodes the keystore secret (`scripts/decode_keystore.py`), checks the keystore password, alias and key password before building, writes `keystore.properties`, runs the unit tests and lint, and builds with `assembleRelease -PappVersionName=… -PappVersionCode=…`. A local `./gradlew assembleRelease` without `keystore.properties` produces an unsigned APK.
+Release APKs are signed only in CI (`.github/workflows/release.yml`). The workflow decodes the keystore secret (`scripts/decode_keystore.py`), checks the keystore password, alias and key password before building, writes `keystore.properties`, checks that CI passed on that commit of `main`, and builds with `assembleRelease -PappVersionName=… -PappVersionCode=…`. A local `./gradlew assembleRelease` without `keystore.properties` produces an unsigned APK.
 
 One-time setup: add these repository secrets under **Settings › Secrets and variables › Actions**:
 

@@ -1,5 +1,19 @@
 # Technical decisions
 
+## 2026-12-21: Tests and lint run once on GitHub, not at every step
+
+A Claude session runs the tests and lint before it opens a pull request, and CI used to run them
+again on that pull request, again on `main` after the merge and once more in the release workflow.
+Now:
+- A pull request from a Claude session (branch `claude/…`) only builds: the debug APK to try on the phone and the release build that catches R8 problems.
+- Tests and lint still run on every push to `main` (the check after a merge, which also catches two
+  pull requests that only break together), on Dependabot's pull requests and on anyone else's.
+- The release workflow no longer runs them. It refuses to publish unless CI passed on that commit
+  of `main`, and waits up to 20 minutes while that run is still busy.
+
+Wim's choice, to save Actions minutes and waiting time. Rejected: dropping the check on `main` too
+(nothing would then test Dependabot updates, or pull requests that only break together).
+
 ## 2026-12-15: Material's own parts instead of hand-built ones
 
 The owner asked to use the Material 3 (1.5.0) parts the app still built by hand, and to check
