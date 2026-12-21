@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import to.wim.snoozer.R
 
 /**
@@ -84,8 +86,17 @@ fun <T> ConnectedChoice(
                         if (!iconOnly) Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
                     }
                     if (!iconOnly) {
-                        // Two lines rather than a cut-off word when the text is large.
-                        Text(text, style = labelStyle(option), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                        // Two lines when the text is large. A single word can't break, so it shrinks to fit.
+                        val style = labelStyle(option)
+                        val oneWord = ' ' !in text
+                        Text(
+                            text,
+                            style = style,
+                            autoSize = if (narrow && oneWord) TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize) else null,
+                            maxLines = if (oneWord) 1 else 2,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                        )
                     }
                 }
             }

@@ -49,4 +49,4 @@ configured (Snooze, Unsnooze or Toggle). No other data is exchanged.
 
 ## Contact
 
-Questions? Open an issue at https://github.com/wimvdon/snoozer/issues.
+Questions? Open an issue at https://github.com/wim-to/snoozer/issues.

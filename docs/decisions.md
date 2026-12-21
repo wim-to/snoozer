@@ -1,5 +1,18 @@
 # Technical decisions
 
+## 2026-12-21: Nothing snoozed or set up gets lost (full audit)
+
+- **Restoring forgets a notification only after it is back.** The list used to be emptied first, so
+  losing notification access (or the app being stopped) halfway left the rest hidden for up to 7 days.
+- **Only the user's own switch deletes Snoozer's mode.** Any "off" used to delete it, so a damaged or
+  reset settings file would have thrown away everything set up in the mode. Now such an "off" only
+  deactivates it.
+- **A damaged settings file starts over empty** instead of refusing every later change.
+- **Tasker can't switch snoozing on without notification access**, like the tile and the shortcut.
+- **Any app can still fire the Tasker action.** Accepted: the Locale plug-in protocol has no sender
+  check, and a secret in the bundle would break the Tasker tasks people already have.
+- **Very large text:** page titles take two lines, words in choice buttons and in the toggle shrink to fit, and on a phone on its side the toggle is smaller so the status stays visible.
+
 ## 2026-12-21: A release checks CI once, and CI on main tests only the newest commit
 
 Three changes merged one after another made a release give up: CI ran on `main` for each of them,

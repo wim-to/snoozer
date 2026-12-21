@@ -27,12 +27,12 @@ Source available for reference; all rights reserved. See [LICENSE](LICENSE).
 
 ## Quick start
 
-Install the latest `snoozer-x.y.z.apk` from [Releases](https://github.com/wimvdon/snoozer/releases), open it, tap **Enable notification access** and tap **Snooze**.
+Install the latest `snoozer-x.y.z.apk` from [Releases](https://github.com/wim-to/snoozer/releases), open it, tap **Enable notification access** and tap **Snooze**.
 
 To build and install a debug build from source on a connected phone:
 
 ```bash
-git clone https://github.com/wimvdon/snoozer.git
+git clone https://github.com/wim-to/snoozer.git
 cd snoozer
 ./gradlew installDebug        # Windows: build.bat install
 ```

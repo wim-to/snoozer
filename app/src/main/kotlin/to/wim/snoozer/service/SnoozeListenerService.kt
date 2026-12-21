@@ -47,6 +47,9 @@ class SnoozeListenerService : NotificationListenerService() {
     /** In-memory mirror of the persisted keys; used to avoid repeat toasts on re-snooze. */
     private val trackedKeys = HashSet<String>()
 
+    /** The last write to the persisted keys; each one waits for the one before it. */
+    private var keyWrites: Job? = null
+
     override fun onCreate() {
         super.onCreate()
         toaster = SnoozeToaster(this)
@@ -58,6 +61,7 @@ class SnoozeListenerService : NotificationListenerService() {
         val connectedScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + LoggingExceptionHandler)
         scope = connectedScope
         connectedScope.launch {
+            keyWrites?.join()
             trackedKeys.clear()
             trackedKeys += repository.snoozedKeys()
             repository.snoozeEnabled.filterNotNull().collect { enabled ->
@@ -91,7 +95,7 @@ class SnoozeListenerService : NotificationListenerService() {
         rankingMap: RankingMap?,
     ) {
         if (sbn == null || scope == null) return
-        if (repository.snoozeEnabled.value == true) snooze(sbn)
+        if (repository.snoozeEnabled.value == true) remember(setOfNotNull(snooze(sbn)))
     }
 
     override fun onInterruptionFilterChanged(interruptionFilter: Int) {
@@ -170,32 +174,51 @@ class SnoozeListenerService : NotificationListenerService() {
             } catch (_: SecurityException) {
                 null // Listener not (or no longer) connected.
             }
-        active?.forEach(::snooze)
+        remember(active.orEmpty().mapNotNullTo(HashSet(), ::snooze))
     }
 
-    private fun snooze(sbn: StatusBarNotification) {
-        if (!shouldSnooze(sbn)) return
+    /** Stores the keys of newly snoozed notifications, all in one write. */
+    private fun remember(keys: Set<String>) {
+        if (keys.isNotEmpty()) writeKeys { repository.addSnoozedKeys(keys, ::keysHeldByAndroid) }
+    }
+
+    /** App scope: the write must finish even if the listener disconnects right now. */
+    private fun writeKeys(write: suspend () -> Unit) {
+        val previous = keyWrites
+        keyWrites =
+            snoozerApp.appScope.launch {
+                previous?.join()
+                write()
+            }
+    }
+
+    private fun keysHeldByAndroid(): Set<String> =
+        try {
+            snoozedNotifications?.mapTo(HashSet()) { it.key }.orEmpty()
+        } catch (_: RuntimeException) {
+            emptySet() // Not connected right now, or too many to send over at once.
+        }
+
+    /** Snoozes [sbn] if it should be; returns its key the first time. */
+    private fun snooze(sbn: StatusBarNotification): String? {
+        if (!shouldSnooze(sbn)) return null
         val key = sbn.key
         try {
             snoozeNotification(key, SNOOZE_DURATION_MS)
         } catch (_: RuntimeException) {
             // SecurityException when access was just revoked; some OEM builds throw others.
-            return
+            return null
         }
-        val firstTime = trackedKeys.add(key)
-        if (firstTime) {
-            // App scope: the write must finish even if the listener disconnects right now.
-            snoozerApp.appScope.launch { repository.addSnoozedKey(key) }
-            // Group summaries are invisible bookkeeping posted next to the real notification
-            // (e.g. one chat message = message + summary); announcing them doubled the count.
-            val isGroupSummary = sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
-            if (repository.toastEnabled.value && !isGroupSummary) toaster.announce(sbn.packageName, appLabel(sbn))
-        }
+        if (!trackedKeys.add(key)) return null
+        // Group summaries are invisible bookkeeping posted next to the real notification
+        // (e.g. one chat message = message + summary); announcing them doubled the count.
+        val isGroupSummary = sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
+        if (repository.toastEnabled.value && !isGroupSummary) toaster.announce(sbn.packageName, appLabel(sbn))
+        return key
     }
 
     private suspend fun restoreSnoozed() {
-        val keys = repository.takeSnoozedKeys() + trackedKeys
-        trackedKeys.clear()
+        val keys = repository.snoozedKeys() + trackedKeys
         // A key can belong to a notification that is visible again (the app cancelled and
         // re-posted it, or the phone restarted). Re-snoozing that one would hide and re-alert it.
         val visible =
@@ -204,15 +227,12 @@ class SnoozeListenerService : NotificationListenerService() {
             } catch (_: SecurityException) {
                 emptySet()
             }
-        for (key in keys - visible) {
-            try {
-                snoozeNotification(key, RESTORE_DELAY_MS)
-            } catch (_: SecurityException) {
-                return // Lost access; the system will repost them when their snooze expires.
-            } catch (_: RuntimeException) {
-                // The notification no longer exists; nothing to restore.
-            }
-        }
+        val restored = RestoreRun.restoreAll(keys - visible) { snoozeNotification(it, RESTORE_DELAY_MS) }
+        // Forgotten only now, so nothing is lost if the app stops halfway. What is left (access
+        // was taken away) is tried again when the listener reconnects.
+        val done = restored + (keys intersect visible)
+        trackedKeys -= done
+        if (done.isNotEmpty()) writeKeys { repository.forgetSnoozedKeys(done) }
     }
 
     /**

@@ -3,6 +3,7 @@ package to.wim.snoozer.tasker
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import to.wim.snoozer.service.NotificationAccess
 import to.wim.snoozer.snoozerApp
 import to.wim.snoozer.tasker.TaskerContract.Command
 import kotlinx.coroutines.launch
@@ -20,7 +21,8 @@ class TaskerFireReceiver : BroadcastReceiver() {
             } catch (_: RuntimeException) {
                 null
             }
-        val command = TaskerContract.commandFrom(bundle) ?: return
+        val requested = TaskerContract.commandFrom(bundle) ?: return
+        val command = TaskerContract.possible(requested, NotificationAccess.isGranted(context)) ?: return
 
         val app = context.snoozerApp
         val pendingResult = goAsync()
