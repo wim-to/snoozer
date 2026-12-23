@@ -45,7 +45,7 @@ No component calls another to "snooze now". They change state, and the listener 
 1. A control writes `snooze_enabled = true` through `SnoozeRepository` (`setSnoozeEnabled` or `toggleSnooze`, which also clears the Bedtime ownership flag).
 2. `SnoozerApp` sees the change, asks the system to refresh the tile (`TileService.requestListeningState`) and calls `NotificationListenerService.requestRebind` in case the listener was dropped.
 3. `SnoozeListenerService` collects the new value and snoozes every entry in `activeNotifications`.
-4. Each later `onNotificationPosted` is snoozed too. A notification is skipped when it is not clearable (`isClearable == false`) or belongs to Snoozer itself.
+4. Each later `onNotificationPosted` is snoozed too. `SnoozeFilter` decides which are skipped: Snoozer's own, ones that are not clearable, calls, alarms, navigation and media players (also while they can be swiped away, such as a paused player), and the group summaries Android makes itself. An app's own group summary is skipped while its group holds one of those, because snoozing a summary hides the whole group. `SnoozeRoom` stops snoozing at 400 held notifications: at 500 Android refuses every snooze without saying so, also the 1-second one that brings a notification back.
 5. Each snooze lasts 7 days. If the notification resurfaces while snoozing is still on, it is simply snoozed again.
 6. The notification's key is persisted (`snoozed_keys`, above 1000 the ones Android no longer holds are dropped, see `SnoozedKeys`) on `appScope`, in order, so the write finishes even if the listener disconnects.
 
@@ -54,15 +54,15 @@ No component calls another to "snooze now". They change state, and the listener 
 Android has no public "unsnooze" call. When the switch turns off, the listener:
 
 1. Reads all persisted keys (plus its in-memory set).
-2. Drops keys whose notification is visible again (re-snoozing those would hide and re-alert them).
-3. Re-snoozes the rest for 1 second, so the system reposts them almost immediately.
-4. Only then forgets them. If notification access is taken away halfway, the rest stays on the list and is restored when the listener reconnects.
+2. Drops keys whose notification is visible again (re-snoozing those would hide and re-alert them). The exception is a key snoozed in the last 3 seconds: Android carries a snooze out from a queue, so that one can still look visible and disappear a moment later.
+3. Re-snoozes the ones Android holds for 1 second, so the system reposts them almost immediately. Android hides the other notifications of a group along with a summary (and a summary along with its only child), sometimes before any listener heard of them, so everything held in the same group as a remembered key is released too.
+4. Looks again 3 seconds later (at most 3 times in a row). What Android still holds is released again; what it let go is forgotten. If notification access is taken away halfway, the rest stays on the list and is restored when the listener reconnects.
 
 Which keys are released, kept or forgotten is decided in `RestoreRun.plan` (plain Kotlin, unit-tested).
 
 Persisting the keys is what lets a restore work after the process was killed while snoozing.
 
-**After a phone restart** Android has no snoozed notifications left to bring back, but it still remembers until when each key was snoozed (`SnoozeHelper`'s persisted list) and silently snoozes the next notification that arrives with such a key, without telling any listener. A 1-second re-snooze does nothing for a key Android holds no notification for. So keys that are neither visible nor held by Android stay on the list ("waiting") for at most 7 days, the longest a snooze can still run. While snoozing is off and keys wait, any notification arriving or leaving makes the listener ask Android (at most once per 10 seconds) which notifications it holds; a waiting key that turns up is released.
+**After a phone restart** Android has no snoozed notifications left to bring back, but it still remembers until when each key was snoozed (`SnoozeHelper`'s persisted list) and silently snoozes the next notification that arrives with such a key, without telling any listener. A 1-second re-snooze does nothing for a key Android holds no notification for. So keys that are neither visible nor held by Android stay on the list ("waiting") for at most 7 days, the longest a snooze can still run. While snoozing is off and keys wait, any notification arriving or leaving, or the screen turning on, makes the listener ask Android (at most once per 10 seconds) which notifications it holds; a waiting key that turns up is released.
 
 **Minimum Android 11.** On Android 8 to 10 the 1-second re-snooze does not reach an already snoozed notification (`snoozeNotification` only looks at visible ones), so unsnoozing could not bring notifications back early. That is why `minSdk` is 30.
 

@@ -8,6 +8,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -16,6 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.IOException
 
 class SnoozeRepositoryTest {
     @get:Rule val folder = TemporaryFolder()
@@ -82,6 +86,40 @@ class SnoozeRepositoryTest {
             repository.forgetSnoozedKeys(setOf("b", "c"))
             assertTrue(repository.snoozedKeys().isEmpty())
             assertEquals(false, repository.snoozedKeysExpired(now = 1_000))
+        }
+
+    @Test
+    fun `switching snoozing on ends the waiting`() =
+        runBlocking {
+            val repository = repository()
+            repository.addSnoozedKeys(setOf("a", "b")) { emptySet() }
+            repository.forgetSnoozedKeys(setOf("a"), waitUntil = 100)
+            repository.setSnoozeEnabled(true)
+            assertEquals(false, repository.snoozedKeysExpired(now = 1_000))
+        }
+
+    @Test
+    fun `a read that fails once is tried again and keeps what was read before`() =
+        runBlocking {
+            var reads = 0
+            val good = store("state").data.first()
+            val flow =
+                flow {
+                    if (reads++ == 0) {
+                        emit(good)
+                        throw IOException("once")
+                    }
+                    emit(good)
+                }
+            assertEquals(2, flow.retryingReads(waitMs = 1).take(2).toList().size)
+            assertEquals(2, reads)
+        }
+
+    @Test
+    fun `a file that can't be read at all counts as empty`() =
+        runBlocking {
+            val broken = flow<Preferences> { throw IOException("always") }
+            assertTrue(withTimeout(5_000) { broken.retryingReads(waitMs = 1).first() }.asMap().isEmpty())
         }
 
     @Test

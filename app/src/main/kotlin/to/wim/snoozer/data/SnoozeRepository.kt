@@ -3,6 +3,7 @@ package to.wim.snoozer.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -12,13 +13,17 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.stateIn
 import java.io.IOException
 
@@ -27,6 +32,24 @@ import java.io.IOException
  * every later change would fail too, and the app would stay stuck until its data was cleared.
  */
 internal fun startOverWhenDamaged() = ReplaceFileCorruptionHandler { emptyPreferences() }
+
+/**
+ * Reads again after a failed read. Until something was read, a file that keeps failing counts as
+ * empty; after that the last values stand, so one hiccup never looks like "snoozing is off".
+ */
+internal fun Flow<Preferences>.retryingReads(waitMs: Long = 1_000): Flow<Preferences> =
+    flow {
+        var seen = false
+        emitAll(
+            onEach { seen = true }
+                .retryWhen { error, _ ->
+                    if (error !is IOException) return@retryWhen false
+                    if (!seen) emit(emptyPreferences())
+                    delay(waitMs)
+                    true
+                },
+        )
+    }
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = DataFiles.DEVICE_STATE,
@@ -57,11 +80,8 @@ class SnoozeRepository internal constructor(
     constructor(context: Context, scope: CoroutineScope) :
         this(context.applicationContext.dataStore, context.applicationContext.settingsStore, scope)
 
-    private val preferences: Flow<Preferences> = dataStore.data.ignoringReadErrors()
-    private val settings: Flow<Preferences> = settingsStore.data.ignoringReadErrors()
-
-    private fun Flow<Preferences>.ignoringReadErrors() =
-        catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
+    private val preferences: Flow<Preferences> = dataStore.data.retryingReads()
+    private val settings: Flow<Preferences> = settingsStore.data.retryingReads()
 
     /** `null` until the stored value has been read for the first time. */
     val snoozeEnabled: StateFlow<Boolean?> =
@@ -147,19 +167,25 @@ class SnoozeRepository internal constructor(
             if (last == active) return@edit
             val snoozed = it[SNOOZE_ENABLED] ?: false
             if (active && !snoozed) {
-                it[SNOOZE_ENABLED] = true
+                it.setSnooze(true)
                 it[BEDTIME_SNOOZED] = true
             } else if (!active) {
-                if (it[BEDTIME_SNOOZED] == true && snoozed) it[SNOOZE_ENABLED] = false
+                if (it[BEDTIME_SNOOZED] == true && snoozed) it.setSnooze(false)
                 it.remove(BEDTIME_SNOOZED)
             }
         }
     }
 
+    /** Snoozing on ends the wait of older keys: the next unsnooze starts it again. */
+    private fun MutablePreferences.setSnooze(on: Boolean) {
+        this[SNOOZE_ENABLED] = on
+        if (on) remove(SNOOZED_KEYS_WAIT_UNTIL)
+    }
+
     /** A manual change (app, tile, shortcut, Tasker): the Bedtime sync no longer owns the snooze. */
     suspend fun setSnoozeEnabled(enabled: Boolean) {
         dataStore.edit {
-            it[SNOOZE_ENABLED] = enabled
+            it.setSnooze(enabled)
             it.remove(BEDTIME_SNOOZED)
         }
     }
@@ -169,7 +195,7 @@ class SnoozeRepository internal constructor(
         var newValue = false
         dataStore.edit {
             newValue = !(it[SNOOZE_ENABLED] ?: false)
-            it[SNOOZE_ENABLED] = newValue
+            it.setSnooze(newValue)
             it.remove(BEDTIME_SNOOZED)
         }
         return newValue

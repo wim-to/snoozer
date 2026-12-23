@@ -14,10 +14,12 @@ Without access, the tile and shortcut open this guide instead of toggling.
 Tap the large **Snooze** button. All clearable notifications leave the shade, and new ones are snoozed as soon as they arrive. Tap **Unsnooze** to bring everything back within about a second.
 
 What is never snoozed:
-- notifications you can't swipe away: calls, alarms, media players, navigation, foreground services;
+- calls, alarms, media players (also paused ones), navigation, and other notifications you can't swipe away;
 - Snoozer's own notifications.
 
-Snoozing survives app restarts and phone reboots. A phone restart puts every notification back on screen; Snoozer snoozes them again when it starts. If you unsnooze after the phone restarted in between, Android (11 and newer) may still hold back the next notification of a conversation that was snoozed before. Snoozer brings it back by itself, usually within seconds of the next notification that arrives.
+Snoozing survives app restarts and phone reboots. A phone restart puts every notification back on screen; Snoozer snoozes them again when it starts. If you unsnooze after the phone restarted in between, Android (11 and newer) may still hold back the next notification of a conversation that was snoozed before. Snoozer brings it back by itself, usually within seconds of the next notification that arrives, or when you turn the screen on.
+
+Android can hold 500 snoozed notifications. Snoozer stops at 400, so that everything can still come back; from then on new notifications stay visible.
 
 ## Other ways to toggle
 

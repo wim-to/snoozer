@@ -26,7 +26,8 @@ On your device only, Snoozer stores:
   keys contain the posting app's package name, a notification ID and the label ("tag") the
   posting app gave the notification, never its text. Some apps put a conversation or account
   id in that label. A key is forgotten when its notification is back, at the latest 7 days after
-  you unsnooze.
+  you unsnooze. If you take away notification access first, the list stays until you give it back or
+  uninstall the app.
 
 Your settings (theme, toast message, persistent notification, mode and its name) are included in
 Android's own backup to your Google account, if you turned that on, and in a transfer to a new

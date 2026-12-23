@@ -48,6 +48,8 @@ snoozer/
         │   │   │   ├── SnoozeIndicator.kt     Persistent notification + UnsnoozeReceiver
         │   │   │   ├── SnoozeListenerService.kt
         │   │   │   ├── RestoreRun.kt         Brings snoozed notifications back one by one
+        │   │   │   ├── SnoozeFilter.kt       Which notifications are put aside
+        │   │   │   ├── SnoozeRoom.kt         Stays below Android's limit of snoozed notifications
         │   │   │   ├── SnoozeMode.kt
         │   │   │   └── SnoozeToaster.kt
         │   │   ├── shortcut/

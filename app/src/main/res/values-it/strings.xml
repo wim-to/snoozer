@@ -84,7 +84,7 @@
     <string name="guide_access_granted_title">Tutto pronto</string>
     <string name="guide_access_granted_body">L\'accesso alle notifiche è attivo. Ora puoi posticipare tutte le notifiche con un tocco.</string>
     <string name="guide_access_back_home">Torna a Snoozer</string>
-    <string name="guide_access_restricted_title">Interruttore disattivato?</string>
+    <string name="guide_access_restricted_title">Interruttore in grigio?</string>
     <string name="guide_access_restricted_body">Se hai installato Snoozer al di fuori di uno store, Android all\'inizio blocca questa impostazione. Apri Informazioni app, tocca il menu ⋮ in alto, scegli \"Consenti impostazioni con limitazioni\" e riprova.</string>
     <string name="guide_access_open_app_info">Apri Informazioni app</string>
     <string name="guide_access_privacy_title">La tua privacy</string>

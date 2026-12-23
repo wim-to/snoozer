@@ -1,4 +1,14 @@
-# Baseline: Snoozer, 2026-12-23
+# Baseline: Snoozer, 2026-12-23 (fourth round)
+
+| Gate | Baseline | Final |
+| --- | --- | --- |
+| Unit tests | 61 pass | 75 pass |
+| Android lint (debug) | 0 errors, 2 warnings ("newer version available") | the same |
+| gitleaks, full history (153 commits) | no leaks | |
+| zizmor (workflows) | 22 findings, traced | unchanged, see S-25 |
+| Semgrep rule packs, OSV-Scanner | not run: blocked in this session | |
+
+# Third round
 
 | Gate | Baseline | Final |
 | --- | --- | --- |

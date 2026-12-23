@@ -68,7 +68,10 @@ class SnoozerApp : Application() {
      * Shows or hides the persistent notification and the optional Snoozer mode. Also called when the app resumes, because
      * notification permission or access may have changed in Settings meanwhile.
      */
+    @Synchronized // Called from several threads: the last one in must act on the newest state.
     fun refreshSnoozeCues() {
+        // Not read yet is not "off": acting on it would take the notification away for a moment.
+        if (repository.snoozeEnabled.value == null) return
         SnoozeIndicator.update(this, indicatorWanted())
         // Until the settings are read, leave the mode as it is (see SnoozeRepository.modeSettings).
         val (modeEnabled, modeName) = repository.modeSettings.value ?: return

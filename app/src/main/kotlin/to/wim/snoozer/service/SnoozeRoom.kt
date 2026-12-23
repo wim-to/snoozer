@@ -1,0 +1,40 @@
+package to.wim.snoozer.service
+
+/**
+ * Keeps Snoozer below Android's limit of 500 snoozed notifications. At the limit Android silently
+ * refuses every snooze, also the short one that brings a notification back, so everything would
+ * stay hidden for days. Above [MOST_HELD] new notifications simply stay visible.
+ *
+ * @param heldByAndroid how many notifications Android holds as snoozed, or null when it can't say
+ */
+internal class SnoozeRoom(
+    private val heldByAndroid: () -> Int?,
+) {
+    private var left = 0
+    private var fullSince: Long? = null
+
+    /** Whether one more may be snoozed, with [remembered] keys on the list, at [now] (ms). */
+    fun take(
+        remembered: Int,
+        now: Long,
+    ): Boolean {
+        if (remembered < ASK_ABOVE) return true
+        if (left == 0) {
+            fullSince?.let { if (now - it in 0 until ASK_AGAIN_MS) return false }
+            left = heldByAndroid()?.let { (MOST_HELD - it).coerceAtLeast(0) } ?: 1
+            fullSince = if (left == 0) now else null
+            if (left == 0) return false
+        }
+        left--
+        return true
+    }
+
+    companion object {
+        const val MOST_HELD = 400
+
+        /** Fewer remembered keys than this can't be near the limit; asking is not free. */
+        const val ASK_ABOVE = 200
+
+        const val ASK_AGAIN_MS = 30_000L
+    }
+}
