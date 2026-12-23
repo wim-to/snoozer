@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -167,7 +168,7 @@ fun SnoozeToggle(
                 text = stringResource(if (snoozed) R.string.toggle_unsnooze else R.string.toggle_snooze),
                 style = labelStyle,
                 // Large text shrinks to fit rather than running over the edge of the shape.
-                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = labelStyle.fontSize),
+                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp / LocalDensity.current.fontScale, maxFontSize = labelStyle.fontSize),
                 maxLines = 1,
                 modifier = Modifier.padding(horizontal = 24.dp),
                 fontWeight = FontWeight.SemiBold,

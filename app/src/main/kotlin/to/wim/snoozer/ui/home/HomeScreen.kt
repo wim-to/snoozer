@@ -40,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.painterResource
@@ -49,7 +48,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.center
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toOffset
 import to.wim.snoozer.R
 import to.wim.snoozer.ui.theme.IconTooltip
 import to.wim.snoozer.ui.theme.SnoozerTheme
@@ -143,7 +144,7 @@ fun HomeScreen(
                         modifier =
                             Modifier
                                 .padding(if (toggleSize < SnoozeToggleSize) 12.dp else 24.dp)
-                                .onGloballyPositioned { toggleCenter = it.boundsInRoot().center },
+                                .onGloballyPositioned { toggleCenter = it.positionInRoot() + it.size.center.toOffset() },
                         size = toggleSize,
                     )
                     StatusText(snoozed = active, accessGranted = accessGranted)

@@ -1,4 +1,30 @@
-# Findings: Snoozer, 2026-12-23 (third full audit)
+# Findings: Snoozer, 2026-12-23 (fourth full audit)
+
+Six fresh reviewers (bugs, Android behavior, security, screens, code, and the fix of the third
+audit) read the code; the claims about Android under High and Medium were then checked in
+Android's source (releases 11 and 16). "Read" means found by reading, not seen happening.
+
+| Id | Area | Title | Severity | Evidence | Status | Where |
+| --- | --- | --- | --- | --- | --- | --- |
+| S-29 | data | Notifications Android hides along with their group were not remembered, so they stayed hidden for up to 7 days after unsnoozing | High | CONFIRMED in Android's source (`snoozeLocked`, 11 and 16), test for the plan | FIXED, to be tried on a phone | `RestoreRun.plan` |
+| S-30 | data | At 500 snoozed notifications Android also refuses the 1-second snooze that brings one back; Snoozer then forgot them. Rare | High | CONFIRMED in Android's source (`canSnooze`), tests | FIXED while the phone stays on; after a restart see S-44 | `SnoozeRoom`, `RestoreRun.plan` |
+| S-31 | bug | A paused player, or another call, alarm or navigation notification that can be swiped away, was snoozed and stayed hidden when it became active again | Medium | CONFIRMED in Android's source, tests | FIXED for notifications that say what they are; see the report | `SnoozeFilter` |
+| S-32 | data | Snoozing and unsnoozing right after each other left notifications hidden: Android carries a snooze out a moment later | Medium | CONFIRMED in Android's source (`mHandler.post`), test | FIXED | `RestoreRun.plan` |
+| S-33 | bug | On a quiet phone nothing looked for notifications waiting after a restart | Medium | CONFIRMED, code path | FIXED: also when the screen turns on | `SnoozeListenerService` |
+| S-34 | bug | When Android could not say what it holds, everything was tried once and forgotten | Low | CONFIRMED, test | FIXED | `RestoreRun.plan` |
+| S-35 | bug | Switching on during a restore could leave notifications visible; waiting keys kept an old end date | Low | CONFIRMED, code path, test for the date | FIXED | `SnoozeListenerService`, `SnoozeRepository` |
+| S-36 | bug | One failed read of the settings file counted as "off" and stopped following changes | Low | CONFIRMED, test | FIXED | `SnoozeRepository.retryingReads` |
+| S-37 | bug | The persistent notification disappeared for a moment at start; two updates at once could leave the mode in the old state; a quick double tap could leave the tile wrong | Low | Read | FIXED | `SnoozerApp`, `SnoozeTileService` |
+| S-38 | visual | The main button's label was cut off on a phone on its side with German at 200% text | Medium | CONFIRMED, screenshot | FIXED, redrawn | `SnoozeToggle` |
+| S-39 | visual | The theme choice was announced as separate checkboxes | Medium | CONFIRMED, accessibility tree | FIXED | `ConnectedChoice` |
+| S-40 | visual | The glow jumped when the page was scrolled; the Italian guide said "disattivato" for a grey switch | Low | CONFIRMED | FIXED | `HomeScreen`, `values-it` |
+| S-41 | docs | The privacy policy promised 7 days also when access was taken away first | Low | CONFIRMED | FIXED | `PRIVACY.md` |
+| S-42 | visual | No feedback after "Check now" and "Copy commands"; narrow mode name field; Tasker's Save button full width; guide steps still shown once access is given; scroll position lost on Back | Low | CONFIRMED, screenshots or code | OPEN | several |
+| S-44 | data | After a phone restart Android also counts older snoozes no app can see, so with some 500 different notifications in a week the limit can still be reached and nothing comes back early | Medium, rare | CONFIRMED in Android's source (`canSnooze`) | OPEN: proposal in the report | `SnoozeRoom` |
+| S-45 | bug | A notification you snooze by hand within 3 seconds after unsnoozing comes back at once | Low | CONFIRMED, code path | OPEN: harmless | `SnoozeListenerService` |
+| S-43 | bug | The persistent notification might disappear if Android times it out | Low | SUSPECTED | OPEN | `SnoozeListenerService` |
+
+# Third audit, 2026-12-23
 
 Four reviewers read the code without the earlier findings; every claim about Android was then
 checked in Android's source (releases 8, 9, 10, 11, 14 and 16).

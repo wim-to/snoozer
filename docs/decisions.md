@@ -1,5 +1,21 @@
 # Technical decisions
 
+## 2026-12-23: Nothing stays behind after unsnoozing (fourth full audit)
+
+- **A whole group comes back, not only the remembered notifications.** Android hides a group's
+  other notifications along with its summary, some before Snoozer hears of them. At unsnoozing
+  everything Android holds in the same group is released. This also ends a snooze someone set
+  by hand on a notification of that group, which is better than one that stays hidden for days.
+- **A released notification is forgotten only once Android let go of it,** checked 3 seconds
+  later. Android runs snoozes from a queue and can refuse one without saying so.
+- **At most about 400 snoozed at a time.** At 500 Android refuses every snooze, also the one that brings
+  a notification back. New ones stay visible above that.
+- **Calls, alarms, navigation and media players are left alone, also when they can be swiped
+  away.** An update to a snoozed notification stays hidden, so a paused player that was snoozed
+  would stay hidden while playing again.
+- **The screen turning on is a moment to look for waiting notifications,** so a phone that gets
+  no other notifications finds them too. Only while keys wait; no timer.
+
 ## 2026-12-23: Android 11 is the minimum
 
 - **`minSdk` goes from 26 (Android 8.0) to 30 (Android 11),** the owner's choice. On Android 8 to

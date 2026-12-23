@@ -1,42 +1,50 @@
-# Full audit of Snoozer, 2026-12-23 (third round)
+# Full audit of Snoozer, 2026-12-23 (fourth round)
 
-Areas: bugs, every screen, Android code, architecture, security, performance. The list with
-evidence is in `findings.md`, the numbers in `baseline.md`, the threat model in `threat-model.md`.
+Areas: bugs, every screen, Android code, architecture, security, performance, with extra attention
+for the fix of the third round. The list with evidence is in `findings.md`, the numbers in
+`baseline.md`, the threat model in `threat-model.md`.
 
 | Severity | Found | Fixed | Open |
 | --- | --- | --- | --- |
 | Critical | 0 | 0 | 0 |
-| High | 2 | 1 | 1 |
-| Medium | 4 | 4 | 0 |
-| Low | 7 | 3 | 4 |
+| High | 2 | 2 | 0 |
+| Medium | 6 | 5 | 1 |
+| Low | 9 | 6 | 3 |
 
-# Proposal: Android 8, 9 and 10 (S-17)
+**The third round's fix (S-16)** is right about Android, and waiting is the right design. It had
+gaps: groups (S-29), a quiet phone (S-33) and an Android that can't answer (S-34).
 
-Snoozer brings notifications back by snoozing them again for one second. Android 8 to 10 only
-look among the visible notifications for that call, so there it does nothing and everything stays
-hidden until the 7 days end. No public call does better on those versions. Choices:
-1. Raise the minimum to Android 11 (people on older phones keep the version they have).
-2. On Android 8 to 10 snooze for a shorter time, such as one hour, and snooze again while the
-   switch is on: unsnoozing then takes at most that long.
-3. Leave it and say so in the user guide.
-Recommended: 1, unless someone is known to use it on an older phone.
+# Proposal: the limit after a phone restart (S-44)
 
-**Decided 2026-12-23:** the owner chose 1. `minSdk` is now 30 (Android 11), in a follow-up pull request.
+Snoozer can't see how many older snoozes Android still counts. It could estimate them by storing
+when each notification was snoozed, which changes what is stored. Recommended: leave it, because
+it takes hundreds of different notifications in one week with a restart in between.
+
+# Open for the owner
+
+- **Release runs with `none`** build an APK signed with the real key from any branch (S-25). In
+  GitHub: Settings, Environments, create one for releases that needs approval, move the signing
+  secrets there; and protect `main` and the version tags.
+- **Any app can switch snoozing on through the Tasker action** (S-1, unchanged).
+
+Two separate reviewers checked the fixes; their remarks were fixed or are listed below.
 
 # Verified sound
 
 - Backup holds only the settings; the switch and the list of snoozed notifications stay on the phone.
-- No notification text is stored or logged.
+- No notification text is stored or logged; no secrets in the whole git history (gitleaks).
 - Tasker bundles, the `dumpsys` parser and saved screens handle malformed input.
 - Pending intents are immutable; internal components are not exported.
-- 25 scenes in 6 variants (light, dark, German at 200% text, landscape, tablet, Dutch) were drawn; apart from S-22 and S-27 they are clean.
-- Android's limit of 500 snoozed notifications is handled: a refused snooze is not remembered.
 
 # Residual risks
 
-- Nothing ran on a phone or emulator. S-16 is fixed from reading Android's source; the restart
-  case has to be tried on a phone (steps in the pull request).
-- The hostile review of the fix was done by the same session that wrote it: the separate
-  reviewers were not available at that point.
+- Nothing ran on a phone or emulator. S-29 to S-33 are fixed from reading Android's source; the
+  steps to try them are in the pull request.
+- An ordinary message notification that its app later turns into a call under the same id stays
+  hidden while snoozing: Android tells nobody about updates to a snoozed notification.
+- A call or player that arrives in the same instant as its group's summary can still be hidden
+  with it: Android does that before Snoozer hears of the call.
+- A message you snoozed by hand comes back early when Snoozer also snoozed something of the same
+  group: Android doesn't say who snoozed what.
 - Follow Bedtime reads an undocumented Android format and may break with an Android update.
-- Only on GitHub, not checkable from here: branch protection, and whether the signing secrets can be moved into an Environment that needs approval.
+- Known vulnerabilities in dependencies were not checked: the services for it are blocked here.

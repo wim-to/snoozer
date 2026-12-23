@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -61,7 +62,8 @@ class SnoozeTileService : TileService() {
         app.repository.snoozeEnabled.value
             ?.let { render(!it) }
         // Use the app scope so the write completes even if the tile is unbound right away.
-        app.appScope.launch { app.repository.toggleSnooze() }
+        val toggled = app.appScope.async { app.repository.toggleSnooze() }
+        scope.launch { render(toggled.await()) }
     }
 
     override fun onDestroy() {

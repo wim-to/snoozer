@@ -61,7 +61,9 @@ Test and lint reports are attached to every run as the `reports` artifact, also 
 | `bedtime/BedtimeParserTest` | `BedtimeParser` + `ProtoReader` on hand-built protobuf dumps | The dump format is internal to Android; these pin the expected layout and the safety rules |
 | `data/SnoozeRepositoryTest` | `SnoozeRepository` | A damaged file starts over and can be written again; snoozed keys stay until forgotten; Bedtime only undoes its own snooze |
 | `data/SnoozedKeysTest` | `SnoozedKeys` | A new key is never dropped, however long the list; leftovers go |
-| `service/RestoreRunTest` | `RestoreRun` | What could not be restored because access was taken away is kept for later |
+| `service/RestoreRunTest` | `RestoreRun` | What could not be restored is kept for later; the rest of a group comes back too; a key is forgotten only once its notification is back or gone |
+| `service/SnoozeFilterTest` | `SnoozeFilter` | Calls, alarms, media and navigation are never snoozed |
+| `service/SnoozeRoomTest` | `SnoozeRoom` | Snoozing stops before Android's limit |
 | `data/RemoveKeysMigrationTest` | `RemoveKeysMigration` | Data of the removed "Do later" feature (notification texts) is deleted on update, and nothing the app still uses |
 | `ui/ScreenTest` | `Screen`, `SettingsPage` | The open screens are saved as text across rotation and process death; a text from an older or newer version must never crash the app |
 | `ui/theme/TilePositionTest` | `tilePosition` | Which corners of a tile in a group are rounded |
