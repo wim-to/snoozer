@@ -1,6 +1,6 @@
 # Snoozer privacy policy
 
-_Last updated: 15 October 2026 (settings are included in Android's backup)_
+_Last updated: 23 December 2026 (what a notification key holds, and what Follow Bedtime reads)_
 
 Snoozer is designed to collect nothing.
 
@@ -23,7 +23,10 @@ On your device only, Snoozer stores:
 - for Follow Bedtime, whether Bedtime was on at the last check and whether Snoozer started the
   current snooze because of it;
 - the system identifiers ("keys") of notifications it snoozed, so they can be restored. These
-  keys contain the posting app's package name and a notification ID, never notification content.
+  keys contain the posting app's package name, a notification ID and the label ("tag") the
+  posting app gave the notification, never its text. Some apps put a conversation or account
+  id in that label. A key is forgotten when its notification is back, at the latest 7 days after
+  you unsnooze.
 
 Your settings (theme, toast message, persistent notification, mode and its name) are included in
 Android's own backup to your Google account, if you turned that on, and in a transfer to a new
@@ -39,8 +42,9 @@ crash-reporting SDKs, and cannot send data anywhere.
 ## Follow Bedtime (optional)
 
 If you grant the two permissions for **Follow Bedtime** with adb and switch it on, Snoozer asks
-Android, on your device, which modes are currently active. It only looks at that list to see
-whether Bedtime is on; nothing from it is stored or sent anywhere.
+Android, on your device, for the state of its notification service. That report holds more than
+the modes (among other things, which apps posted notifications). Snoozer only looks at the list
+of active modes in it to see whether Bedtime is on; nothing from it is stored or sent anywhere.
 
 ## Automation apps
 

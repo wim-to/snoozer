@@ -51,7 +51,8 @@ class MainActivity : ComponentActivity() {
         private fun destinationFrom(intent: Intent?): Destination? {
             // Settings › Modes › Snoozer opens the app through this action.
             if (intent?.action == ACTION_AUTOMATIC_ZEN_RULE) return Destination.Settings
-            val name = intent?.getStringExtra(EXTRA_DESTINATION) ?: return null
+            // Any app can start this screen; extras it packed badly throw when they are read.
+            val name = runCatching { intent?.getStringExtra(EXTRA_DESTINATION) }.getOrNull() ?: return null
             return Destination.entries.firstOrNull { it.name == name }
         }
     }

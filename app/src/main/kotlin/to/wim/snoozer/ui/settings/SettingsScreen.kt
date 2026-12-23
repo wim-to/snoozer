@@ -12,6 +12,8 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
@@ -429,13 +431,16 @@ private fun BedtimePage(
                 ),
             )
             SelectionContainer {
+                // One line per command, scrolled sideways: wrapped, the long names broke mid-word.
                 Text(
                     text = commands,
                     style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                    softWrap = false,
                     modifier =
                         Modifier
                             .fillMaxWidth()
                             .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.medium)
+                            .horizontalScroll(rememberScrollState())
                             .padding(12.dp),
                 )
             }

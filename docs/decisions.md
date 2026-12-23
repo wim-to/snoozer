@@ -1,5 +1,22 @@
 # Technical decisions
 
+## 2026-12-23: Unsnoozing after a phone restart (third full audit)
+
+- **Keys wait when Android has nothing to give back yet.** After a restart Android (11+) keeps
+  the snooze time of every key and silently snoozes the next notification with that key, for up
+  to 7 days, even while Snoozer is off. Snoozer used to "restore" such a key (which does nothing)
+  and forget it, so that next notification stayed hidden. Now the key stays on the list and is
+  released once Android holds its notification. Android sends no signal for that, so Snoozer
+  looks when another notification arrives or leaves, at most once per 10 seconds, and only while
+  keys wait. Waiting ends 7 days after unsnoozing. Rejected: polling on a timer (battery) and
+  snoozing-then-releasing every key at start (would re-alert everything).
+- **Open: Android 8 to 10.** There Android cannot re-snooze a snoozed notification, so unsnoozing
+  brings nothing back before the 7 days end. Not fixable in the app. For the owner to decide:
+  raise the minimum to Android 11, or leave it (see `docs/audit/report.md`).
+- **A pull request from a fork always runs tests and lint,** also when its branch is called
+  `claude/…`. Only this repository's own `claude/` branches skip them.
+- **The adb commands in Settings scroll sideways** instead of wrapping in the middle of a word.
+
 ## 2026-12-21: Nothing snoozed or set up gets lost (full audit)
 
 - **Restoring forgets a notification only after it is back.** The list used to be emptied first, so
