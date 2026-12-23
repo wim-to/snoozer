@@ -15,6 +15,7 @@
     <string name="status_snoozed_body">Le nuove notifiche vengono messe da parte in silenzio. Tornano appena riprendi.</string>
     <string name="status_no_access_title">Serve l\'accesso alle notifiche</string>
     <string name="status_no_access_body">Concedi l\'accesso alle notifiche per iniziare a posticipare.</string>
+    <string name="status_no_access_snoozed_body">Le notifiche posticipate restano nascoste finché non consenti di nuovo l\'accesso e riprendi.</string>
     <string name="status_no_access_action">Consenti accesso</string>
     <string name="menu_settings">Impostazioni</string>
     <string name="setting_toast_title">Attiva messaggio toast</string>

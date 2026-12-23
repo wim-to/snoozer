@@ -147,7 +147,7 @@ fun HomeScreen(
                                 .onGloballyPositioned { toggleCenter = it.positionInRoot() + it.size.center.toOffset() },
                         size = toggleSize,
                     )
-                    StatusText(snoozed = active, accessGranted = accessGranted)
+                    StatusText(snoozed = snoozed, accessGranted = accessGranted)
                     // Setup needed: the step that makes the toggle work, right under the message
                     // that asks for it.
                     AnimatedVisibility(
@@ -173,6 +173,8 @@ private fun StatusText(
 ) {
     val (title, body) =
         when {
+            // Access was taken away while snoozing: only Snoozer can bring those back early.
+            !accessGranted && snoozed -> R.string.status_no_access_title to R.string.status_no_access_snoozed_body
             !accessGranted -> R.string.status_no_access_title to R.string.status_no_access_body
             snoozed -> R.string.status_snoozed_title to R.string.status_snoozed_body
             else -> R.string.status_active_title to R.string.status_active_body
@@ -192,7 +194,7 @@ private fun StatusText(
             text = stringResource(body),
             style = MaterialTheme.typography.bodyLarge,
             // The glow behind it leaves too little contrast for the softer text color.
-            color = if (snoozed) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (snoozed && accessGranted) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }

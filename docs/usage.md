@@ -19,6 +19,11 @@ What is never snoozed:
 
 Snoozing survives app restarts and phone reboots. A phone restart puts every notification back on screen; Snoozer snoozes them again when it starts. If you unsnooze after the phone restarted in between, Android (11 and newer) may still hold back the next notification of a conversation that was snoozed before. Snoozer brings it back by itself, usually within seconds of the next notification that arrives, or when you turn the screen on.
 
+A few things to know:
+- **Clear all** in Android's notification shade also throws away everything that is snoozed. Android does that itself; Snoozer can't bring those back.
+- Unsnooze before you uninstall Snoozer, clear its storage or take away its notification access. Otherwise what is snoozed stays hidden for up to 7 days. Only when you took away access can you still get it back sooner: allow access again and unsnooze.
+- If one app has more than 45 notifications (20 on Android 11), the newest come back first. The rest follow as you dismiss some of them, because Android throws away what an app has too many of. Dismiss them one by one: **Clear all** would throw away the rest too.
+
 Android can hold 500 snoozed notifications. Snoozer stops at 400, because at 500 nothing can be brought back early; from then on new notifications stay visible.
 
 ## Other ways to toggle
@@ -65,7 +70,7 @@ Edge cases:
 
 ## Automation
 
-Snoozer is a Locale/Tasker plug-in (also MacroDroid, Automate and others). In Tasker:
+Snoozer is a Locale/Tasker plugin (also MacroDroid, Automate and others). In Tasker:
 
 1. On the **Tasks** tab, tap **+** to create a task, then **+** › **Plugin** › **Snoozer**.
 2. Tap the edit button next to **Configuration**, pick **Snooze**, **Unsnooze** or **Toggle**, tap **Save**, then go back.

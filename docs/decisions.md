@@ -1,10 +1,18 @@
 # Technical decisions
 
+## 2026-12-23: Nothing is lost when an app has many notifications (sixth full audit)
+
+- **At most 45 notifications per app come back at once** (20 on Android 11), the newest first. Android
+  refuses an app's 51st (26th) visible notification, also a returning one, and then it is gone. The
+  rest stays snoozed and follows as others are dismissed.
+- **Access is asked from Android itself,** not read from its settings, which run a moment behind. After
+  taking access away the persistent notification sometimes stayed.
+
 ## 2026-12-23: A call stays visible, also when its group is snoozed (fifth full audit)
 
 - **The last visible child of a live group summary is not snoozed.** Android hides a summary with
   it, and then the call or player would be gone too. One notification that stays is better.
-- **What Android hides by itself is brought back.** Up to Android 13 a call that joins a snoozed
+- **What Android hides by itself is brought back.** Up to early Android 14 a call that joins a snoozed
   group is hidden before Snoozer hears of it. It comes back together with the group's summary
   as soon as Snoozer sees it, at most once a minute, so Snoozer and Android can't keep undoing each other.
 - **The toast asks for the notification permission,** like the persistent notification: Android 13

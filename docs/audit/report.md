@@ -1,3 +1,19 @@
+# Full audit of Snoozer, 2026-12-23 (sixth round)
+
+The second round in a row without anything Critical or High, so the rounds stop here.
+
+| Severity | Found | Fixed | Open |
+| --- | --- | --- | --- |
+| Critical | 0 | 0 | 0 |
+| High | 0 | 0 | 0 |
+| Medium | 2 | 2 | 0 |
+| Low | 9 | 5 | 4 |
+
+The list is in `findings.md` (S-51 to S-61). S-1, S-25 and S-44 stay open from earlier rounds.
+
+Residual risk: nothing ran on a phone or emulator. S-51 has to be tried with an app that has more
+than 50 notifications.
+
 # Full audit of Snoozer, 2026-12-23 (fifth round)
 
 The first of the rounds that go on until two in a row find nothing Critical or High.
@@ -35,7 +51,9 @@ gaps: groups (S-29), a quiet phone (S-33) and an Android that can't answer (S-34
 
 Snoozer can't see how many older snoozes Android still counts. It could estimate them by storing
 when each notification was snoozed, which changes what is stored. Recommended: leave it, because
-it takes hundreds of different notifications in one week with a restart in between.
+it takes hundreds of different notifications in one week with a restart in between. Counting the
+remembered keys instead was tried in the sixth round and dropped: after weeks of snoozing it would
+stop snoozing for no reason.
 
 # Open for the owner
 
@@ -58,8 +76,9 @@ Two separate reviewers checked the fixes; their remarks were fixed or are listed
 - Nothing ran on a phone or emulator. S-29 to S-33 are fixed from reading Android's source; the
   steps to try them are in the pull request.
 - An ordinary message notification that its app later turns into a call under the same id stays
-  hidden while snoozing: Android tells nobody about updates to a snoozed notification.
-- A call or player that Android hides with its group (up to Android 13, or when both arrive in the
+  hidden until Snoozer next looks (see below): Android tells nobody about updates to a snoozed
+  notification.
+- A call or player that Android hides with its group (up to early Android 14, or when both arrive in the
   same instant) stays hidden until Snoozer next looks: 2 seconds after it snoozes something of a
   group, or when the screen turns on. With the screen on and nothing else arriving, that can last.
 - A message you snoozed by hand comes back early when Snoozer also snoozed something of the same

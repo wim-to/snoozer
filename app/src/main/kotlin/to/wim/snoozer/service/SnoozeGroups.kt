@@ -30,7 +30,7 @@ internal object SnoozeGroups {
     }
 
     /**
-     * What Android hid by itself and must come back: up to Android 13 it hides a whole group again
+     * What Android hid by itself and must come back: up to early Android 14 it hides a whole group again
      * when a notification joins one whose summary is snoozed, also a call. That summary comes back
      * too, or it would take the call along once more.
      */

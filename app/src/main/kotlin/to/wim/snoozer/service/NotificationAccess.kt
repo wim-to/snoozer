@@ -1,5 +1,6 @@
 package to.wim.snoozer.service
 
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
@@ -7,7 +8,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import androidx.core.app.NotificationManagerCompat
 
 /** Helpers around the "Notification access" special permission. */
 object NotificationAccess {
@@ -15,7 +15,9 @@ object NotificationAccess {
     private const val EXTRA_FRAGMENT_ARG_KEY = ":settings:fragment_args_key"
     private const val EXTRA_SHOW_FRAGMENT_ARGS = ":settings:show_fragment_args"
 
-    fun isGranted(context: Context): Boolean = NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
+    /** Asks Android itself: the list in its settings, which NotificationManagerCompat reads, runs a moment behind. */
+    fun isGranted(context: Context): Boolean =
+        context.getSystemService(NotificationManager::class.java)?.isNotificationListenerAccessGranted(listenerComponent(context)) == true
 
     fun listenerComponent(context: Context): ComponentName = ComponentName(context, SnoozeListenerService::class.java)
 

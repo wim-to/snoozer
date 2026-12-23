@@ -1,3 +1,25 @@
+# Findings: Snoozer, 2026-12-23 (sixth full audit)
+
+Three fresh reviewers for this app and two shared with Quick Settings (security, screens) read
+the code without the earlier list. Nothing Critical or High, for the second round in a row.
+
+| Id | Area | Title | Severity | Evidence | Status | Where |
+| --- | --- | --- | --- | --- | --- | --- |
+| S-51 | data | Of an app with more than 50 notifications (25 on Android 11), the rest was lost when unsnoozing: Android refuses them | Medium | CONFIRMED in Android's source (`MAX_PACKAGE_NOTIFICATIONS`), tests | FIXED, to be tried on a phone | `RestoreRun.withRoom` |
+| S-52 | bug | "Clear all" in the shade, uninstalling, or taking away access while snoozing loses or keeps hiding what is snoozed, and nothing said so | Medium | CONFIRMED in Android's source (`cancelAllLocked`) | FIXED: the home screen and the guide say so. Android's behaviour can't be changed | `HomeScreen`, `usage.md` |
+| S-53 | bug | A message without a group that its app turned into a call stayed hidden | Low | CONFIRMED in Android's source, test | FIXED: comes back when Snoozer next looks | `bringBackLive` |
+| S-54 | bug | A group summary brought back for a call that had just ended stayed visible | Low | CONFIRMED, code path | FIXED | `bringBackLive` |
+| S-55 | bug | After taking access away the persistent notification could stay | Low | CONFIRMED in Android's source (250 ms delay) | FIXED | `NotificationAccess` |
+| S-56 | privacy | The privacy policy left out Do Not Disturb access and that a notification's kind is read | Low | CONFIRMED | FIXED | `PRIVACY.md` |
+| S-57 | text | "plug-in" and "plugin" mixed; "up to Android 13" had to be early Android 14 | Low | CONFIRMED | FIXED | strings, docs |
+| S-58 | bug | With full storage, unsnoozing does nothing and doesn't say so | Low | Read | OPEN | `SnoozeRepository` |
+| S-59 | bug | The shortcut's short message may not show on Android 13 and later without notification permission | Low | SUSPECTED | OPEN | shortcut |
+| S-60 | bug | On a sleeping phone the Bedtime check can come late; notifications over 14 days old may be refused by Android when they return | Low | SUSPECTED | OPEN | `SnoozeListenerService` |
+| S-61 | visual | The Mode title isn't dimmed where modes aren't supported; Tasker's close button has no long-press name | Low | CONFIRMED | OPEN | `SettingsScreen` |
+
+Still open and unchanged: S-1, S-44, S-25 (rated Medium by this round's security reviewer: the actions in
+the signing job are pinned by tag), S-26, S-27 and the rest of S-42.
+
 # Findings: Snoozer, 2026-12-23 (fifth full audit)
 
 Three fresh reviewers for this app and two shared with Quick Settings (security, screens) read
@@ -6,14 +28,14 @@ in Android's source (releases 11, 12 and 16).
 
 | Id | Area | Title | Severity | Evidence | Status | Where |
 | --- | --- | --- | --- | --- | --- | --- |
-| S-46 | bug | A call, player or navigation could be hidden together with its group: as the summary of a group, and up to Android 13 also when it joined a snoozed group | Medium | CONFIRMED in Android's source (`snoozeLocked`), tests for the choice | FIXED, to be tried on a phone | `SnoozeGroups`, `SnoozeListenerService` |
+| S-46 | bug | A call, player or navigation could be hidden together with its group: as the summary of a group, and up to early Android 14 also when it joined a snoozed group | Medium | CONFIRMED in Android's source (`snoozeLocked`), tests for the choice | FIXED, to be tried on a phone | `SnoozeGroups`, `SnoozeListenerService` |
 | S-47 | bug | "Enable toast notification" showed nothing on Android 13 and later until notifications were allowed; the app neither asked nor warned | Medium | CONFIRMED in Android's source, code path | FIXED, redrawn | `SnoozerNavigation`, `SettingsScreen` |
 | S-48 | bug | A Bedtime reading under way while Follow Bedtime was switched off could still switch snoozing on | Low | CONFIRMED, test | FIXED | `SnoozeRepository.onBedtimeReading` |
 | S-49 | data | Keys whose write failed (full storage) were not written again | Low | Read | FIXED | `SnoozeListenerService.remember` |
 | S-50 | visual | British "greyed"; the layout for large text started just above 130% instead of at 130% | Low | CONFIRMED | FIXED | `strings.xml`, `SettingsScreen` |
 
 Changed since the fourth audit: S-43 is FIXED (the persistent notification also returns after a
-time-out). Of S-42, Tasker's Save button is FIXED. S-44 only applies from Android 15 on. S-26 is
+time-out). Of S-42, Tasker's Save button is FIXED. S-44 only applies from patched Android 14 on. S-26 is
 CONFIRMED in Android's source, OPEN: Android skips the nightly backup of an app it keeps running.
 `android:backupInForeground` would change that, but then Android stops Snoozer every night, so it
 is left for the owner. Transfer to a new phone is not affected.

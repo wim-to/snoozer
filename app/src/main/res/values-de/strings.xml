@@ -15,6 +15,7 @@
     <string name="status_snoozed_body">Neue Benachrichtigungen werden still beiseitegelegt. Sie kommen zurück, sobald du sie aufweckst.</string>
     <string name="status_no_access_title">Benachrichtigungszugriff erforderlich</string>
     <string name="status_no_access_body">Erlaube den Benachrichtigungszugriff, um loszulegen.</string>
+    <string name="status_no_access_snoozed_body">Deine schlummernden Benachrichtigungen bleiben ausgeblendet, bis du den Zugriff wieder erlaubst und sie aufweckst.</string>
     <string name="status_no_access_action">Zugriff erlauben</string>
     <string name="menu_settings">Einstellungen</string>
     <string name="setting_toast_title">Toast-Hinweis aktivieren</string>

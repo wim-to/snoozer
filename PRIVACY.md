@@ -1,6 +1,6 @@
 # Snoozer privacy policy
 
-_Last updated: 23 December 2026 (what a notification key holds, and what Follow Bedtime reads)_
+_Last updated: 23 December 2026 (what Snoozer looks at in a notification, and Do Not Disturb access)_
 
 Snoozer is designed to collect nothing.
 
@@ -11,7 +11,13 @@ this access only to:
 
 - snooze notifications while snoozing is switched on, and bring them back when it is switched off;
 - read the name of the app that posted a notification, only to show the optional
-  "Notification from {app} snoozed" message.
+  "Notification from {app} snoozed" message;
+- read what kind of notification it is (its category, such as call or alarm, whether it can be
+  swiped away, whether it belongs to a media player, its group and when it was posted), to leave
+  calls, alarms, players and navigation alone. It never reads the title or the text.
+
+If you switch on the optional **Mode**, Snoozer also asks for **Do Not Disturb access**. It uses that
+only to add its own mode, switch it on and off with snoozing, and delete it again.
 
 ## What the app stores
 
@@ -49,7 +55,7 @@ of active modes in it to see whether Bedtime is on; nothing from it is stored or
 
 ## Automation apps
 
-If you use the Tasker plug-in, the automation app you choose stores and runs the action you
+If you use the Tasker plugin, the automation app you choose stores and runs the action you
 configured (Snooze, Unsnooze or Toggle). No other data is exchanged.
 
 ## Contact

@@ -75,4 +75,29 @@ internal object RestoreRun {
         val waiting = if (expired) emptySet() else keys - release - visible.keys - gone
         return Plan(release = release, waiting = waiting, forget = keys - release - waiting)
     }
+
+    /** A notification of [app] (with its user), posted [at] this time. */
+    data class Posted(
+        val key: String,
+        val app: String,
+        val at: Long,
+    )
+
+    /**
+     * The part of [release] that fits: at most [most] visible per app, the newest first. Android drops
+     * what an app has too much of, so the rest has to wait until others are gone.
+     */
+    fun withRoom(
+        release: Set<String>,
+        held: List<Posted>,
+        visible: List<Posted>,
+        most: Int,
+    ): Set<String> {
+        val shown = visible.filter { it.key !in release }.groupingBy { it.app }.eachCount()
+        val tooMany =
+            (held + visible).filter { it.key in release }.distinctBy { it.key }.groupBy { it.app }.flatMap { (app, posted) ->
+                posted.sortedByDescending { it.at }.drop((most - (shown[app] ?: 0)).coerceAtLeast(0))
+            }
+        return release - tooMany.map { it.key }.toSet()
+    }
 }

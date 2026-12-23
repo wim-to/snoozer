@@ -75,6 +75,7 @@ class SnoozeListenerService : NotificationListenerService() {
     private var groupCheck: Job? = null
 
     private var leftCheck: Job? = null
+    private var settledCheck: Job? = null
 
     /** When a call or player that Android had hidden was last brought back, by group (elapsed time). */
     private val broughtBackAt = HashMap<String, Long>()
@@ -384,10 +385,19 @@ class SnoozeListenerService : NotificationListenerService() {
         val now = SystemClock.elapsedRealtime()
         broughtBackAt.values.removeAll { now - it > BRING_BACK_AGAIN_MS }
         // Should Android hide a group again at once, it waits a while instead of going back and forth.
-        val back = SnoozeGroups.wronglyHeld(held.filter { it.isGroup }.map(::member)).filter { it.group !in broughtBackAt }
+        // Without a group only what Snoozer hid itself: a message its app has turned into a call.
+        val candidates = held.filter { it.isGroup || it.key in trackedKeys }
+        val back = SnoozeGroups.wronglyHeld(candidates.map(::member)).filter { it.group !in broughtBackAt }
         if (back.isEmpty()) return
         back.forEach { broughtBackAt[it.group] = now }
         RestoreRun.restoreAll(back.map { it.key }.toSet()) { snoozeNotification(it, RESTORE_DELAY_MS) }
+        // A summary whose call had ended meanwhile was left visible for nothing.
+        settledCheck?.cancel()
+        settledCheck =
+            scope?.launch {
+                delay(BRING_BACK_SETTLE_MS + LEFT_CHECK_DELAY_MS)
+                if (repository.snoozeEnabled.value == true) snoozeAllActive()
+            }
     }
 
     private fun member(sbn: StatusBarNotification) =
@@ -427,12 +437,14 @@ class SnoozeListenerService : NotificationListenerService() {
             // re-posted it, or the phone restarted). Re-snoozing that one would hide and re-alert it.
             val visible =
                 try {
-                    activeNotifications?.associate { it.key to it.groupKey }.orEmpty()
+                    activeNotifications?.toList().orEmpty()
                 } catch (_: RuntimeException) {
-                    emptyMap()
+                    emptyList()
                 }
-            val plan = RestoreRun.plan(keys, visible, heldByAndroid(), recentKeys(), releasedKeys, expired)
-            val restored = RestoreRun.restoreAll(plan.release) { snoozeNotification(it, RESTORE_DELAY_MS) }
+            val held = heldNotifications()
+            val plan = RestoreRun.plan(keys, visible.groups(), held?.groups(), recentKeys(), releasedKeys, expired)
+            val releaseNow = RestoreRun.withRoom(plan.release, held.orEmpty().map(::posted), visible.map(::posted), MOST_VISIBLE_PER_APP)
+            val restored = RestoreRun.restoreAll(releaseNow) { snoozeNotification(it, RESTORE_DELAY_MS) }
             // Forgotten only once seen back or gone, so nothing is lost if the app stops halfway
             // or Android refuses. What is left is tried again: shortly after, when the listener
             // reconnects (access was taken away), or when its notification has arrived and
@@ -445,8 +457,16 @@ class SnoozeListenerService : NotificationListenerService() {
             keysWaiting = plan.release.isNotEmpty() || plan.waiting.isNotEmpty()
             val waitUntil = if (plan.waiting.isNotEmpty()) now + SNOOZE_DURATION_MS else null
             if (plan.forget.isNotEmpty() || waitUntil != null) writeKeys { repository.forgetSnoozedKeys(plan.forget, waitUntil) }
+            // No room yet: these come back as others of the same app go.
+            val later = plan.release - releaseNow
+            val unknown = later - trackedKeys
+            trackedKeys += unknown
+            remember(unknown)
             if (restored.isNotEmpty()) confirmReleased()
         }
+
+    private fun posted(sbn: StatusBarNotification) =
+        RestoreRun.Posted(key = sbn.key, app = "${sbn.user.hashCode()}|${sbn.packageName}", at = sbn.postTime)
 
     /** Looks once Android had time to act: what it still holds is released again, a few times. */
     private fun confirmReleased() {
@@ -491,9 +511,13 @@ class SnoozeListenerService : NotificationListenerService() {
     }
 
     /** What Android holds as snoozed, with each one's group, or null when it can't say. */
-    private fun heldByAndroid(): Map<String, String>? =
+    private fun heldByAndroid(): Map<String, String>? = heldNotifications()?.groups()
+
+    private fun List<StatusBarNotification>.groups(): Map<String, String> = associate { it.key to it.groupKey }
+
+    private fun heldNotifications(): List<StatusBarNotification>? =
         try {
-            snoozedNotifications?.associate { it.key to it.groupKey }
+            snoozedNotifications?.toList()
         } catch (_: RuntimeException) {
             null // Not connected right now, or too many to send over at once.
         }
@@ -565,6 +589,12 @@ class SnoozeListenerService : NotificationListenerService() {
         /** Long enough for a release to have happened. */
         const val CONFIRM_DELAY_MS = 3_000L
         const val MOST_CONFIRMS = 3
+
+        /**
+         * Android refuses an app's 51st visible notification (the 26th on Android 11), also one that comes
+         * back from being snoozed, and then it is lost. A few places stay free for new ones.
+         */
+        val MOST_VISIBLE_PER_APP = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 45 else 20
 
         /** At most one look per this long for notifications Android snoozed on its own. */
         const val WAITING_CHECK_DELAY_MS = 10_000L
