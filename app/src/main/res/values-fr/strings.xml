@@ -15,6 +15,7 @@
     <string name="status_snoozed_body">Les nouvelles notifications sont mises de côté en silence. Elles reviennent dès que vous reprenez.</string>
     <string name="status_no_access_title">Accès aux notifications requis</string>
     <string name="status_no_access_body">Autorisez l\'accès aux notifications pour commencer.</string>
+    <string name="status_no_access_snoozed_body">Vos notifications en pause restent masquées jusqu\'à ce que vous autorisiez à nouveau l\'accès et repreniez.</string>
     <string name="status_no_access_action">Autoriser l\'accès</string>
     <string name="menu_settings">Paramètres</string>
     <string name="setting_toast_title">Activer le message toast</string>

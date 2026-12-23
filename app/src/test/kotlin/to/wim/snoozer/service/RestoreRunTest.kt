@@ -102,4 +102,26 @@ class RestoreRunTest {
         assertEquals(setOf("b"), plan.forget)
         assertEquals(setOf("c"), plan.waiting)
     }
+
+    private fun posted(
+        key: String,
+        at: Long,
+        app: String = "chat",
+    ) = RestoreRun.Posted(key, app, at)
+
+    @Test
+    fun `of an app with too many the newest come back, the rest waits for room`() {
+        val held = listOf(posted("a", 1), posted("b", 3), posted("c", 2), posted("mail", 1, "mail"))
+        val release = setOf("a", "b", "c", "mail")
+        assertEquals(setOf("b", "c", "mail"), RestoreRun.withRoom(release, held, emptyList(), most = 2))
+        assertEquals(setOf("b", "mail"), RestoreRun.withRoom(release, held, listOf(posted("new", 9)), most = 2))
+        assertEquals(setOf("mail"), RestoreRun.withRoom(release, held, List(5) { posted("new$it", 9) }, most = 2))
+    }
+
+    @Test
+    fun `everything comes back when it fits, also what Android said nothing about`() {
+        val release = setOf("a", "b", "unknown")
+        // "b" is on its way out: visible, but it counts as one that comes back.
+        assertEquals(release, RestoreRun.withRoom(release, listOf(posted("a", 1)), listOf(posted("b", 2)), most = 2))
+    }
 }

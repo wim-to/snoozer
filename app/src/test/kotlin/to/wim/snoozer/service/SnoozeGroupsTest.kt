@@ -45,6 +45,11 @@ class SnoozeGroupsTest {
     }
 
     @Test
+    fun `a message that became a call comes back without a group`() {
+        assertEquals(listOf(call), SnoozeGroups.wronglyHeld(listOf(call, child.copy(group = "h"))))
+    }
+
+    @Test
     fun `nothing comes back without a call in the group`() {
         assertEquals(emptyList<Member>(), SnoozeGroups.wronglyHeld(listOf(child, summary)))
     }

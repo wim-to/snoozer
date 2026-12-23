@@ -19,6 +19,7 @@
     <string name="status_snoozed_body">New notifications are quietly put aside. They come back as soon as you unsnooze.</string>
     <string name="status_no_access_title">Notification access needed</string>
     <string name="status_no_access_body">Grant notification access to start snoozing.</string>
+    <string name="status_no_access_snoozed_body">Your snoozed notifications stay hidden until you allow access again and unsnooze.</string>
     <string name="status_no_access_action">Allow access</string>
 
     <!-- Home: app bar menus -->
@@ -121,7 +122,7 @@
 
     <!-- Guide: Tasker -->
     <string name="guide_tasker_title">Tasker plugin</string>
-    <string name="guide_tasker_intro">%1$s is a Tasker plug-in: Tasker can snooze your notifications automatically, for example at bedtime.</string>
+    <string name="guide_tasker_intro">%1$s is a Tasker plugin: Tasker can snooze your notifications automatically, for example at bedtime.</string>
     <string name="guide_tasker_open">Open Tasker</string>
     <string name="guide_tasker_get">Get Tasker</string>
     <string name="guide_tasker_steps_title">Add the Snoozer action</string>
@@ -130,9 +131,9 @@
     <string name="guide_tasker_step3">Tap the edit button next to Configuration, pick Snooze, Unsnooze or Toggle, and tap Save.</string>
     <string name="guide_tasker_step4">Go back to save the action. Run the task, or use it in a profile.</string>
     <string name="guide_tasker_other_title">Other automation apps</string>
-    <string name="guide_tasker_other_body">Snoozer also works in MacroDroid, Automate and any other app that supports Tasker/Locale plug-ins.</string>
+    <string name="guide_tasker_other_body">Snoozer also works in MacroDroid, Automate and any other app that supports Tasker/Locale plugins.</string>
 
-    <!-- Tasker plug-in configuration screen -->
+    <!-- Tasker plugin configuration screen -->
     <string name="tasker_plugin_label" translatable="false">Snoozer</string>
     <string name="tasker_edit_title">Snoozer action</string>
     <string name="tasker_edit_description">Choose what this action does when the task runs.</string>
