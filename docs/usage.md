@@ -19,7 +19,7 @@ What is never snoozed:
 
 Snoozing survives app restarts and phone reboots. A phone restart puts every notification back on screen; Snoozer snoozes them again when it starts. If you unsnooze after the phone restarted in between, Android (11 and newer) may still hold back the next notification of a conversation that was snoozed before. Snoozer brings it back by itself, usually within seconds of the next notification that arrives, or when you turn the screen on.
 
-Android can hold 500 snoozed notifications. Snoozer stops at 400, so that everything can still come back; from then on new notifications stay visible.
+Android can hold 500 snoozed notifications. Snoozer stops at 400, because at 500 nothing can be brought back early; from then on new notifications stay visible.
 
 ## Other ways to toggle
 

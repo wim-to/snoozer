@@ -8,9 +8,9 @@
   by hand on a notification of that group, which is better than one that stays hidden for days.
 - **A released notification is forgotten only once Android let go of it,** checked 3 seconds
   later. Android runs snoozes from a queue and can refuse one without saying so.
-- **At most 400 snoozed at a time.** At 500 Android refuses every snooze, also the one that brings
+- **At most about 400 snoozed at a time.** At 500 Android refuses every snooze, also the one that brings
   a notification back. New ones stay visible above that.
-- **Calls, alarms, navigation and media players are never snoozed, also when they can be swiped
+- **Calls, alarms, navigation and media players are left alone, also when they can be swiped
   away.** An update to a snoozed notification stays hidden, so a paused player that was snoozed
   would stay hidden while playing again.
 - **The screen turning on is a moment to look for waiting notifications,** so a phone that gets

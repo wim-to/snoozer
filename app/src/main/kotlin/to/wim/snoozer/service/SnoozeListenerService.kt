@@ -69,6 +69,10 @@ class SnoozeListenerService : NotificationListenerService() {
     /** When each key was last snoozed (elapsed time): Android hides it a moment later. */
     private val snoozedAt = HashMap<String, Long>()
 
+    /** Groups of which something was just snoozed, to see what Android hid along with it. */
+    private val groupsToRecord = HashSet<String>()
+    private var groupCheck: Job? = null
+
     private val room = SnoozeRoom { heldByAndroid()?.size }
 
     /** The screen turning on: on a quiet phone the only moment to look for waiting keys. */
@@ -227,7 +231,12 @@ class SnoozeListenerService : NotificationListenerService() {
         rankingMap: RankingMap?,
         reason: Int,
     ) {
-        if (repository.snoozeEnabled.value == false) checkWaitingKeys()
+        if (repository.snoozeEnabled.value == false) {
+            checkWaitingKeys()
+        } else if (scope != null && sbn != null && sbn.isGroup && !shouldSnooze(sbn)) {
+            // A call or player ended: the summary that was left visible for it can go now.
+            snoozeAllActive()
+        }
         if (sbn == null || sbn.packageName != packageName || sbn.id != SnoozeIndicator.NOTIFICATION_ID) return
         // Android 14+ lets users swipe away ongoing notifications. While snoozing, put the
         // indicator straight back; the short delay lets System UI finish its dismiss animation.
@@ -246,7 +255,8 @@ class SnoozeListenerService : NotificationListenerService() {
             } catch (_: RuntimeException) {
                 null // Listener not (or no longer) connected, or too much to send over at once.
             }
-        remember(active.orEmpty().mapNotNullTo(HashSet(), ::snooze))
+        room.reset()
+        remember(active.orEmpty().mapNotNullTo(HashSet()) { snooze(it, active) })
     }
 
     /** Stores the keys of newly snoozed notifications, all in one write. */
@@ -274,11 +284,14 @@ class SnoozeListenerService : NotificationListenerService() {
     }
 
     /** Snoozes [sbn] if it should be; returns its key the first time. */
-    private fun snooze(sbn: StatusBarNotification): String? {
+    private fun snooze(
+        sbn: StatusBarNotification,
+        active: Array<StatusBarNotification>? = null,
+    ): String? {
         if (!shouldSnooze(sbn)) return null
         val isGroupSummary = sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
         // Snoozing a summary hides its whole group, so not when a call or player is part of it.
-        if (isGroupSummary && groupHasLeftAlone(sbn.groupKey)) return null
+        if (isGroupSummary && groupHasLeftAlone(sbn.groupKey, active)) return null
         val key = sbn.key
         val now = SystemClock.elapsedRealtime()
         if (!room.take(trackedKeys.size, now)) return null
@@ -291,11 +304,32 @@ class SnoozeListenerService : NotificationListenerService() {
         recentKeys() // Tidies the list.
         snoozedAt[key] = now
         releasedKeys -= key
+        if (sbn.isGroup) recordGroup(sbn.groupKey)
         if (!trackedKeys.add(key)) return null
         // Group summaries are invisible bookkeeping posted next to the real notification
         // (e.g. one chat message = message + summary); announcing them doubled the count.
         if (repository.toastEnabled.value && !isGroupSummary) toaster.announce(sbn.packageName, appLabel(sbn))
         return key
+    }
+
+    /**
+     * Remembers what Android hid along with a notification of [groupKey], a moment later: those
+     * may never have reached this listener, and would be lost if the app stops.
+     */
+    private fun recordGroup(groupKey: String) {
+        groupsToRecord += groupKey
+        if (groupCheck?.isActive == true) return
+        groupCheck =
+            scope?.launch {
+                delay(GROUP_CHECK_DELAY_MS)
+                val groups = groupsToRecord.toSet()
+                groupsToRecord.clear()
+                // Switched off meanwhile: the restore finds them itself.
+                if (repository.snoozeEnabled.value != true) return@launch
+                val hidden = heldByAndroid().orEmpty().filterValues { it in groups }.keys - trackedKeys
+                trackedKeys += hidden
+                remember(hidden)
+            }
     }
 
     private suspend fun restoreSnoozed() =
@@ -315,9 +349,9 @@ class SnoozeListenerService : NotificationListenerService() {
             // re-posted it, or the phone restarted). Re-snoozing that one would hide and re-alert it.
             val visible =
                 try {
-                    activeNotifications?.mapTo(HashSet()) { it.key }.orEmpty()
+                    activeNotifications?.associate { it.key to it.groupKey }.orEmpty()
                 } catch (_: RuntimeException) {
-                    emptySet()
+                    emptyMap()
                 }
             val plan = RestoreRun.plan(keys, visible, heldByAndroid(), recentKeys(), releasedKeys, expired)
             val restored = RestoreRun.restoreAll(plan.release) { snoozeNotification(it, RESTORE_DELAY_MS) }
@@ -399,9 +433,12 @@ class SnoozeListenerService : NotificationListenerService() {
             flags = sbn.notification.flags,
         )
 
-    private fun groupHasLeftAlone(groupKey: String): Boolean =
+    private fun groupHasLeftAlone(
+        groupKey: String,
+        active: Array<StatusBarNotification>?,
+    ): Boolean =
         try {
-            activeNotifications.orEmpty().any { it.groupKey == groupKey && !shouldSnooze(it) }
+            (active ?: activeNotifications).orEmpty().any { it.groupKey == groupKey && !shouldSnooze(it) }
         } catch (_: RuntimeException) {
             false
         }
@@ -435,6 +472,8 @@ class SnoozeListenerService : NotificationListenerService() {
 
         /** Android hides a notification shortly after the call, from its own queue. */
         const val SNOOZE_SETTLE_MS = 3_000L
+
+        const val GROUP_CHECK_DELAY_MS = 2_000L
 
         /** Long enough for a release to have happened. */
         const val CONFIRM_DELAY_MS = 3_000L

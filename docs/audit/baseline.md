@@ -2,7 +2,7 @@
 
 | Gate | Baseline | Final |
 | --- | --- | --- |
-| Unit tests | 61 pass | 75 pass |
+| Unit tests | 61 pass | 78 pass |
 | Android lint (debug) | 0 errors, 2 warnings ("newer version available") | the same |
 | gitleaks, full history (153 commits) | no leaks | |
 | zizmor (workflows) | 22 findings, traced | unchanged, see S-25 |

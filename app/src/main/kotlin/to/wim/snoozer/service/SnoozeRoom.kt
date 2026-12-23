@@ -29,6 +29,12 @@ internal class SnoozeRoom(
         return true
     }
 
+    /** Snoozing starts afresh: what was full may have emptied. */
+    fun reset() {
+        left = 0
+        fullSince = null
+    }
+
     companion object {
         const val MOST_HELD = 400
 

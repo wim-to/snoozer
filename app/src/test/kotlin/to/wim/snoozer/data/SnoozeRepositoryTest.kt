@@ -3,6 +3,7 @@ package to.wim.snoozer.data
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -120,6 +121,15 @@ class SnoozeRepositoryTest {
         runBlocking {
             val broken = flow<Preferences> { throw IOException("always") }
             assertTrue(withTimeout(5_000) { broken.retryingReads(waitMs = 1).first() }.asMap().isEmpty())
+        }
+
+    @Test
+    fun `whoever needs the real values waits for a read that works`() =
+        runBlocking {
+            var reads = 0
+            val flow = flow { if (reads++ < 3) throw IOException("not yet") else emit(emptyPreferences()) }
+            withTimeout(5_000) { flow.retryingReads(waitMs = 1, emptyAtFirst = false).first() }
+            assertEquals(4, reads)
         }
 
     @Test

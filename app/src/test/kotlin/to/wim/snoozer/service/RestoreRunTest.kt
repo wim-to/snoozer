@@ -23,6 +23,8 @@ class RestoreRunTest {
         assertEquals(keys, RestoreRun.restoreAll(keys) { if (it == "b") throw IllegalArgumentException() })
     }
 
+    private val groups = mutableMapOf<String, String>()
+
     private fun held(vararg keys: String) = keys.associateWith { it }
 
     private fun plan(
@@ -31,7 +33,7 @@ class RestoreRunTest {
         recent: Set<String> = emptySet(),
         released: Set<String> = emptySet(),
         expired: Boolean = false,
-    ) = RestoreRun.plan(keys, visible, held, recent, released, expired)
+    ) = RestoreRun.plan(keys, visible.associateWith { groups[it] ?: it }, held, recent, released, expired)
 
     @Test
     fun `what Android holds comes back, what is visible is forgotten`() {
@@ -76,6 +78,14 @@ class RestoreRunTest {
     fun `the rest of a group Android snoozed along comes back too`() {
         val plan = plan(held = mapOf("a" to "chat", "child" to "chat", "someone else's" to "mail"))
         assertEquals(setOf("a", "child"), plan.release)
+    }
+
+    @Test
+    fun `the rest of a group comes back when only its summary is visible again`() {
+        groups["a"] = "chat"
+        val plan = plan(visible = setOf("a"), held = mapOf("child" to "chat", "someone else's" to "mail"))
+        assertEquals(setOf("child"), plan.release)
+        assertEquals(setOf("a"), plan.forget)
     }
 
     @Test

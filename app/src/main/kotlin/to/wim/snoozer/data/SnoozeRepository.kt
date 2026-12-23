@@ -37,14 +37,17 @@ internal fun startOverWhenDamaged() = ReplaceFileCorruptionHandler { emptyPrefer
  * Reads again after a failed read. Until something was read, a file that keeps failing counts as
  * empty; after that the last values stand, so one hiccup never looks like "snoozing is off".
  */
-internal fun Flow<Preferences>.retryingReads(waitMs: Long = 1_000): Flow<Preferences> =
+internal fun Flow<Preferences>.retryingReads(
+    waitMs: Long = 1_000,
+    emptyAtFirst: Boolean = true,
+): Flow<Preferences> =
     flow {
         var seen = false
         emitAll(
             onEach { seen = true }
                 .retryWhen { error, _ ->
                     if (error !is IOException) return@retryWhen false
-                    if (!seen) emit(emptyPreferences())
+                    if (!seen && emptyAtFirst) emit(emptyPreferences())
                     delay(waitMs)
                     true
                 },
@@ -225,7 +228,10 @@ class SnoozeRepository internal constructor(
         settingsStore.edit { it[TOAST_ENABLED] = enabled }
     }
 
-    suspend fun snoozedKeys(): Set<String> = preferences.first()[SNOOZED_KEYS].orEmpty()
+    /** What is really stored: an empty stand-in here would leave notifications hidden. */
+    private suspend fun stored(): Preferences = dataStore.data.retryingReads(emptyAtFirst = false).first()
+
+    suspend fun snoozedKeys(): Set<String> = stored()[SNOOZED_KEYS].orEmpty()
 
     /** [stillSnoozed] asks Android what it holds; only called when the list has grown too long. */
     suspend fun addSnoozedKeys(
@@ -261,7 +267,7 @@ class SnoozeRepository internal constructor(
     }
 
     /** Whether the keys still remembered have waited past [now]: their snooze has run out. */
-    suspend fun snoozedKeysExpired(now: Long): Boolean = preferences.first()[SNOOZED_KEYS_WAIT_UNTIL]?.let { now > it } ?: false
+    suspend fun snoozedKeysExpired(now: Long): Boolean = stored()[SNOOZED_KEYS_WAIT_UNTIL]?.let { now > it } ?: false
 
     companion object {
         private val SNOOZE_ENABLED = booleanPreferencesKey("snooze_enabled")

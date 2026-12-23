@@ -45,7 +45,7 @@ internal object RestoreRun {
      * Released keys are not in [Plan.forget] yet: Android carries a snooze out later and may refuse
      * it without saying so. The next look, with them in [released], tells.
      *
-     * @param visible keys of the notifications on screen now
+     * @param visible the notifications on screen now (key to group key)
      * @param held what Android holds as snoozed (key to group key), or null when it could not say
      * @param recent keys snoozed so shortly ago that Android may not have hidden them yet
      * @param released keys an earlier look already released
@@ -53,7 +53,7 @@ internal object RestoreRun {
      */
     fun plan(
         keys: Set<String>,
-        visible: Set<String>,
+        visible: Map<String, String>,
         held: Map<String, String>?,
         recent: Set<String>,
         released: Set<String>,
@@ -63,15 +63,16 @@ internal object RestoreRun {
         val release =
             if (held == null) {
                 // Not knowing what Android holds, trying every key once is the best there is.
-                (keys - visible - released) + onItsWay
+                (keys - visible.keys - released) + onItsWay
             } else {
                 // Snoozing one notification of a group can hide others of it (all of them with the
-                // summary), some before any listener heard of them. They are found by their group.
-                val groups = (keys intersect held.keys).mapTo(HashSet()) { held.getValue(it) }
+                // summary), some before any listener heard of them. They are found by their group,
+                // also when the remembered one is visible again already.
+                val groups = keys.mapNotNullTo(HashSet()) { held[it] ?: visible[it] }
                 held.filterValues { it in groups }.keys + onItsWay
             }
         val gone = if (held == null) emptySet() else keys intersect released
-        val waiting = if (expired) emptySet() else keys - release - visible - gone
+        val waiting = if (expired) emptySet() else keys - release - visible.keys - gone
         return Plan(release = release, waiting = waiting, forget = keys - release - waiting)
     }
 }

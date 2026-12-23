@@ -40,6 +40,15 @@ class SnoozeRoomTest {
     }
 
     @Test
+    fun `switching on again asks at once`() {
+        held = SnoozeRoom.MOST_HELD
+        assertFalse(room.take(500, now = 0))
+        held = 0
+        room.reset()
+        assertTrue(room.take(500, now = 1))
+    }
+
+    @Test
     fun `when Android can't say, snoozing goes on`() {
         held = null
         assertTrue(room.take(500, now = 0))

@@ -8,11 +8,17 @@ for the fix of the third round. The list with evidence is in `findings.md`, the 
 | --- | --- | --- | --- |
 | Critical | 0 | 0 | 0 |
 | High | 2 | 2 | 0 |
-| Medium | 5 | 5 | 0 |
-| Low | 8 | 6 | 2 |
+| Medium | 6 | 5 | 1 |
+| Low | 9 | 6 | 3 |
 
 **The third round's fix (S-16)** is right about Android, and waiting is the right design. It had
 gaps: groups (S-29), a quiet phone (S-33) and an Android that can't answer (S-34).
+
+# Proposal: the limit after a phone restart (S-44)
+
+Snoozer can't see how many older snoozes Android still counts. It could estimate them by storing
+when each notification was snoozed, which changes what is stored. Recommended: leave it, because
+it takes hundreds of different notifications in one week with a restart in between.
 
 # Open for the owner
 
@@ -20,6 +26,8 @@ gaps: groups (S-29), a quiet phone (S-33) and an Android that can't answer (S-34
   GitHub: Settings, Environments, create one for releases that needs approval, move the signing
   secrets there; and protect `main` and the version tags.
 - **Any app can switch snoozing on through the Tasker action** (S-1, unchanged).
+
+A separate reviewer checked the fixes: no regressions; its remarks on S-29 were fixed.
 
 # Verified sound
 
@@ -34,7 +42,7 @@ gaps: groups (S-29), a quiet phone (S-33) and an Android that can't answer (S-34
   steps to try them are in the pull request.
 - An ordinary message notification that its app later turns into a call under the same id stays
   hidden while snoozing: Android tells nobody about updates to a snoozed notification.
-- If an app removes a group's summary while the group is snoozed, a notification that was only
-  hidden along with it is not recognized. It returns when its 7 days are over.
+- A call or player that arrives in the same instant as its group's summary can still be hidden
+  with it: Android does that before Snoozer hears of the call.
 - Follow Bedtime reads an undocumented Android format and may break with an Android update.
 - Known vulnerabilities in dependencies were not checked: the services for it are blocked here.
