@@ -73,6 +73,8 @@ class SnoozeListenerService : NotificationListenerService() {
     private val groupsToRecord = HashSet<String>()
     private var groupCheck: Job? = null
 
+    private var leftCheck: Job? = null
+
     private val room = SnoozeRoom { heldByAndroid()?.size }
 
     /** The screen turning on: on a quiet phone the only moment to look for waiting keys. */
@@ -97,7 +99,12 @@ class SnoozeListenerService : NotificationListenerService() {
             repository.snoozeEnabled.filterNotNull().collect { enabled ->
                 try {
                     confirmsLeft = MOST_CONFIRMS
-                    if (enabled) snoozeAllActive() else restoreSnoozed()
+                    if (enabled) {
+                        room.reset()
+                        snoozeAllActive()
+                    } else {
+                        restoreSnoozed()
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: RuntimeException) {
@@ -233,9 +240,8 @@ class SnoozeListenerService : NotificationListenerService() {
     ) {
         if (repository.snoozeEnabled.value == false) {
             checkWaitingKeys()
-        } else if (scope != null && sbn != null && sbn.isGroup && !shouldSnooze(sbn)) {
-            // A call or player ended: the summary that was left visible for it can go now.
-            snoozeAllActive()
+        } else if (sbn != null && sbn.isGroup && !shouldSnooze(sbn)) {
+            snoozeWhatWasLeft()
         }
         if (sbn == null || sbn.packageName != packageName || sbn.id != SnoozeIndicator.NOTIFICATION_ID) return
         // Android 14+ lets users swipe away ongoing notifications. While snoozing, put the
@@ -248,6 +254,16 @@ class SnoozeListenerService : NotificationListenerService() {
         }
     }
 
+    /** A call or player ended: the group summary that was left visible for it can go now. */
+    private fun snoozeWhatWasLeft() {
+        if (leftCheck?.isActive == true) return
+        leftCheck =
+            scope?.launch {
+                delay(LEFT_CHECK_DELAY_MS)
+                if (repository.snoozeEnabled.value == true) snoozeAllActive()
+            }
+    }
+
     private fun snoozeAllActive() {
         val active: Array<StatusBarNotification>? =
             try {
@@ -255,7 +271,6 @@ class SnoozeListenerService : NotificationListenerService() {
             } catch (_: RuntimeException) {
                 null // Listener not (or no longer) connected, or too much to send over at once.
             }
-        room.reset()
         remember(active.orEmpty().mapNotNullTo(HashSet()) { snooze(it, active) })
     }
 
@@ -321,14 +336,17 @@ class SnoozeListenerService : NotificationListenerService() {
         if (groupCheck?.isActive == true) return
         groupCheck =
             scope?.launch {
-                delay(GROUP_CHECK_DELAY_MS)
-                val groups = groupsToRecord.toSet()
-                groupsToRecord.clear()
-                // Switched off meanwhile: the restore finds them itself.
-                if (repository.snoozeEnabled.value != true) return@launch
-                val hidden = heldByAndroid().orEmpty().filterValues { it in groups }.keys - trackedKeys
-                trackedKeys += hidden
-                remember(hidden)
+                // A group that comes in while waiting gets its own full wait.
+                while (groupsToRecord.isNotEmpty()) {
+                    val groups = groupsToRecord.toSet()
+                    groupsToRecord.clear()
+                    delay(GROUP_CHECK_DELAY_MS)
+                    // Switched off meanwhile: the restore finds them itself.
+                    if (repository.snoozeEnabled.value != true) continue
+                    val hidden = heldByAndroid().orEmpty().filterValues { it in groups }.keys - trackedKeys
+                    trackedKeys += hidden
+                    remember(hidden)
+                }
             }
     }
 
@@ -337,10 +355,12 @@ class SnoozeListenerService : NotificationListenerService() {
             keyWrites?.join()
             val now = System.currentTimeMillis()
             val expired = repository.snoozedKeysExpired(now)
+            // A first read that failed looks like "off" for a moment; what is stored decides.
+            val stillOn = repository.isSnoozeStored()
             val keys = repository.snoozedKeys() + trackedKeys + releasedKeys
             // Switched on again while reading: the collector snoozes everything next. From here
             // on nothing suspends, so what is read below stays true.
-            if (repository.snoozeEnabled.value != false) return@withLock
+            if (stillOn || repository.snoozeEnabled.value != false) return@withLock
             if (keys.isEmpty()) {
                 keysWaiting = false
                 return@withLock
@@ -474,6 +494,8 @@ class SnoozeListenerService : NotificationListenerService() {
         const val SNOOZE_SETTLE_MS = 3_000L
 
         const val GROUP_CHECK_DELAY_MS = 2_000L
+
+        const val LEFT_CHECK_DELAY_MS = 500L
 
         /** Long enough for a release to have happened. */
         const val CONFIRM_DELAY_MS = 3_000L

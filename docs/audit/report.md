@@ -27,7 +27,7 @@ it takes hundreds of different notifications in one week with a restart in betwe
   secrets there; and protect `main` and the version tags.
 - **Any app can switch snoozing on through the Tasker action** (S-1, unchanged).
 
-A separate reviewer checked the fixes: no regressions; its remarks on S-29 were fixed.
+Two separate reviewers checked the fixes; their remarks were fixed or are listed below.
 
 # Verified sound
 
@@ -44,5 +44,7 @@ A separate reviewer checked the fixes: no regressions; its remarks on S-29 were 
   hidden while snoozing: Android tells nobody about updates to a snoozed notification.
 - A call or player that arrives in the same instant as its group's summary can still be hidden
   with it: Android does that before Snoozer hears of the call.
+- A message you snoozed by hand comes back early when Snoozer also snoozed something of the same
+  group: Android doesn't say who snoozed what.
 - Follow Bedtime reads an undocumented Android format and may break with an Android update.
 - Known vulnerabilities in dependencies were not checked: the services for it are blocked here.

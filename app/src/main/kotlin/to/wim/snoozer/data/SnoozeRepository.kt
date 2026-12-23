@@ -231,6 +231,8 @@ class SnoozeRepository internal constructor(
     /** What is really stored: an empty stand-in here would leave notifications hidden. */
     private suspend fun stored(): Preferences = dataStore.data.retryingReads(emptyAtFirst = false).first()
 
+    suspend fun isSnoozeStored(): Boolean = stored()[SNOOZE_ENABLED] ?: false
+
     suspend fun snoozedKeys(): Set<String> = stored()[SNOOZED_KEYS].orEmpty()
 
     /** [stillSnoozed] asks Android what it holds; only called when the list has grown too long. */
