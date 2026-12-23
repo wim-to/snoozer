@@ -16,6 +16,7 @@ import androidx.core.os.BundleCompat
 import to.wim.snoozer.LoggingExceptionHandler
 import to.wim.snoozer.bedtime.BedtimeMonitor
 import to.wim.snoozer.snoozerApp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -24,6 +25,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Snoozes every incoming (and already visible) notification while snoozing is switched on, and
@@ -50,6 +53,13 @@ class SnoozeListenerService : NotificationListenerService() {
     /** The last write to the persisted keys; each one waits for the one before it. */
     private var keyWrites: Job? = null
 
+    /** One restore at a time: a retry must not run through a restore that is still going. */
+    private val restoring = Mutex()
+
+    /** Keys are left after a restore: their notifications may still turn up snoozed. */
+    private var keysWaiting = false
+    private var waitingCheck: Job? = null
+
     override fun onCreate() {
         super.onCreate()
         toaster = SnoozeToaster(this)
@@ -58,6 +68,8 @@ class SnoozeListenerService : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         scope?.cancel()
+        // A reconnect starts the Bedtime watch again, so a change missed while away is read now.
+        stopBedtimeWatch()
         val connectedScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + LoggingExceptionHandler)
         scope = connectedScope
         connectedScope.launch {
@@ -65,9 +77,17 @@ class SnoozeListenerService : NotificationListenerService() {
             trackedKeys.clear()
             trackedKeys += repository.snoozedKeys()
             repository.snoozeEnabled.filterNotNull().collect { enabled ->
-                if (enabled) snoozeAllActive() else restoreSnoozed()
+                try {
+                    if (enabled) snoozeAllActive() else restoreSnoozed()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: RuntimeException) {
+                    // Android or a phone maker's build refused a call; the next change tries again.
+                }
             }
         }
+        // The app's warning and the tile depend on whether this listener is connected.
+        snoozerApp.refreshSnoozeCues()
         connectedScope.launch {
             repository.followBedtime.collect { follow ->
                 if (follow) startBedtimeWatch() else stopBedtimeWatch()
@@ -79,6 +99,7 @@ class SnoozeListenerService : NotificationListenerService() {
         stopBedtimeWatch()
         scope?.cancel()
         scope = null
+        snoozerApp.refreshSnoozeCues()
         super.onListenerDisconnected()
     }
 
@@ -95,7 +116,7 @@ class SnoozeListenerService : NotificationListenerService() {
         rankingMap: RankingMap?,
     ) {
         if (sbn == null || scope == null) return
-        if (repository.snoozeEnabled.value == true) remember(setOfNotNull(snooze(sbn)))
+        if (repository.snoozeEnabled.value == true) remember(setOfNotNull(snooze(sbn))) else checkWaitingKeys()
     }
 
     override fun onInterruptionFilterChanged(interruptionFilter: Int) {
@@ -156,6 +177,7 @@ class SnoozeListenerService : NotificationListenerService() {
         rankingMap: RankingMap?,
         reason: Int,
     ) {
+        if (repository.snoozeEnabled.value == false) checkWaitingKeys()
         if (sbn == null || sbn.packageName != packageName || sbn.id != SnoozeIndicator.NOTIFICATION_ID) return
         // Android 14+ lets users swipe away ongoing notifications. While snoozing, put the
         // indicator straight back; the short delay lets System UI finish its dismiss animation.
@@ -171,8 +193,8 @@ class SnoozeListenerService : NotificationListenerService() {
         val active: Array<StatusBarNotification>? =
             try {
                 activeNotifications
-            } catch (_: SecurityException) {
-                null // Listener not (or no longer) connected.
+            } catch (_: RuntimeException) {
+                null // Listener not (or no longer) connected, or too much to send over at once.
             }
         remember(active.orEmpty().mapNotNullTo(HashSet(), ::snooze))
     }
@@ -192,12 +214,7 @@ class SnoozeListenerService : NotificationListenerService() {
             }
     }
 
-    private fun keysHeldByAndroid(): Set<String> =
-        try {
-            snoozedNotifications?.mapTo(HashSet()) { it.key }.orEmpty()
-        } catch (_: RuntimeException) {
-            emptySet() // Not connected right now, or too many to send over at once.
-        }
+    private fun keysHeldByAndroid(): Set<String> = keysHeldByAndroidOrNull().orEmpty()
 
     /** Snoozes [sbn] if it should be; returns its key the first time. */
     private fun snooze(sbn: StatusBarNotification): String? {
@@ -217,23 +234,73 @@ class SnoozeListenerService : NotificationListenerService() {
         return key
     }
 
-    private suspend fun restoreSnoozed() {
-        val keys = repository.snoozedKeys() + trackedKeys
-        // A key can belong to a notification that is visible again (the app cancelled and
-        // re-posted it, or the phone restarted). Re-snoozing that one would hide and re-alert it.
-        val visible =
-            try {
-                activeNotifications?.mapTo(HashSet()) { it.key }.orEmpty()
-            } catch (_: SecurityException) {
-                emptySet()
+    private suspend fun restoreSnoozed() =
+        restoring.withLock {
+            keyWrites?.join()
+            val keys = repository.snoozedKeys() + trackedKeys
+            if (keys.isEmpty()) {
+                keysWaiting = false
+                return@withLock
             }
-        val restored = RestoreRun.restoreAll(keys - visible) { snoozeNotification(it, RESTORE_DELAY_MS) }
-        // Forgotten only now, so nothing is lost if the app stops halfway. What is left (access
-        // was taken away) is tried again when the listener reconnects.
-        val done = restored + (keys intersect visible)
-        trackedKeys -= done
-        if (done.isNotEmpty()) writeKeys { repository.forgetSnoozedKeys(done) }
+            // A key can belong to a notification that is visible again (the app cancelled and
+            // re-posted it, or the phone restarted). Re-snoozing that one would hide and re-alert it.
+            val visible =
+                try {
+                    activeNotifications?.mapTo(HashSet()) { it.key }.orEmpty()
+                } catch (_: RuntimeException) {
+                    emptySet()
+                }
+            val now = System.currentTimeMillis()
+            val plan =
+                RestoreRun.plan(
+                    keys = keys,
+                    visible = visible,
+                    held = keysHeldByAndroidOrNull(),
+                    remembersRestart = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R,
+                    expired = repository.snoozedKeysExpired(now),
+                )
+            val restored = RestoreRun.restoreAll(plan.release) { snoozeNotification(it, RESTORE_DELAY_MS) }
+            // Forgotten only now, so nothing is lost if the app stops halfway. What is left is
+            // tried again: when the listener reconnects (access was taken away), or when its
+            // notification has arrived and Android snoozed it (after a restart).
+            val done = restored + plan.forget
+            trackedKeys -= done
+            keysWaiting = (keys - done).isNotEmpty()
+            val waitUntil = if (plan.waiting.isNotEmpty()) now + SNOOZE_DURATION_MS else null
+            if (done.isNotEmpty() || waitUntil != null) writeKeys { repository.forgetSnoozedKeys(done, waitUntil) }
+        }
+
+    /**
+     * Snoozing is off and keys are left. Android tells nobody when it snoozes an arriving
+     * notification on its own, so other notification traffic is the moment to look.
+     */
+    private fun checkWaitingKeys() {
+        if (!keysWaiting || waitingCheck?.isActive == true) return
+        waitingCheck =
+            scope?.launch {
+                delay(WAITING_CHECK_DELAY_MS)
+                if (repository.snoozeEnabled.value != false) return@launch
+                // The cheap question first: restoring reads every visible notification.
+                val held = keysHeldByAndroidOrNull()
+                val expired = repository.snoozedKeysExpired(System.currentTimeMillis())
+                if (expired || held?.any { it in trackedKeys } == true) {
+                    try {
+                        restoreSnoozed()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: RuntimeException) {
+                        // As in the collector above.
+                    }
+                }
+            }
     }
+
+    private fun keysHeldByAndroidOrNull(): Set<String>? =
+        try {
+            snoozedNotifications?.mapTo(HashSet()) { it.key }
+        } catch (_: RuntimeException) {
+            null // Not connected right now, or too many to send over at once.
+        }
 
     /**
      * Ongoing / non-dismissible notifications (calls, media, navigation, alarms, foreground
@@ -268,6 +335,9 @@ class SnoozeListenerService : NotificationListenerService() {
 
         /** Re-snoozing for this short period is how notifications are brought back. */
         const val RESTORE_DELAY_MS = 1_000L
+
+        /** At most one look per this long for notifications Android snoozed on its own. */
+        const val WAITING_CHECK_DELAY_MS = 10_000L
 
         /** Wait between Bedtime readings; mode changes arrive as several quick updates. */
         const val BEDTIME_SETTLE_MS = 1_500L

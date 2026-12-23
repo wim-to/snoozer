@@ -58,6 +58,33 @@ class SnoozeRepositoryTest {
         }
 
     @Test
+    fun `keys that wait expire once, from the first time they were left`() =
+        runBlocking {
+            val repository = repository()
+            repository.addSnoozedKeys(setOf("a", "b")) { emptySet() }
+            repository.forgetSnoozedKeys(setOf("a"), waitUntil = 100)
+            repository.forgetSnoozedKeys(emptySet(), waitUntil = 500)
+
+            assertEquals(false, repository.snoozedKeysExpired(now = 100))
+            assertTrue("the first deadline counts", repository.snoozedKeysExpired(now = 101))
+        }
+
+    @Test
+    fun `a new snooze or an empty list ends the waiting`() =
+        runBlocking {
+            val repository = repository()
+            repository.addSnoozedKeys(setOf("a", "b")) { emptySet() }
+            repository.forgetSnoozedKeys(setOf("a"), waitUntil = 100)
+            repository.addSnoozedKeys(setOf("c")) { emptySet() }
+            assertEquals(false, repository.snoozedKeysExpired(now = 1_000))
+
+            repository.forgetSnoozedKeys(emptySet(), waitUntil = 100)
+            repository.forgetSnoozedKeys(setOf("b", "c"))
+            assertTrue(repository.snoozedKeys().isEmpty())
+            assertEquals(false, repository.snoozedKeysExpired(now = 1_000))
+        }
+
+    @Test
     fun `Bedtime switches snoozing on and off again`() =
         runBlocking {
             val repository = repository()

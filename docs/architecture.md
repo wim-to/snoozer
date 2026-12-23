@@ -58,7 +58,13 @@ Android has no public "unsnooze" call. When the switch turns off, the listener:
 3. Re-snoozes the rest for 1 second, so the system reposts them almost immediately.
 4. Only then forgets them. If notification access is taken away halfway, the rest stays on the list and is restored when the listener reconnects.
 
-Persisting the keys is what lets a restore work after the process was killed or the phone restarted while snoozing.
+Which keys are released, kept or forgotten is decided in `RestoreRun.plan` (plain Kotlin, unit-tested).
+
+Persisting the keys is what lets a restore work after the process was killed while snoozing.
+
+**After a phone restart** Android has no snoozed notifications left to bring back, but from Android 11 on it still remembers until when each key was snoozed (`SnoozeHelper`'s persisted list) and silently snoozes the next notification that arrives with such a key, without telling any listener. A 1-second re-snooze does nothing for a key Android holds no notification for. So keys that are neither visible nor held by Android stay on the list ("waiting") for at most 7 days, the longest a snooze can still run. While snoozing is off and keys wait, any notification arriving or leaving makes the listener ask Android (at most once per 10 seconds) which notifications it holds; a waiting key that turns up is released. Before Android 11 nothing is remembered across a restart, so nothing waits.
+
+**Android 8 to 10:** there the 1-second re-snooze does not reach an already snoozed notification (`snoozeNotification` only looks at visible ones), so unsnoozing cannot bring notifications back early. Open, see `docs/audit/report.md`.
 
 ### Persistent notification and mode
 

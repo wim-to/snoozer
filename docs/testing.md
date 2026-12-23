@@ -38,7 +38,7 @@ python3 -m unittest discover -s scripts/tests
 
 `.github/workflows/ci.yml`, on every pull request and push to `main`:
 
-**Pull requests from a Claude session** (branch `claude/…`) skip the tests and lint and only
+**Pull requests from a Claude session** (branch `claude/…` in this repository; a pull request from a fork always runs them) skip the tests and lint and only
 build, because the session ran them before opening the pull request (`CLAUDE.md`). They run on
 every push to `main`, on Dependabot's and on other pull requests. The release workflow doesn't run
 them again: it checks that CI passed on the commit it releases.

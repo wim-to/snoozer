@@ -1,9 +1,11 @@
-# Baseline: Snoozer, 2026-12-21
+# Baseline: Snoozer, 2026-12-23
 
 | Gate | Baseline | Final |
 | --- | --- | --- |
-| Unit tests | 40 pass | 54 pass |
-| Android lint | 0 errors, 7 warnings | 0 errors, 5 warnings (all "newer version available") |
-| Script tests | 26 pass | 26 pass (untouched) |
-| gitleaks, full history (108 commits) | no leaks | |
-| OSV-Scanner, 119 release dependencies | no known vulnerabilities | |
+| Unit tests | 54 pass | 62 pass |
+| Android lint (debug and release) | 0 errors, 2 warnings ("newer version available") | the same |
+| Script tests | 26 pass | 26 pass |
+| gitleaks, git history (50 commits, shallow copy) | no leaks | |
+| zizmor (workflows) | 22 findings, none High | see S-24, S-25 |
+| Semgrep (Kotlin, Android and workflow rules) | 14 leads, none a finding beyond S-25 | |
+| OSV-Scanner | not run: its service is blocked in this session | |

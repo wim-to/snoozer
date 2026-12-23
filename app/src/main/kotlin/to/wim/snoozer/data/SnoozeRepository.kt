@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -205,15 +206,36 @@ class SnoozeRepository internal constructor(
         keys: Set<String>,
         stillSnoozed: () -> Set<String>,
     ) {
-        dataStore.edit { it[SNOOZED_KEYS] = SnoozedKeys.add(it[SNOOZED_KEYS].orEmpty(), keys, stillSnoozed) }
-    }
-
-    suspend fun forgetSnoozedKeys(keys: Set<String>) {
         dataStore.edit {
-            val left = it[SNOOZED_KEYS].orEmpty() - keys
-            if (left.isEmpty()) it.remove(SNOOZED_KEYS) else it[SNOOZED_KEYS] = left
+            it[SNOOZED_KEYS] = SnoozedKeys.add(it[SNOOZED_KEYS].orEmpty(), keys, stillSnoozed)
+            // A new snooze runs longer than any earlier one.
+            it.remove(SNOOZED_KEYS_WAIT_UNTIL)
         }
     }
+
+    /**
+     * Forgets [keys]. Keys that stay are waiting for their notification to come back (see
+     * [to.wim.snoozer.service.RestoreRun.plan]); [waitUntil] is when the last of them stops
+     * mattering, kept from the first time so waiting never gets longer.
+     */
+    suspend fun forgetSnoozedKeys(
+        keys: Set<String>,
+        waitUntil: Long? = null,
+    ) {
+        dataStore.edit {
+            val left = it[SNOOZED_KEYS].orEmpty() - keys
+            if (left.isEmpty()) {
+                it.remove(SNOOZED_KEYS)
+                it.remove(SNOOZED_KEYS_WAIT_UNTIL)
+            } else {
+                it[SNOOZED_KEYS] = left
+                if (waitUntil != null && it[SNOOZED_KEYS_WAIT_UNTIL] == null) it[SNOOZED_KEYS_WAIT_UNTIL] = waitUntil
+            }
+        }
+    }
+
+    /** Whether the keys still remembered have waited past [now]: their snooze has run out. */
+    suspend fun snoozedKeysExpired(now: Long): Boolean = preferences.first()[SNOOZED_KEYS_WAIT_UNTIL]?.let { now > it } ?: false
 
     companion object {
         private val SNOOZE_ENABLED = booleanPreferencesKey("snooze_enabled")
@@ -225,6 +247,7 @@ class SnoozeRepository internal constructor(
         private val BEDTIME_LAST_ACTIVE = booleanPreferencesKey("bedtime_last_active")
         private val BEDTIME_SNOOZED = booleanPreferencesKey("bedtime_snoozed")
         private val SNOOZED_KEYS = stringSetPreferencesKey("snoozed_keys")
+        private val SNOOZED_KEYS_WAIT_UNTIL = longPreferencesKey("snoozed_keys_wait_until")
         private val THEME_MODE = stringPreferencesKey("theme_mode")
         private val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
 

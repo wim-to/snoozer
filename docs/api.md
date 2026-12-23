@@ -50,7 +50,7 @@ com.twofortyfouram.locale.intent.extra.BUNDLE = Bundle {
 | Unknown or missing id (`"SNOOZE"`, `""`, absent) | Ignored silently |
 | Malformed bundle that throws while unparcelling | Caught; ignored |
 | Wrong intent action | Ignored |
-| Notification access not granted | The switch is still written; nothing is snoozed until access is granted and the listener binds |
+| Notification access not granted | **Snooze** is ignored and **Toggle** only switches off; **Unsnooze** always works |
 
 There is no authentication: any app can fire the receiver, as with every Locale plug-in. The worst case is that another app switches snoozing on: dismissible notifications stay hidden until you unsnooze (they then all come back). Switch on **Show persistent notification** to always see when that happens. Without notification access, **Snooze** does nothing and **Toggle** only switches off.
 

@@ -17,14 +17,14 @@ What is never snoozed:
 - notifications you can't swipe away: calls, alarms, media players, navigation, foreground services;
 - Snoozer's own notifications.
 
-Snoozing survives app restarts and phone reboots. After a reboot, unsnoozing still restores what was snoozed before.
+Snoozing survives app restarts and phone reboots. A phone restart puts every notification back on screen; Snoozer snoozes them again when it starts. If you unsnooze after the phone restarted in between, Android (11 and newer) may still hold back the next notification of a conversation that was snoozed before. Snoozer brings it back by itself, usually within seconds of the next notification that arrives.
 
 ## Other ways to toggle
 
 | Surface | How to set it up | Behaviour |
 |---|---|---|
 | **Quick Settings tile** | Settings › Shortcuts › Quick Settings tile › **Add tile** (Android 13+), or edit Quick Settings manually | Tap toggles; subtitle shows the state; long-press opens the app |
-| **Launcher shortcut** | Long-press the Snoozer icon; drag **Toggle** to the home screen if wanted | Toggles and shows a short toast |
+| **Launcher shortcut** | Long-press the Snoozer icon; drag **Snooze on/off** to the home screen if wanted | Toggles and shows a short toast |
 | **Pixel Quick Tap** | Settings › System › Gestures › **Quick Tap to start actions** › **Open app**, then the settings icon next to Snoozer › pick the toggle shortcut | Double-tap the back of the phone to toggle |
 | **Persistent notification** | Settings › While snoozing › **Show persistent notification** | **Unsnooze** button while snoozing |
 | **Tasker and similar apps** | See [Automation](#automation) | Snooze, Unsnooze or Toggle from any task |

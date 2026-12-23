@@ -2,7 +2,7 @@ package to.wim.snoozer.data
 
 /** The list of notifications Snoozer put aside, and has to bring back. */
 internal object SnoozedKeys {
-    /** Android holds fewer snoozed notifications than this per app; a longer list has leftovers. */
+    /** Android holds at most 500 snoozed notifications in all; a list this long has leftovers. */
     const val TIDY_ABOVE = 1000
 
     /**
