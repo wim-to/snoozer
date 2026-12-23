@@ -1,3 +1,20 @@
+# Full audit of Snoozer, 2026-12-23 (fifth round)
+
+The first of the rounds that go on until two in a row find nothing Critical or High.
+
+| Severity | Found | Fixed | Open |
+| --- | --- | --- | --- |
+| Critical | 0 | 0 | 0 |
+| High | 0 | 0 | 0 |
+| Medium | 2 | 2 | 0 |
+| Low | 3 | 3 | 0 |
+
+Proposal for S-1 (any app can switch snoozing on through the Tasker action): always show the
+persistent notification when another app switched snoozing on. Not done: it changes what the
+owner sees.
+
+Residual risk: nothing ran on a phone or emulator. S-46 has to be tried with a real call or player.
+
 # Full audit of Snoozer, 2026-12-23 (fourth round)
 
 Areas: bugs, every screen, Android code, architecture, security, performance, with extra attention
@@ -42,8 +59,9 @@ Two separate reviewers checked the fixes; their remarks were fixed or are listed
   steps to try them are in the pull request.
 - An ordinary message notification that its app later turns into a call under the same id stays
   hidden while snoozing: Android tells nobody about updates to a snoozed notification.
-- A call or player that arrives in the same instant as its group's summary can still be hidden
-  with it: Android does that before Snoozer hears of the call.
+- A call or player that Android hides with its group (up to Android 13, or when both arrive in the
+  same instant) stays hidden until Snoozer next looks: 2 seconds after it snoozes something of a
+  group, or when the screen turns on. With the screen on and nothing else arriving, that can last.
 - A message you snoozed by hand comes back early when Snoozer also snoozed something of the same
   group: Android doesn't say who snoozed what.
 - Follow Bedtime reads an undocumented Android format and may break with an Android update.

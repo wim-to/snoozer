@@ -1,5 +1,15 @@
 # Technical decisions
 
+## 2026-12-23: A call stays visible, also when its group is snoozed (fifth full audit)
+
+- **The last visible child of a live group summary is not snoozed.** Android hides a summary with
+  it, and then the call or player would be gone too. One notification that stays is better.
+- **What Android hides by itself is brought back.** Up to Android 13 a call that joins a snoozed
+  group is hidden before Snoozer hears of it. It comes back together with the group's summary
+  as soon as Snoozer sees it, at most once a minute, so Snoozer and Android can't keep undoing each other.
+- **The toast asks for the notification permission,** like the persistent notification: Android 13
+  and later show no toast from an app in the background without it.
+
 ## 2026-12-23: Only main can be signed with the real key
 
 - **The signing key moves to a GitHub environment, `release`, that only `main` can use.** As a

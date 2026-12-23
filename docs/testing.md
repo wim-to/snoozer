@@ -59,9 +59,10 @@ Test and lint reports are attached to every run as the `reports` artifact, also 
 |---|---|---|
 | `bedtime/BedtimeMonitorTest` | `BedtimeMonitor.adbCommands` | The Settings screen shows these commands; they must name the installed package (`.debug` for test builds) |
 | `bedtime/BedtimeParserTest` | `BedtimeParser` + `ProtoReader` on hand-built protobuf dumps | The dump format is internal to Android; these pin the expected layout and the safety rules |
-| `data/SnoozeRepositoryTest` | `SnoozeRepository` | A damaged file starts over and can be written again; snoozed keys stay until forgotten; Bedtime only undoes its own snooze |
+| `data/SnoozeRepositoryTest` | `SnoozeRepository` | A damaged file starts over and can be written again; snoozed keys stay until forgotten; Bedtime only undoes its own snooze and does nothing once Follow Bedtime is off |
 | `data/SnoozedKeysTest` | `SnoozedKeys` | A new key is never dropped, however long the list; leftovers go |
 | `service/RestoreRunTest` | `RestoreRun` | What could not be restored is kept for later; the rest of a group comes back too; a key is forgotten only once its notification is back or gone |
+| `service/SnoozeGroupsTest` | `SnoozeGroups` | A call or player is not hidden along with a notification of the same group, and comes back when Android hides it anyway |
 | `service/SnoozeFilterTest` | `SnoozeFilter` | Calls, alarms, media and navigation are never snoozed |
 | `service/SnoozeRoomTest` | `SnoozeRoom` | Snoozing stops before Android's limit |
 | `data/RemoveKeysMigrationTest` | `RemoveKeysMigration` | Data of the removed "Do later" feature (notification texts) is deleted on update, and nothing the app still uses |

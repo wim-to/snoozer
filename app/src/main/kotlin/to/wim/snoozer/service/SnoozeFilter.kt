@@ -18,5 +18,8 @@ internal object SnoozeFilter {
         category: String?,
         mediaSession: Boolean,
         flags: Int,
-    ): Boolean = !own && clearable && !mediaSession && category !in LIVE_CATEGORIES && flags and FLAG_AUTOGROUP_SUMMARY == 0
+    ): Boolean = !own && clearable && !mediaSession && category !in LIVE_CATEGORIES && !isAutogroupSummary(flags)
+
+    /** Hiding this one is no loss: Android makes it itself, and again when needed. */
+    fun isAutogroupSummary(flags: Int): Boolean = flags and FLAG_AUTOGROUP_SUMMARY != 0
 }

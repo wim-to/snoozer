@@ -1,3 +1,13 @@
+# Baseline: Snoozer, 2026-12-23 (fifth round)
+
+| Gate | Baseline | Final |
+| --- | --- | --- |
+| Unit tests | 78 pass | 85 pass |
+| Android lint (debug) | 0 errors, 2 warnings ("newer version available") | the same |
+| gitleaks, full history | no leaks | |
+| zizmor (workflows) | traced, nothing reachable | |
+| OSV-Scanner | not run: its service is blocked in this session | |
+
 # Baseline: Snoozer, 2026-12-23 (fourth round)
 
 | Gate | Baseline | Final |

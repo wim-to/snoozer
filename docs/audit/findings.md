@@ -1,3 +1,23 @@
+# Findings: Snoozer, 2026-12-23 (fifth full audit)
+
+Three fresh reviewers for this app and two shared with Quick Settings (security, screens) read
+the code without the earlier list. Nothing Critical or High. The claims about Android were checked
+in Android's source (releases 11, 12 and 16).
+
+| Id | Area | Title | Severity | Evidence | Status | Where |
+| --- | --- | --- | --- | --- | --- | --- |
+| S-46 | bug | A call, player or navigation could be hidden together with its group: as the summary of a group, and up to Android 13 also when it joined a snoozed group | Medium | CONFIRMED in Android's source (`snoozeLocked`), tests for the choice | FIXED, to be tried on a phone | `SnoozeGroups`, `SnoozeListenerService` |
+| S-47 | bug | "Enable toast notification" showed nothing on Android 13 and later until notifications were allowed; the app neither asked nor warned | Medium | CONFIRMED in Android's source, code path | FIXED, redrawn | `SnoozerNavigation`, `SettingsScreen` |
+| S-48 | bug | A Bedtime reading under way while Follow Bedtime was switched off could still switch snoozing on | Low | CONFIRMED, test | FIXED | `SnoozeRepository.onBedtimeReading` |
+| S-49 | data | Keys whose write failed (full storage) were not written again | Low | Read | FIXED | `SnoozeListenerService.remember` |
+| S-50 | visual | British "greyed"; the layout for large text started just above 130% instead of at 130% | Low | CONFIRMED | FIXED | `strings.xml`, `SettingsScreen` |
+
+Changed since the fourth audit: S-43 is FIXED (the persistent notification also returns after a
+time-out). Of S-42, Tasker's Save button is FIXED. S-44 only applies from Android 15 on. S-26 is
+CONFIRMED in Android's source, OPEN: Android skips the nightly backup of an app it keeps running.
+`android:backupInForeground` would change that, but then Android stops Snoozer every night, so it
+is left for the owner. Transfer to a new phone is not affected.
+
 # Findings: Snoozer, 2026-12-23 (fourth full audit)
 
 Six fresh reviewers (bugs, Android behavior, security, screens, code, and the fix of the third
