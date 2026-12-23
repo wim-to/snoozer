@@ -165,6 +165,8 @@ class SnoozeRepository internal constructor(
      */
     suspend fun onBedtimeReading(active: Boolean) {
         dataStore.edit {
+            // A reading that was still under way when Follow Bedtime was switched off.
+            if (it[FOLLOW_BEDTIME] != true) return@edit
             val last = it[BEDTIME_LAST_ACTIVE]
             it[BEDTIME_LAST_ACTIVE] = active
             if (last == active) return@edit

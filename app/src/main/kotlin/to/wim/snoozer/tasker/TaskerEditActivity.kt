@@ -108,6 +108,7 @@ private fun TaskerEditScreen(
                     Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
+                        .readableWidth()
                         .padding(16.dp),
             ) {
                 Text(stringResource(R.string.action_save))

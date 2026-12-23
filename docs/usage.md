@@ -37,7 +37,7 @@ Open the cogwheel on the home screen. Settings is a short list; each row opens i
 
 | Page | Setting | Default | Effect |
 |---|---|---|---|
-| **While snoozing** | **Enable toast notification** | Off | "Notification from *app* snoozed" each time something is snoozed. Bursts are merged ("Notifications from 3 apps snoozed"). |
+| **While snoozing** | **Enable toast notification** | Off | "Notification from *app* snoozed" each time something is snoozed. Bursts are merged ("Notifications from 3 apps snoozed"). Asks for notification permission on Android 13+: without it Android shows no messages from an app you are not looking at. |
 | **While snoozing** | **Persistent notification** | Off | Silent ongoing notification with status-bar icon and **Unsnooze** while snoozing. Asks for notification permission on Android 13+. If swiped away, it comes back. |
 | **Mode** | **Mode** (Android 15+) | Off | Turns on a system mode named "Snoozer" (or a custom name) while snoozing. Needs Do Not Disturb access. Configure its effects under Android **Settings › Modes**. Switching it off deletes the mode. |
 | **Follow Bedtime** | **Follow Bedtime** (experimental) | Off | Snoozes when Pixel Bedtime starts and unsnoozes when it ends. Needs the one-time adb setup below. |
@@ -79,9 +79,9 @@ Contract details: [api.md](api.md).
 
 | Problem | Fix |
 |---|---|
-| Notification access switch greyed out | **App info › ⋮ › Allow restricted settings**, then retry |
-| Some notifications stay | They are non-clearable (calls, media, navigation) and are left alone by design |
+| Notification access switch grayed out | **App info › ⋮ › Allow restricted settings**, then retry |
+| Some notifications stay | They are non-clearable (calls, media, navigation) and are left alone by design. A notification that shares a group with a call or player can stay too |
 | Tile says "Setup needed" or opens the guide | Notification access was revoked; grant it again |
-| Persistent notification doesn't appear | Allow notifications for Snoozer (Android 13+); the setting opens the right screen if they are blocked |
+| Toast or persistent notification doesn't appear | Allow notifications for Snoozer (Android 13+); the setting opens the right screen if they are blocked |
 | Mode setting has no effect | Grant Do Not Disturb access when asked; requires Android 15+ |
 | Follow Bedtime says "Setup needed" after reinstall | Re-run the two adb commands |

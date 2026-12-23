@@ -28,9 +28,9 @@ sealed interface PageSummary {
         fun forSnoozing(
             toastEnabled: Boolean,
             indicatorEnabled: Boolean,
-            indicatorBlocked: Boolean = false,
+            blocked: Boolean = false,
         ): PageSummary {
-            if (indicatorBlocked) return SetupNeeded
+            if (blocked) return SetupNeeded
             val on = listOf(toastEnabled, indicatorEnabled).count { it }
             return if (on == 0) Off else Count(on = on, total = 2)
         }

@@ -136,6 +136,7 @@ class SnoozeRepositoryTest {
     fun `Bedtime switches snoozing on and off again`() =
         runBlocking {
             val repository = repository()
+            repository.setFollowBedtime(true)
             repository.onBedtimeReading(active = true)
             repository.awaitSnoozed(true)
             repository.onBedtimeReading(active = false)
@@ -147,6 +148,7 @@ class SnoozeRepositoryTest {
     fun `a manual unsnooze during Bedtime is respected`() =
         runBlocking {
             val repository = repository()
+            repository.setFollowBedtime(true)
             repository.onBedtimeReading(active = true)
             repository.setSnoozeEnabled(false)
             repository.onBedtimeReading(active = true)
@@ -158,10 +160,22 @@ class SnoozeRepositoryTest {
     fun `Bedtime ending leaves a manual snooze on`() =
         runBlocking {
             val repository = repository()
+            repository.setFollowBedtime(true)
             repository.setSnoozeEnabled(true)
             repository.onBedtimeReading(active = true)
             repository.onBedtimeReading(active = false)
 
             assertEquals("toggling must start from on", false, repository.toggleSnooze())
+        }
+
+    @Test
+    fun `a Bedtime reading that comes in after switching Follow Bedtime off does nothing`() =
+        runBlocking {
+            val repository = repository()
+            repository.setFollowBedtime(true)
+            repository.setFollowBedtime(false)
+            repository.onBedtimeReading(active = true)
+
+            assertEquals(false, repository.isSnoozeStored())
         }
 }

@@ -94,7 +94,7 @@
     <string name="guide_access_granted_title">You\'re all set</string>
     <string name="guide_access_granted_body">Notification access is on. You can now snooze all notifications with one tap.</string>
     <string name="guide_access_back_home">Back to Snoozer</string>
-    <string name="guide_access_restricted_title">Switch greyed out?</string>
+    <string name="guide_access_restricted_title">Switch grayed out?</string>
     <string name="guide_access_restricted_body">If you installed Snoozer from outside an app store, Android blocks this setting at first. Open App info, tap the ⋮ menu in the top corner, choose \"Allow restricted settings\", and try again.</string>
     <string name="guide_access_open_app_info">Open App info</string>
     <string name="guide_access_privacy_title">Your privacy</string>

@@ -78,7 +78,7 @@ fun SnoozerNavigation(
         onPauseOrDispose { }
     }
 
-    // Android 13+ needs the notification permission for the persistent notification.
+    // Android 13+ needs the notification permission for the persistent notification and the toasts.
     var openSettingsIfDenied by remember { mutableStateOf(false) }
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -161,6 +161,7 @@ fun SnoozerNavigation(
                     state =
                         SettingsState(
                             toastEnabled = toastEnabled,
+                            toastBlocked = toastEnabled && !canPostNotifications,
                             indicatorEnabled = indicatorEnabled,
                             indicatorBlocked = indicatorEnabled && !canPostNotifications,
                             modeSupported = SnoozeMode.isSupported(),
@@ -174,7 +175,11 @@ fun SnoozerNavigation(
                         ),
                     actions =
                         SettingsActions(
-                            onToastEnabledChange = { enabled -> app.appScope.launch { repository.setToastEnabled(enabled) } },
+                            onToastEnabledChange = { enabled ->
+                                app.appScope.launch { repository.setToastEnabled(enabled) }
+                                // Android shows no toasts from an app in the background without it.
+                                if (enabled) ensureCanPostNotifications(fromSettingsItem = true)
+                            },
                             onIndicatorEnabledChange = { enabled ->
                                 app.appScope.launch { repository.setIndicatorEnabled(enabled) }
                                 if (enabled) ensureCanPostNotifications(fromSettingsItem = true)

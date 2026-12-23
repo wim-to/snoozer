@@ -37,7 +37,7 @@ class PageSummaryTest {
 
     @Test
     fun aPageThatIsOnButBlockedNeedsSetup() {
-        assertEquals(PageSummary.SetupNeeded, PageSummary.forSnoozing(toastEnabled = true, indicatorEnabled = true, indicatorBlocked = true))
+        assertEquals(PageSummary.SetupNeeded, PageSummary.forSnoozing(toastEnabled = true, indicatorEnabled = true, blocked = true))
         assertEquals(PageSummary.SetupNeeded, PageSummary.forMode(supported = true, enabled = true, blocked = true))
         assertEquals(PageSummary.Unsupported, PageSummary.forMode(supported = false, enabled = true, blocked = true))
         assertEquals(PageSummary.SetupNeeded, PageSummary.forBedtime(follow = true, ready = false))

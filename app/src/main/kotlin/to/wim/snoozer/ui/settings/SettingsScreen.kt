@@ -176,7 +176,7 @@ private fun pageSummary(
     state: SettingsState,
 ): PageSummary? =
     when (page) {
-        SettingsPage.Snoozing -> PageSummary.forSnoozing(state.toastEnabled, state.indicatorEnabled, state.indicatorBlocked)
+        SettingsPage.Snoozing -> PageSummary.forSnoozing(state.toastEnabled, state.indicatorEnabled, state.toastBlocked || state.indicatorBlocked)
         SettingsPage.Mode -> PageSummary.forMode(state.modeSupported, state.modeEnabled, state.modeBlocked)
         SettingsPage.Bedtime -> PageSummary.forBedtime(state.followBedtime, state.bedtimeReady)
         SettingsPage.Appearance -> PageSummary.forAppearance(state.appearance.themeMode)
@@ -218,6 +218,7 @@ private fun SettingsPage.iconRes(): Int =
 
 data class SettingsState(
     val toastEnabled: Boolean,
+    val toastBlocked: Boolean,
     val indicatorEnabled: Boolean,
     val indicatorBlocked: Boolean,
     val modeSupported: Boolean,
@@ -282,6 +283,8 @@ private fun SnoozingPage(
             summary = null,
             checked = state.toastEnabled,
             onCheckedChange = actions.onToastEnabledChange,
+            warning = if (state.toastBlocked) stringResource(R.string.setting_indicator_blocked) else null,
+            onWarningClick = { actions.onToastEnabledChange(true) },
         )
         SwitchSetting(
             title = stringResource(R.string.setting_indicator_title),
@@ -364,7 +367,7 @@ private fun ModeNameField(
         }
     }
     // With large text the button would leave the field too narrow to read, so it goes below.
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (LocalDensity.current.fontScale >= 1.3f) {
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             field(Modifier.fillMaxWidth())
             save()
