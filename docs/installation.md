@@ -84,7 +84,12 @@ For a debug build, use `to.wim.snoozer.debug`; the Settings screen shows the rig
 
 Release APKs are signed only in CI (`.github/workflows/release.yml`). The workflow decodes the keystore secret (`scripts/decode_keystore.py`), checks the keystore password, alias and key password before building, writes `keystore.properties`, checks that CI passed on that commit of `main`, and builds with `assembleRelease -PappVersionName=… -PappVersionCode=…`. A local `./gradlew assembleRelease` without `keystore.properties` produces an unsigned APK.
 
-One-time setup: add these repository secrets under **Settings › Secrets and variables › Actions**:
+One-time setup, so only `main` can be signed with the real key:
+
+1. **Settings › Environments**: an environment `release`, with **Deployment branches and tags** set to selected branches and `main` as the only one.
+2. In that environment, add the secret `ANDROID_KEYSTORE_BASE64`. Don't also add it as a repository secret: every branch can read those.
+3. **Settings › Secrets and variables › Actions**: add the other three as repository secrets. They are useless without the key file.
+4. **Settings › Rulesets**: `main` changes only through a pull request and can't be force-pushed or deleted; tags `v*` can't be moved or deleted.
 
 | Secret | Value |
 |---|---|
@@ -97,6 +102,6 @@ The same names without the `ANDROID_` prefix are also accepted, because earlier 
 
 ## Making a release
 
-Open **Actions › Release › Run workflow** on `main` and pick `patch`, `minor` or `major`, or push a tag such as `v1.2.0`. With `none`, the run only uploads an APK as an artifact (a debug APK if the secrets are missing). The version code is `major × 10000 + minor × 100 + patch`, so minor and patch stay below 100.
+Open **Actions › Release › Run workflow** on `main` and pick `patch`, `minor` or `major`. GitHub refuses a run on any other branch, also with `none`, and pushing a tag does nothing. With `none`, the run only uploads an APK as an artifact (a debug APK if the secrets are missing). The version code is `major × 10000 + minor × 100 + patch`, so minor and patch stay below 100.
 
 The workflow refuses to publish when it is not on `main`, when the tag or release already exists, when the version is not higher than the previous release, when nothing changed since the previous release, or when CI on that commit of `main` hasn't passed. It checks CI once: while CI is still running it stops within a minute, so run it again once CI is green. Each release has `snoozer-<version>.apk` and `snoozer-<version>-mapping.txt` (R8's name map, to read crash stack traces from release builds).
