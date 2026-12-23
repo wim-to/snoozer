@@ -73,8 +73,8 @@ android {
 
     defaultConfig {
         applicationId = appId
-        // Android 8.0. Lower than the template's Android 12: see docs/decisions.md.
-        minSdk = 26
+        // Android 11, where a snoozed notification can be brought back early: see docs/decisions.md.
+        minSdk = 30
         targetSdk = 37
         versionCode = appVersion.code
         versionName = appVersion.name

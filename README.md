@@ -21,7 +21,7 @@ Snoozer is an Android app that snoozes every notification on the phone with one 
 - **What problem it solves:** Do Not Disturb only silences notifications; they still pile up in the shade. Snoozer clears the shade without dismissing anything, and calls, alarms, media controls, navigation and other non-dismissible notifications stay untouched.
 - **Real use case:** focus time, meetings or bedtime. Toggle from the app, a Quick Settings tile, a launcher shortcut, Pixel Quick Tap, or automatically via Tasker or Pixel Bedtime mode.
 
-No internet permission, no analytics ([privacy policy](PRIVACY.md)). Android 8.0+, in English, Dutch, French, German, Spanish and Italian.
+No internet permission, no analytics ([privacy policy](PRIVACY.md)). Android 11+, in English, Dutch, French, German, Spanish and Italian.
 
 Source available for reference; all rights reserved. See [LICENSE](LICENSE).
 

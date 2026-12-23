@@ -39,7 +39,7 @@ class BackupRulesTest {
     }
 
     @Test
-    fun `Android 8-11 backup copies only the settings file`() {
+    fun `Android 11 backup copies only the settings file`() {
         assertEquals(onlySettings, rules("backup_rules.xml"))
     }
 

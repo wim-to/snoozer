@@ -1,5 +1,16 @@
 # Technical decisions
 
+## 2026-12-23: Android 11 is the minimum
+
+- **`minSdk` goes from 26 (Android 8.0) to 30 (Android 11),** the owner's choice. On Android 8 to
+  10 Android cannot re-snooze a snoozed notification, so switching Snoozer off brought nothing
+  back before the 7 days ended, and no public call does better there. Phones on Android 8 to 10
+  keep the version they have and get no more updates. This replaces the 2026 note further down
+  that kept `minSdk` 26.
+- The version checks for Android 10 and 11 are gone with it (tile subtitle, the direct link to
+  the notification access page, and `RestoreRun.plan`'s "remembers a restart" switch with its
+  test for older Android). `backup_rules.xml` stays: Android 11 still reads it.
+
 ## 2026-12-23: Unsnoozing after a phone restart (third full audit)
 
 - **Keys wait when Android has nothing to give back yet.** After a restart Android (11+) keeps
@@ -10,9 +21,7 @@
   looks when another notification arrives or leaves, at most once per 10 seconds, and only while
   keys wait. Waiting ends 7 days after unsnoozing. Rejected: polling on a timer (battery) and
   snoozing-then-releasing every key at start (would re-alert everything).
-- **Open: Android 8 to 10.** There Android cannot re-snooze a snoozed notification, so unsnoozing
-  brings nothing back before the 7 days end. Not fixable in the app. For the owner to decide:
-  raise the minimum to Android 11, or leave it (see `docs/audit/report.md`).
+- **Android 8 to 10:** decided later the same day, see the entry above.
 - **A pull request from a fork always runs tests and lint,** also when its branch is called
   `claude/…`. Only this repository's own `claude/` branches skip them.
 - **The adb commands in Settings scroll sideways** instead of wrapping in the middle of a word.
@@ -290,7 +299,7 @@ Snoozer now follows the same rules, layout and workflows as the private `wimvdon
 - **Release workflow** from the template: version maths in `scripts/release_version.py` (unit tested), the signing key checked before the build (`scripts/VerifySigningKey.java`), tests and lint before a signed build, and the R8 mapping file attached to each release. It publishes with `gh release create` instead of a third-party action, one fewer dependency with write access. The old secret names without `ANDROID_` keep working.
 - **Debug builds get `applicationIdSuffix = ".debug"` and the name "Snoozer Dev"** (`src/debug/res/values/strings.xml`), so a pull request's APK installs next to the released app and can be told apart in the launcher and the notification access list. Two things name the package and follow it: the static launcher shortcut (a copy in `src/debug/res/xml/`, because `shortcuts.xml` cannot use placeholders) and the Follow Bedtime adb commands (now built from the installed package name).
 - **Sources moved from `src/*/java/` to `src/*/kotlin/`**, the template's layout. No code changed.
-- **Kept on purpose, unlike the template:** `minSdk` 26 (Android 8.0) instead of 31. Snoozer is released and supports Android 8.0+; raising it would stop updates for users on older phones. Also kept: the ktlint settings in `.editorconfig` (140 columns), `build.bat`, six languages instead of two, and the existing `docs/` set.
+- **Kept on purpose, unlike the template:** `minSdk` 26 (Android 8.0) instead of 31 (raised to 30 on 2026-12-23, see above). Also kept: the ktlint settings in `.editorconfig` (140 columns), `build.bat`, six languages instead of two, and the existing `docs/` set.
 
 
 ## Snooze instead of cancel or Do Not Disturb

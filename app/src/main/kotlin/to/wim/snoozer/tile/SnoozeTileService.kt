@@ -84,8 +84,8 @@ class SnoozeTileService : TileService() {
                     else -> R.string.tile_subtitle_off
                 },
             )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) tile.subtitle = status
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) tile.stateDescription = status
+        tile.subtitle = status
+        tile.stateDescription = status
         tile.updateTile()
     }
 

@@ -62,9 +62,9 @@ Which keys are released, kept or forgotten is decided in `RestoreRun.plan` (plai
 
 Persisting the keys is what lets a restore work after the process was killed while snoozing.
 
-**After a phone restart** Android has no snoozed notifications left to bring back, but from Android 11 on it still remembers until when each key was snoozed (`SnoozeHelper`'s persisted list) and silently snoozes the next notification that arrives with such a key, without telling any listener. A 1-second re-snooze does nothing for a key Android holds no notification for. So keys that are neither visible nor held by Android stay on the list ("waiting") for at most 7 days, the longest a snooze can still run. While snoozing is off and keys wait, any notification arriving or leaving makes the listener ask Android (at most once per 10 seconds) which notifications it holds; a waiting key that turns up is released. Before Android 11 nothing is remembered across a restart, so nothing waits.
+**After a phone restart** Android has no snoozed notifications left to bring back, but it still remembers until when each key was snoozed (`SnoozeHelper`'s persisted list) and silently snoozes the next notification that arrives with such a key, without telling any listener. A 1-second re-snooze does nothing for a key Android holds no notification for. So keys that are neither visible nor held by Android stay on the list ("waiting") for at most 7 days, the longest a snooze can still run. While snoozing is off and keys wait, any notification arriving or leaving makes the listener ask Android (at most once per 10 seconds) which notifications it holds; a waiting key that turns up is released.
 
-**Android 8 to 10:** there the 1-second re-snooze does not reach an already snoozed notification (`snoozeNotification` only looks at visible ones), so unsnoozing cannot bring notifications back early. Open, see `docs/audit/report.md`.
+**Minimum Android 11.** On Android 8 to 10 the 1-second re-snooze does not reach an already snoozed notification (`snoozeNotification` only looks at visible ones), so unsnoozing could not bring notifications back early. That is why `minSdk` is 30.
 
 ### Persistent notification and mode
 
@@ -103,7 +103,7 @@ There is no database. Two Preferences DataStore files (names in `data/DataFiles.
 
 **Backup.** Android's own backup (to the Google account) and phone-to-phone transfer copy only
 `backed_up_settings` (`res/xml/data_extraction_rules.xml` for Android 12+, `res/xml/backup_rules.xml`
-for Android 8-11, guarded by `BackupRulesTest`). The `snoozer` file stays on the phone: notification
+for Android 11, guarded by `BackupRulesTest`). The `snoozer` file stays on the phone: notification
 keys are meaningless on another device, a restored "snoozing on" state would be surprising, and
 Follow Bedtime needs adb-granted permissions that a new phone doesn't have. Settings that need a
 permission on the new phone (the persistent notification, the mode) come back switched on but show

@@ -6,7 +6,7 @@
 |---|---|---|
 | JDK | 17 or newer | Android Studio's bundled JBR works. CI uses Temurin 21. |
 | Android SDK | Platform 37 | `compileSdk` and `targetSdk` are 37. Install it via Android Studio › **SDK Manager**. |
-| Android device or emulator | Android 8.0+ (API 26) | Some features need newer versions: tile subtitle (10+), add-tile prompt (13+), mode (15+). |
+| Android device or emulator | Android 11+ (API 30) | Some features need newer versions: add-tile prompt (13+), mode (15+). |
 | Git | any | |
 | adb (Platform-Tools) | optional | Only for `installDebug` and the Follow Bedtime permissions |
 

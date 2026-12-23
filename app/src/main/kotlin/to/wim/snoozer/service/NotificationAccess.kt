@@ -5,7 +5,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
@@ -25,12 +24,10 @@ object NotificationAccess {
         val component = listenerComponent(context).flattenToString()
         val candidates =
             buildList {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    add(
-                        Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
-                            .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component),
-                    )
-                }
+                add(
+                    Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                        .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component),
+                )
                 add(
                     Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
                         .putExtra(EXTRA_FRAGMENT_ARG_KEY, component)

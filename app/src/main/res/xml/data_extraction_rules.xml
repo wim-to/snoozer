@@ -2,7 +2,7 @@
 <!-- Android 12+: what Android's backup (to the Google account) and phone-to-phone transfer copy.
      Only the files listed here; everything else stays on this phone. That is just the settings
      file (theme, cues, mode): the switch, Follow Bedtime and the snoozed notification keys only
-     mean something on this phone. Android 8-11 use backup_rules.xml: keep both the same
+     mean something on this phone. Android 11 uses backup_rules.xml: keep both the same
      (BackupRulesTest checks this). -->
 <data-extraction-rules>
     <cloud-backup>
