@@ -26,9 +26,8 @@ class RestoreRunTest {
     private fun plan(
         visible: Set<String> = emptySet(),
         held: Set<String>? = emptySet(),
-        remembersRestart: Boolean = true,
         expired: Boolean = false,
-    ) = RestoreRun.plan(keys, visible, held, remembersRestart, expired)
+    ) = RestoreRun.plan(keys, visible, held, expired)
 
     @Test
     fun `what Android holds comes back, what is visible is forgotten`() {
@@ -48,19 +47,12 @@ class RestoreRunTest {
 
     @Test
     fun `a waiting key is released once Android holds its notification`() {
-        assertEquals(setOf("c"), RestoreRun.plan(setOf("c"), emptySet(), setOf("c"), remembersRestart = true, expired = false).release)
+        assertEquals(setOf("c"), RestoreRun.plan(setOf("c"), emptySet(), setOf("c"), expired = false).release)
     }
 
     @Test
     fun `nothing waits once the longest snooze has run out`() {
         val plan = plan(expired = true)
-        assertEquals(emptySet<String>(), plan.waiting)
-        assertEquals(keys, plan.forget)
-    }
-
-    @Test
-    fun `before Android 11 nothing survives a restart, so nothing waits`() {
-        val plan = plan(remembersRestart = false)
         assertEquals(emptySet<String>(), plan.waiting)
         assertEquals(keys, plan.forget)
     }

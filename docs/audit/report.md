@@ -21,6 +21,8 @@ hidden until the 7 days end. No public call does better on those versions. Choic
 3. Leave it and say so in the user guide.
 Recommended: 1, unless someone is known to use it on an older phone.
 
+**Decided 2026-12-23:** the owner chose 1. `minSdk` is now 30 (Android 11), in a follow-up pull request.
+
 # Verified sound
 
 - Backup holds only the settings; the switch and the list of snoozed notifications stay on the phone.

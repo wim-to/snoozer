@@ -256,7 +256,6 @@ class SnoozeListenerService : NotificationListenerService() {
                     keys = keys,
                     visible = visible,
                     held = keysHeldByAndroidOrNull(),
-                    remembersRestart = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R,
                     expired = repository.snoozedKeysExpired(now),
                 )
             val restored = RestoreRun.restoreAll(plan.release) { snoozeNotification(it, RESTORE_DELAY_MS) }
