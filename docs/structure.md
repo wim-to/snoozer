@@ -49,6 +49,7 @@ snoozer/
         │   │   │   ├── SnoozeListenerService.kt
         │   │   │   ├── RestoreRun.kt         Brings snoozed notifications back one by one
         │   │   │   ├── SnoozeFilter.kt       Which notifications are put aside
+        │   │   │   ├── EmptyHeaders.kt       Which group headers came back with nothing under them
         │   │   │   ├── SnoozeRoom.kt         Stays below Android's limit of snoozed notifications
         │   │   │   ├── SnoozeMode.kt
         │   │   │   └── SnoozeToaster.kt

@@ -1,6 +1,6 @@
 # Snoozer privacy policy
 
-_Last updated: 23 December 2026 (what Snoozer looks at in a notification, and Do Not Disturb access)_
+_Last updated: 24 December 2026 (empty group headers)_
 
 Snoozer is designed to collect nothing.
 
@@ -14,7 +14,11 @@ this access only to:
   "Notification from {app} snoozed" message;
 - read what kind of notification it is (its category, such as call or alarm, whether it can be
   swiped away, whether it belongs to a media player, its group and when it was posted), to leave
-  calls, alarms, players and navigation alone. It never reads the title or the text.
+  calls, alarms, players and navigation alone;
+- check, right after you unsnooze, whether a group header it brought back is empty (nothing under
+  it, and nothing in it but the name of its app or channel), and remove it if so. Only for this, and
+  only for such headers, it looks at the title and at whether there is text, a picture or a button.
+  None of it is stored. It never reads the title or text of any other notification.
 
 If you switch on the optional **Mode**, Snoozer also asks for **Do Not Disturb access**. It uses that
 only to add its own mode, switch it on and off with snoozing, and delete it again.

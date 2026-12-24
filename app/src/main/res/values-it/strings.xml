@@ -89,7 +89,7 @@
     <string name="guide_access_restricted_body">Se hai installato Snoozer al di fuori di uno store, Android all\'inizio blocca questa impostazione. Apri Informazioni app, tocca il menu ⋮ in alto, scegli \"Consenti impostazioni con limitazioni\" e riprova.</string>
     <string name="guide_access_open_app_info">Apri Informazioni app</string>
     <string name="guide_access_privacy_title">La tua privacy</string>
-    <string name="guide_access_privacy_body">Snoozer usa questo accesso solo per posticipare e ripristinare le notifiche. Non legge, salva né condivide mai il loro contenuto e non ha accesso a Internet.</string>
+    <string name="guide_access_privacy_body">Snoozer usa questo accesso solo per posticipare e ripristinare le notifiche. Non salva né condivide mai il loro contenuto e non ha accesso a Internet.</string>
 
     <string name="guide_tile_title">Riquadro Impostazioni rapide</string>
     <string name="guide_shortcuts_title">Scorciatoie</string>

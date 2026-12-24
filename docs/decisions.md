@@ -1,5 +1,17 @@
 # Technical decisions
 
+## 2026-12-24: Empty group headers don't come back
+
+- **A group header that comes back with nothing under it is removed.** An app can take a notification
+  away while Snoozer holds it; Android then keeps the group's header, which came back alone and empty.
+  This is the first time Snoozer removes another app's notification, so the owner allowed it only when
+  it is certain the header is empty.
+- **Any doubt means it stays:** some apps post their only notification as a header. So a title that
+  says more than the app's or channel's name, any text, picture or button, and anything Snoozer
+  doesn't recognize all count as content.
+- **Snoozer now looks inside a notification for the first time,** only these headers and only then. Nothing
+  is stored. The privacy policy and the access screen no longer say it never reads any content.
+
 ## 2026-12-23: Nothing is lost when an app has many notifications (sixth full audit)
 
 - **At most 45 notifications per app come back at once** (20 on Android 11), the newest first. Android

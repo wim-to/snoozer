@@ -88,7 +88,7 @@
     <string name="guide_access_restricted_body">Als je Snoozer buiten een appwinkel hebt geïnstalleerd, blokkeert Android deze instelling eerst. Open App-info, tik op het ⋮-menu in de hoek, kies \"Beperkte instellingen toestaan\" en probeer het opnieuw.</string>
     <string name="guide_access_open_app_info">App-info openen</string>
     <string name="guide_access_privacy_title">Je privacy</string>
-    <string name="guide_access_privacy_body">Snoozer gebruikt deze toegang alleen om meldingen te snoozen en terug te zetten. De inhoud wordt nooit gelezen, opgeslagen of gedeeld, en de app heeft geen internettoegang.</string>
+    <string name="guide_access_privacy_body">Snoozer gebruikt deze toegang alleen om meldingen te snoozen en terug te zetten. De inhoud wordt nooit opgeslagen of gedeeld, en de app heeft geen internettoegang.</string>
 
     <string name="guide_tile_title">Snelle instellingen-tegel</string>
     <string name="guide_shortcuts_title">Snelkoppelingen</string>

@@ -88,7 +88,7 @@
     <string name="guide_access_restricted_body">Wenn du Snoozer außerhalb eines App-Stores installiert hast, sperrt Android diese Einstellung zunächst. Öffne die App-Info, tippe oben auf das ⋮-Menü, wähle „Eingeschränkte Einstellungen zulassen“ und versuche es erneut.</string>
     <string name="guide_access_open_app_info">App-Info öffnen</string>
     <string name="guide_access_privacy_title">Deine Privatsphäre</string>
-    <string name="guide_access_privacy_body">Snoozer nutzt diesen Zugriff nur, um Benachrichtigungen schlummern zu lassen und wiederherzustellen. Inhalte werden nie gelesen, gespeichert oder geteilt, und die App hat keinen Internetzugriff.</string>
+    <string name="guide_access_privacy_body">Snoozer nutzt diesen Zugriff nur, um Benachrichtigungen schlummern zu lassen und wiederherzustellen. Inhalte werden nie gespeichert oder geteilt, und die App hat keinen Internetzugriff.</string>
 
     <string name="guide_tile_title">Schnelleinstellungs-Kachel</string>
     <string name="guide_shortcuts_title">Verknüpfungen</string>
