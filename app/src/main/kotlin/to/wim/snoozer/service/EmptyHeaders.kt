@@ -54,7 +54,7 @@ internal object EmptyHeaders {
             "android.appInfo",
             "android.reduced.images",
             "android.showWhen",
-            "android.preferSmallIcon",
+            "android.app.preferSmallIcon",
         )
 
     /** Whether the extra [key] may show something. Unset values don't; an unknown one does. */

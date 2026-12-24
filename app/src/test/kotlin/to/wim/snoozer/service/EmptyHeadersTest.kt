@@ -73,4 +73,28 @@ class EmptyHeadersTest {
         assertFalse(EmptyHeaders.showsSomething("android.showChronometer", false))
         assertFalse(EmptyHeaders.showsSomething("android.appInfo", Any()))
     }
+
+    @Test
+    fun `a real empty header on Android 17 shows nothing`() {
+        // As `dumpsys notification` lists one with only a title.
+        val extras =
+            mapOf(
+                "android.title" to "Events",
+                "android.reduced.images" to true,
+                "android.subText" to null,
+                "android.app.preferSmallIcon" to true,
+                "android.showChronometer" to false,
+                "android.text" to null,
+                "android.progress" to 0,
+                "android.progressMax" to 0,
+                "android.appInfo" to Any(),
+                "android.showWhen" to true,
+                "android.largeIcon" to null,
+                "android.infoText" to null,
+                "android.progressIndeterminate" to false,
+                "android.remoteInputHistory" to null,
+                "android.shortCriticalText" to null,
+            )
+        assertEquals(emptyList<String>(), extras.filter { (key, value) -> EmptyHeaders.showsSomething(key, value) }.keys.toList())
+    }
 }
