@@ -74,6 +74,10 @@ class SnoozeListenerService : NotificationListenerService() {
     private val groupsToRecord = HashSet<String>()
     private var groupCheck: Job? = null
 
+    /** Group headers brought back since snoozing ended, to see whether anything came back under them. */
+    private val releasedHeaders = HashSet<String>()
+    private var headerCheck: Job? = null
+
     private var leftCheck: Job? = null
     private var settledCheck: Job? = null
 
@@ -108,6 +112,8 @@ class SnoozeListenerService : NotificationListenerService() {
                 try {
                     confirmsLeft = MOST_CONFIRMS
                     if (enabled) {
+                        headerCheck?.cancel()
+                        releasedHeaders.clear()
                         room.reset()
                         snoozeAllActive()
                     } else {
@@ -451,6 +457,7 @@ class SnoozeListenerService : NotificationListenerService() {
             // Android snoozed it (after a restart).
             snoozedAt -= restored
             releasedKeys += restored
+            releasedHeaders += held.orEmpty().filter { it.key in restored && isHeader(it) }.map { it.key }
             releasedKeys -= plan.forget
             trackedKeys -= plan.forget
             unsavedKeys -= plan.forget
@@ -463,7 +470,64 @@ class SnoozeListenerService : NotificationListenerService() {
             trackedKeys += unknown
             remember(unknown)
             if (restored.isNotEmpty()) confirmReleased()
+            if (releasedHeaders.isNotEmpty()) removeEmptyHeaders()
         }
+
+    private fun isHeader(sbn: StatusBarNotification): Boolean =
+        sbn.isGroup && sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0 && shouldSnooze(sbn)
+
+    /**
+     * Removes the group headers that came back without anything under them (see [EmptyHeaders]). Only
+     * one that is empty at two looks, once Android had time to bring back the rest of its group.
+     */
+    private fun removeEmptyHeaders() {
+        headerCheck?.cancel()
+        headerCheck =
+            scope?.launch {
+                delay(HEADER_CHECK_DELAY_MS)
+                val first = emptyHeaders()
+                delay(HEADER_CHECK_DELAY_MS)
+                val empty = if (first.isEmpty()) first else first intersect emptyHeaders()
+                releasedHeaders.clear()
+                if (repository.snoozeEnabled.value != false) return@launch
+                for (key in empty) {
+                    try {
+                        cancelNotification(key)
+                    } catch (_: RuntimeException) {
+                        return@launch // Access was just taken away.
+                    }
+                }
+            }
+    }
+
+    private fun emptyHeaders(): Set<String> {
+        val held = heldByAndroid()?.values?.toSet()
+        return try {
+            val visible = activeNotifications.orEmpty().map { EmptyHeaders.Shown(it.key, it.groupKey, if (it.key in releasedHeaders && isHeader(it)) header(it) else null) }
+            EmptyHeaders.removable(releasedHeaders, visible, held)
+        } catch (_: RuntimeException) {
+            emptySet() // Not connected, or something in a notification that can't be read: it stays.
+        }
+    }
+
+    private fun header(sbn: StatusBarNotification): EmptyHeaders.Header {
+        val n = sbn.notification
+        val ranking = Ranking()
+        val channel = if (currentRanking.getRanking(sbn.key, ranking)) ranking.channel?.name else null
+        return EmptyHeaders.Header(
+            title = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
+            more = holdsMore(n),
+            names = setOfNotNull(channel?.toString(), appLabel(sbn).toString()),
+        )
+    }
+
+    /** Whether [n] holds anything besides a title, also something Snoozer doesn't know. */
+    @Suppress("DEPRECATION") // The untyped get and the custom views have no replacement for reading.
+    private fun holdsMore(n: Notification): Boolean =
+        n.contentView != null || n.bigContentView != null || n.headsUpContentView != null ||
+            !n.actions.isNullOrEmpty() || n.getLargeIcon() != null || n.fullScreenIntent != null ||
+            n.publicVersion != null || n.bubbleMetadata != null || n.number > 0 || !n.tickerText.isNullOrBlank() ||
+            n.extras.keySet().any { EmptyHeaders.showsSomething(it, n.extras.get(it)) }
 
     private fun posted(sbn: StatusBarNotification) =
         RestoreRun.Posted(key = sbn.key, app = "${sbn.user.hashCode()}|${sbn.packageName}", at = sbn.postTime)
@@ -589,6 +653,9 @@ class SnoozeListenerService : NotificationListenerService() {
         /** Long enough for a release to have happened. */
         const val CONFIRM_DELAY_MS = 3_000L
         const val MOST_CONFIRMS = 3
+
+        /** Before each of the two looks for empty group headers. */
+        const val HEADER_CHECK_DELAY_MS = 4_000L
 
         /**
          * Android refuses an app's 51st visible notification (the 26th on Android 11), also one that comes

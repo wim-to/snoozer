@@ -99,7 +99,7 @@
     <string name="guide_access_restricted_body">If you installed Snoozer from outside an app store, Android blocks this setting at first. Open App info, tap the ⋮ menu in the top corner, choose \"Allow restricted settings\", and try again.</string>
     <string name="guide_access_open_app_info">Open App info</string>
     <string name="guide_access_privacy_title">Your privacy</string>
-    <string name="guide_access_privacy_body">Snoozer only uses this access to snooze and restore notifications. It never reads, stores or shares their content, and it has no internet access.</string>
+    <string name="guide_access_privacy_body">Snoozer only uses this access to snooze and restore notifications. It never stores or shares their content, and it has no internet access.</string>
 
     <!-- Guide: Quick Settings tile and launcher shortcut -->
     <string name="guide_tile_title">Quick Settings tile</string>

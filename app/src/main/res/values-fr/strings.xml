@@ -89,7 +89,7 @@
     <string name="guide_access_restricted_body">Si vous avez installé Snoozer en dehors d\'une boutique d\'applications, Android bloque d\'abord ce paramètre. Ouvrez Infos sur l\'appli, appuyez sur le menu ⋮ en haut, choisissez « Autoriser les paramètres restreints », puis réessayez.</string>
     <string name="guide_access_open_app_info">Ouvrir Infos sur l\'appli</string>
     <string name="guide_access_privacy_title">Votre confidentialité</string>
-    <string name="guide_access_privacy_body">Snoozer utilise cet accès uniquement pour mettre en pause et restaurer les notifications. Il ne lit, ne stocke ni ne partage jamais leur contenu, et n\'a pas accès à Internet.</string>
+    <string name="guide_access_privacy_body">Snoozer utilise cet accès uniquement pour mettre en pause et restaurer les notifications. Il ne stocke ni ne partage jamais leur contenu, et n\'a pas accès à Internet.</string>
 
     <string name="guide_tile_title">Bloc Réglages rapides</string>
     <string name="guide_shortcuts_title">Raccourcis</string>
