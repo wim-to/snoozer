@@ -501,14 +501,17 @@ class SnoozeListenerService : NotificationListenerService() {
     }
 
     private fun emptyHeaders(): Set<String> {
-        val held = heldByAndroid()?.values?.toSet()
+        val held = heldNotifications()?.map(::appGroup)?.toSet()
         return try {
-            val visible = activeNotifications.orEmpty().map { EmptyHeaders.Shown(it.key, it.groupKey, if (it.key in releasedHeaders && isHeader(it)) header(it) else null) }
+            val visible = activeNotifications.orEmpty().map { EmptyHeaders.Shown(it.key, appGroup(it), if (it.key in releasedHeaders && isHeader(it)) header(it) else null) }
             EmptyHeaders.removable(releasedHeaders, visible, held)
         } catch (_: RuntimeException) {
             emptySet() // Not connected, or something in a notification that can't be read: it stays.
         }
     }
+
+    /** The group its app gave it: Android can move a notification to a group of its own, away from its header. */
+    private fun appGroup(sbn: StatusBarNotification): String = "${sbn.user.hashCode()}|${sbn.packageName}|${sbn.notification.group ?: sbn.key}"
 
     private fun header(sbn: StatusBarNotification): EmptyHeaders.Header {
         val n = sbn.notification
