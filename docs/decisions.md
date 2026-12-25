@@ -1,5 +1,11 @@
 # Technical decisions
 
+## 2026-12-25: A header's group is the one its app gave it
+
+- **The check for empty headers no longer uses Android's own grouping.** Android 16 and later can move a
+  notification to a group of Android's own. Its header would then look empty, and removing it can take the
+  moved notification along.
+
 ## 2026-12-24: Empty group headers don't come back
 
 - **A group header that comes back with nothing under it is removed.** An app can take a notification
