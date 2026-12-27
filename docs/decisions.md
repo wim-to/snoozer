@@ -23,6 +23,8 @@
 - **At most 45 notifications per app come back at once** (20 on Android 11), the newest first. Android
   refuses an app's 51st (26th) visible notification, also a returning one, and then it is gone. The
   rest stays snoozed and follows as others are dismissed.
+  Since 2026-12-27 also for one large group: its header is not brought back while part of the group has to
+  wait, because the header takes the whole group along. Android shows it with the first of the group.
 - **Access is asked from Android itself,** not read from its settings, which run a moment behind. After
   taking access away the persistent notification sometimes stayed.
 

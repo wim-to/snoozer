@@ -76,16 +76,24 @@ internal object RestoreRun {
         return Plan(release = release, waiting = waiting, forget = keys - release - waiting)
     }
 
-    /** A notification of [app] (with its user), posted [at] this time. */
+    /**
+     * A notification of [app] (with its user), posted [at] this time. [group] is the group Android
+     * has it in, null without one; [header] says it is that group's summary.
+     */
     data class Posted(
         val key: String,
         val app: String,
         val at: Long,
+        val group: String? = null,
+        val header: Boolean = false,
     )
 
     /**
      * The part of [release] that fits: at most [most] visible per app, the newest first. Android drops
      * what an app has too much of, so the rest has to wait until others are gone.
+     *
+     * Bringing back a group's header brings back the whole group with it. So with a group that doesn't
+     * fit, the header is left out: Android brings it back itself with the first of its group.
      */
     fun withRoom(
         release: Set<String>,
@@ -96,8 +104,33 @@ internal object RestoreRun {
         val shown = visible.filter { it.key !in release }.groupingBy { it.app }.eachCount()
         val tooMany =
             (held + visible).filter { it.key in release }.distinctBy { it.key }.groupBy { it.app }.flatMap { (app, posted) ->
-                posted.sortedByDescending { it.at }.drop((most - (shown[app] ?: 0)).coerceAtLeast(0))
+                leftOut(posted, (most - (shown[app] ?: 0)).coerceAtLeast(0))
             }
-        return release - tooMany.map { it.key }.toSet()
+        return release - tooMany.toSet()
+    }
+
+    /** The keys of [posted], all of one app, that don't fit in [room]. */
+    private fun leftOut(
+        posted: List<Posted>,
+        room: Int,
+    ): Set<String> {
+        val members = posted.filter { it.group != null && !it.header }.groupBy { it.group }
+        val headers = posted.filter { it.header && it.group in members }
+        val headerOf = headers.associateBy { it.group }
+        val out = HashSet<String>()
+        val opened = HashSet<String?>()
+        var left = room
+        for (one in (posted - headers.toSet()).sortedByDescending { it.at }) {
+            // The first of a group takes a place for the header too.
+            val places = if (one.group in headerOf && one.group !in opened) 2 else 1
+            if (left < places) {
+                out += one.key
+            } else {
+                left -= places
+                opened += one.group
+            }
+        }
+        headers.filter { header -> members.getValue(header.group).any { it.key in out } }.forEach { out += it.key }
+        return out
     }
 }
