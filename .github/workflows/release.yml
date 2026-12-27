@@ -12,8 +12,7 @@
 #
 # Signing uses four secrets: ANDROID_KEYSTORE_BASE64 (the key itself, a secret of the environment
 # "release", so only a run on main can read it), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and
-# ANDROID_KEY_PASSWORD (repository secrets, useless without the key). The same names without
-# ANDROID_ also work, as earlier releases used them. Without them a publish fails; a "none" build falls back to a debug APK with a warning.
+# ANDROID_KEY_PASSWORD (repository secrets, useless without the key). Without them a publish fails; a "none" build falls back to a debug APK with a warning.
 name: Release
 
 on:

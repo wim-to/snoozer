@@ -1,3 +1,17 @@
+# Full audit of Snoozer, 2026-12-27 (seventh round)
+
+The first of a new series of rounds, by a reviewer who had not seen the earlier findings. One High, so the count of clean
+rounds starts again.
+
+| Severity | Found | Fixed | Open |
+| --- | --- | --- | --- |
+| Critical | 0 | 0 | 0 |
+| High | 1 | 1 | 0 |
+| Medium | 0 | 0 | 0 |
+| Low | 1 | 1 | 0 |
+
+The list is in `findings.md` (S-62, S-63). Residual risk: nothing ran on a phone.
+
 # Full audit of Snoozer, 2026-12-23 (sixth round)
 
 The second round in a row without anything Critical or High, so the rounds stop here.

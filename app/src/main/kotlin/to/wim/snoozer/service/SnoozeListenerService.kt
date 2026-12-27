@@ -533,7 +533,13 @@ class SnoozeListenerService : NotificationListenerService() {
             n.extras.keySet().any { EmptyHeaders.showsSomething(it, n.extras.get(it)) }
 
     private fun posted(sbn: StatusBarNotification) =
-        RestoreRun.Posted(key = sbn.key, app = "${sbn.user.hashCode()}|${sbn.packageName}", at = sbn.postTime)
+        RestoreRun.Posted(
+            key = sbn.key,
+            app = "${sbn.user.hashCode()}|${sbn.packageName}",
+            at = sbn.postTime,
+            group = if (sbn.isGroup) sbn.groupKey else null,
+            header = sbn.isGroup && sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0,
+        )
 
     /** Looks once Android had time to act: what it still holds is released again, a few times. */
     private fun confirmReleased() {
