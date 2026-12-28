@@ -116,6 +116,27 @@ class SnoozeRepositoryTest {
         }
 
     @Test
+    fun `keys left when snoozing is switched on are known as leftover, later ones not`() =
+        runBlocking {
+            val repository = repository()
+
+            suspend fun awaitLeftover(expected: Set<String>) = withTimeout(5_000) { repository.leftoverKeys.first { it == expected } }
+            repository.setSnoozeEnabled(true)
+            repository.addSnoozedKeys(setOf("a")) { emptySet() }
+            repository.setSnoozeEnabled(true)
+            repository.awaitSnoozed(true)
+            awaitLeftover(emptySet())
+            repository.setSnoozeEnabled(false)
+            repository.setSnoozeEnabled(true)
+            awaitLeftover(setOf("a"))
+            repository.addSnoozedKeys(setOf("b")) { emptySet() }
+            repository.setSnoozeEnabled(true)
+            assertEquals(setOf("a", "b"), repository.snoozedKeys())
+            awaitLeftover(setOf("a"))
+            Unit
+        }
+
+    @Test
     fun `a read that fails once is tried again and keeps what was read before`() =
         runBlocking {
             var reads = 0
