@@ -5,7 +5,7 @@ package to.wim.snoozer.service
  * refuses every snooze, also the short one that brings a notification back, so everything would
  * stay hidden for days. Above [MOST_HELD] new notifications simply stay visible.
  *
- * @param heldByAndroid how many notifications Android holds as snoozed, or null when it can't say
+ * @param heldByAndroid how many places are taken ([places]), or null when Android can't say
  */
 internal class SnoozeRoom(
     private val heldByAndroid: () -> Int?,
@@ -42,5 +42,19 @@ internal class SnoozeRoom(
         const val ASK_ABOVE = 200
 
         const val ASK_AGAIN_MS = 30_000L
+
+        /**
+         * How many of Android's places are taken. After a phone restart Android holds nothing, but still counts
+         * every snooze it remembers from before, until that runs out. No app can see those, so the [remembered]
+         * keys stand for them. In a snooze that has been on longer than one snooze lasts, many of those have
+         * run out, so then only what is [held] counts.
+         */
+        fun places(
+            held: Set<String>,
+            remembered: Set<String>,
+            snoozingSince: Long?,
+            now: Long,
+            snoozeLasts: Long,
+        ): Int = if (snoozingSince != null && now - snoozingSince in 0 until snoozeLasts) (held + remembered).size else held.size
     }
 }

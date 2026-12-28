@@ -100,6 +100,22 @@ class SnoozeRepositoryTest {
         }
 
     @Test
+    fun `the start of a snooze stays when it is switched on again`() =
+        runBlocking {
+            val repository = repository()
+
+            suspend fun since(known: Boolean) = withTimeout(5_000) { repository.snoozingSince.first { (it != null) == known } }
+            repository.setSnoozeEnabled(true)
+            val start = since(known = true)
+            Thread.sleep(5)
+            repository.setSnoozeEnabled(true)
+            repository.setToastEnabled(true)
+            assertEquals(start, since(known = true))
+            repository.setSnoozeEnabled(false)
+            assertEquals(null, since(known = false))
+        }
+
+    @Test
     fun `a read that fails once is tried again and keeps what was read before`() =
         runBlocking {
             var reads = 0

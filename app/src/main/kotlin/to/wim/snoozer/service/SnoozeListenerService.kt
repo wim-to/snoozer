@@ -87,7 +87,12 @@ class SnoozeListenerService : NotificationListenerService() {
     /** Keys not stored yet: a write that failed is made up for by the next one. Writes run on another thread. */
     private val unsavedKeys: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
-    private val room = SnoozeRoom { heldByAndroid()?.size }
+    private val room =
+        SnoozeRoom {
+            heldByAndroid()?.let {
+                SnoozeRoom.places(it.keys, trackedKeys, repository.snoozingSince.value, System.currentTimeMillis(), SNOOZE_DURATION_MS)
+            }
+        }
 
     /** The screen turning on: on a quiet phone the only moment to look for waiting keys. */
     private var screenReceiver: BroadcastReceiver? = null

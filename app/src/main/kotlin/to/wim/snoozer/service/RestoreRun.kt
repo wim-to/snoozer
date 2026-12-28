@@ -95,6 +95,8 @@ internal object RestoreRun {
      * A group's header comes back with the first of its group. Android does that itself too, but up to
      * Android 14 it still knows until when the header was snoozed: it then snoozes it again at once,
      * with all of its group that is visible. So a header never stays behind when some of its group comes back.
+     * Android does the same with a new notification of a group that waits completely, unseen by any app. So each
+     * group first gets its header and newest one back, and only then come the rest.
      */
     fun withRoom(
         release: Set<String>,
@@ -119,17 +121,14 @@ internal object RestoreRun {
         val headers = posted.filter { it.header && it.group in members }
         val headerOf = headers.associateBy { it.group }
         val out = HashSet<String>()
-        val opened = HashSet<String?>()
-        var left = room
-        for (one in (posted - headers.toSet()).sortedByDescending { it.at }) {
-            // The first of a group takes a place for the header too.
-            val places = if (one.group in headerOf && one.group !in opened) 2 else 1
-            if (left < places) {
-                out += one.key
-            } else {
-                left -= places
-                opened += one.group
-            }
+        val newestFirst = (posted - headers.toSet()).sortedByDescending { it.at }
+        // The first of a group takes a place for the header too.
+        val firsts = newestFirst.filter { it.group in headerOf }.distinctBy { it.group }
+        val opened = firsts.take(room / 2)
+        val shut = (firsts - opened.toSet()).mapTo(HashSet()) { it.group }
+        var left = room - 2 * opened.size
+        for (one in newestFirst - opened.toSet()) {
+            if (left == 0 || one.group in shut) out += one.key else left--
         }
         headers.filter { header -> members.getValue(header.group).all { it.key in out } }.forEach { out += it.key }
         return out

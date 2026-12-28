@@ -93,6 +93,13 @@ class SnoozeRepository internal constructor(
             .distinctUntilChanged()
             .stateIn(scope, SharingStarted.Eagerly, null)
 
+    /** When snoozing was switched on, or null when it is off or that isn't known. */
+    val snoozingSince: StateFlow<Long?> =
+        preferences
+            .map { it[SNOOZING_SINCE] }
+            .distinctUntilChanged()
+            .stateIn(scope, SharingStarted.Eagerly, null)
+
     val toastEnabled: StateFlow<Boolean> =
         settings
             .map { it[TOAST_ENABLED] ?: false }
@@ -183,6 +190,11 @@ class SnoozeRepository internal constructor(
 
     /** Snoozing on ends the wait of older keys: the next unsnooze starts it again. */
     private fun MutablePreferences.setSnooze(on: Boolean) {
+        if (!on) {
+            remove(SNOOZING_SINCE)
+        } else if (this[SNOOZE_ENABLED] != true) {
+            this[SNOOZING_SINCE] = System.currentTimeMillis()
+        }
         this[SNOOZE_ENABLED] = on
         if (on) remove(SNOOZED_KEYS_WAIT_UNTIL)
     }
@@ -275,6 +287,7 @@ class SnoozeRepository internal constructor(
 
     companion object {
         private val SNOOZE_ENABLED = booleanPreferencesKey("snooze_enabled")
+        private val SNOOZING_SINCE = longPreferencesKey("snoozing_since")
         private val TOAST_ENABLED = booleanPreferencesKey("toast_enabled")
         private val INDICATOR_ENABLED = booleanPreferencesKey("indicator_enabled")
         private val MODE_ENABLED = booleanPreferencesKey("dim_enabled") // Historical key name.
