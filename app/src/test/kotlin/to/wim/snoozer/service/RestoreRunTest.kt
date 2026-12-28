@@ -128,14 +128,13 @@ class RestoreRunTest {
     }
 
     @Test
-    fun `the header of a group that doesn't fit stays, as it would bring back the whole group`() {
-        val held = listOf(posted("header", 9, group = "g", header = true)) + (1..4).map { posted("$it", it.toLong(), group = "g") }
+    fun `the header of a group comes back with the first of it, however old it is`() {
+        val held = listOf(posted("header", 0, group = "g", header = true)) + (1..4).map { posted("$it", it.toLong(), group = "g") }
         val release = held.map { it.key }.toSet()
-        // Android brings the header back with the first one, so it takes a place.
-        assertEquals(setOf("4", "3"), RestoreRun.withRoom(release, held, emptyList(), most = 3))
+        assertEquals(setOf("header", "4", "3"), RestoreRun.withRoom(release, held, emptyList(), most = 3))
         assertEquals("it all fits", release, RestoreRun.withRoom(release, held, emptyList(), most = 5))
         assertEquals("only the header fits", emptySet<String>(), RestoreRun.withRoom(release, held, emptyList(), most = 1))
-        val shown = listOf(posted("header", 9, group = "g", header = true))
+        val shown = listOf(posted("header", 0, group = "g", header = true))
         assertEquals("the header is back already", setOf("4", "3"), RestoreRun.withRoom(release - "header", held.drop(1), shown, most = 3))
     }
 

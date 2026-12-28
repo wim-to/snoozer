@@ -1,3 +1,9 @@
+# Full audit of Snoozer, 2026-12-28 (eighth round)
+
+By another new reviewer, who took Android's own code for versions 11 to 17 apart. One High: the fix of round 7 for S-62 was
+wrong and made large groups disappear on Android 11 to 14. It was never released and is replaced. The count of clean rounds
+starts again. Nothing else was found.
+
 # Full audit of Snoozer, 2026-12-27 (seventh round)
 
 The first of a new series of rounds, by a reviewer who had not seen the earlier findings. One High, so the count of clean

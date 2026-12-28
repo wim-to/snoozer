@@ -92,8 +92,9 @@ internal object RestoreRun {
      * The part of [release] that fits: at most [most] visible per app, the newest first. Android drops
      * what an app has too much of, so the rest has to wait until others are gone.
      *
-     * Bringing back a group's header brings back the whole group with it. So with a group that doesn't
-     * fit, the header is left out: Android brings it back itself with the first of its group.
+     * A group's header comes back with the first of its group. Android does that itself too, but up to
+     * Android 14 it still knows until when the header was snoozed: it then snoozes it again at once,
+     * with all of its group that is visible. So a header never stays behind when some of its group comes back.
      */
     fun withRoom(
         release: Set<String>,
@@ -130,7 +131,7 @@ internal object RestoreRun {
                 opened += one.group
             }
         }
-        headers.filter { header -> members.getValue(header.group).any { it.key in out } }.forEach { out += it.key }
+        headers.filter { header -> members.getValue(header.group).all { it.key in out } }.forEach { out += it.key }
         return out
     }
 }
