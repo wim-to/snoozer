@@ -60,8 +60,8 @@
 - **A released notification is forgotten only once Android let go of it,** checked 3 seconds
   later. Android runs snoozes from a queue and can refuse one without saying so.
 - **At most about 400 snoozed at a time.** At 500 Android refuses every snooze, also the one that brings
-  a notification back. New ones stay visible above that. After a phone restart the snoozes from before count
-  too (2026-12-28): Android still does, and otherwise nothing could be brought back.
+  a notification back. New ones stay visible above that. After a phone restart the ones of the same
+  snooze from before it count too (2026-12-28): Android still counts them, and otherwise nothing could be brought back.
 - **With too little room, every group first gets one notification back (2026-12-28).** Up to Android 14 a new
   notification of a group that still waits completely is hidden along with its header, also with snoozing off.
 - **Calls, alarms, navigation and media players are left alone, also when they can be swiped

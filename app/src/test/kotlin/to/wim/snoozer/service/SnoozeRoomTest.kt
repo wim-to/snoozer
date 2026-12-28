@@ -56,9 +56,12 @@ class SnoozeRoomTest {
         fun places(
             since: Long?,
             now: Long,
-        ) = SnoozeRoom.places(held, before + held, since, now, snoozeLasts = 1_000)
+            leftover: Set<String> = emptySet(),
+        ) = SnoozeRoom.places(held, before + held, leftover, since, now, snoozeLasts = 1_000)
         assertEquals(400, places(since = 0, now = 999))
         assertEquals("run out by now", 20, places(since = 0, now = 1_000))
+        assertEquals("left from an earlier snooze", 20, places(since = 0, now = 5, leftover = before))
+        assertEquals("held again", 400, places(since = 0, now = 5, leftover = held))
         assertEquals("not known", 20, places(since = null, now = 5))
         assertEquals("the clock went back", 20, places(since = 10, now = 5))
     }

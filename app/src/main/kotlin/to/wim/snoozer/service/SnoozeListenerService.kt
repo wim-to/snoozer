@@ -90,7 +90,14 @@ class SnoozeListenerService : NotificationListenerService() {
     private val room =
         SnoozeRoom {
             heldByAndroid()?.let {
-                SnoozeRoom.places(it.keys, trackedKeys, repository.snoozingSince.value, System.currentTimeMillis(), SNOOZE_DURATION_MS)
+                SnoozeRoom.places(
+                    held = it.keys,
+                    remembered = trackedKeys,
+                    leftover = repository.leftoverKeys.value,
+                    snoozingSince = repository.snoozingSince.value,
+                    now = System.currentTimeMillis(),
+                    snoozeLasts = SNOOZE_DURATION_MS,
+                )
             }
         }
 

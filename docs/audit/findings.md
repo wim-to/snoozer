@@ -2,6 +2,9 @@
 
 | Id | Area | Title | Severity | Evidence | Status | Where |
 | --- | --- | --- | --- | --- | --- | --- |
+| S-66 | bug | Keys left from restarts in earlier snoozes counted as full places for good; after months Snoozer could stop snoozing (made by S-64, never released) | Medium | CONFIRMED, test | FIXED: only keys of this snooze count | `SnoozeRoom.places` |
+| S-67 | bug | After 7 days of snoozing without a break, or for keys of an earlier snooze, a restart is still counted too low; it takes some 500 notifications | Low | CONFIRMED, Android's source | OPEN: would need the time of every key | `SnoozeRoom.places` |
+| S-68 | bug | Android 11 to 14 may not count the snoozes from before a restart, so there Snoozer can stop earlier than needed | Low | CONFIRMED, Android's source | WON'T FIX: later security updates may count them | `SnoozeRoom.places` |
 | S-64 | bug | After a phone restart Snoozer counted only what Android holds, not the snoozes Android remembers from before, so with some 400 in one snooze Android's limit was reached and nothing could be brought back for days | Medium | CONFIRMED, test and Android's source | FIXED | `SnoozeRoom.places` |
 | S-65 | bug | Android 11 to 14: with too little room for one app, a new notification of a group that waited completely was hidden while Snoozer was off | Low | CONFIRMED, Android's source | FIXED, unless an app has more groups than fit | `RestoreRun.leftOut` |
 | S-62 | data | Of a group too large to come back at once, a header older than the ones that fit stayed behind; up to Android 14 Android then snoozed the whole group again, so nothing of it came back. (Round 7 described this wrongly, and its fix made it happen with every such group; it was never released) | High | CONFIRMED in Android's code for 11 to 14, `RestoreGroupTest` | FIXED: the header comes back with the first of its group | `RestoreRun.withRoom` |

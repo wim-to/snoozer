@@ -44,17 +44,19 @@ internal class SnoozeRoom(
         const val ASK_AGAIN_MS = 30_000L
 
         /**
-         * How many of Android's places are taken. After a phone restart Android holds nothing, but still counts
-         * every snooze it remembers from before, until that runs out. No app can see those, so the [remembered]
-         * keys stand for them. In a snooze that has been on longer than one snooze lasts, many of those have
-         * run out, so then only what is [held] counts.
+         * How many of Android's places are taken. After a phone restart Android holds nothing, but newer versions still
+         * count every snooze they remember from before, until that runs out. No app can see those, so the [remembered]
+         * keys stand for them. Not the [leftover] ones of before this snooze: those can be weeks old and would keep a
+         * place for good. In a snooze that has been on longer than one snooze lasts, many of the others have
+         * run out too, so then only what is [held] counts.
          */
         fun places(
             held: Set<String>,
             remembered: Set<String>,
+            leftover: Set<String>,
             snoozingSince: Long?,
             now: Long,
             snoozeLasts: Long,
-        ): Int = if (snoozingSince != null && now - snoozingSince in 0 until snoozeLasts) (held + remembered).size else held.size
+        ): Int = if (snoozingSince != null && now - snoozingSince in 0 until snoozeLasts) (held + (remembered - leftover)).size else held.size
     }
 }
