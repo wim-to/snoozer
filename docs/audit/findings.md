@@ -2,7 +2,7 @@
 
 | Id | Area | Title | Severity | Evidence | Status | Where |
 | --- | --- | --- | --- | --- | --- | --- |
-| S-62 | data | Of an app with more than 45 notifications in one group, all came back at once after all, and Android threw the ones too many away: bringing back a group's header brings back the whole group | High | CONFIRMED in Android's source (`snoozeLocked`), tests | FIXED: the header waits until its whole group fits; Android shows it itself with the first of the group | `RestoreRun.withRoom` |
+| S-62 | data | Of a group too large to come back at once, a header older than the ones that fit stayed behind; up to Android 14 Android then snoozed the whole group again, so nothing of it came back. (Round 7 described this wrongly, and its fix made it happen with every such group; it was never released) | High | CONFIRMED in Android's code for 11 to 14, `RestoreGroupTest` | FIXED: the header comes back with the first of its group | `RestoreRun.withRoom` |
 | S-63 | docs | The release workflow still said the old secret names work | Low | CONFIRMED | FIXED | `release.yml` |
 
 # Findings: Snoozer, 2026-12-23 (sixth full audit)
