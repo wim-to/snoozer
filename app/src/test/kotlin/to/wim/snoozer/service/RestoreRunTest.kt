@@ -139,6 +139,17 @@ class RestoreRunTest {
     }
 
     @Test
+    fun `every group gets something back before one group gets the rest`() {
+        // Up to Android 14 a new notification of a group that waits completely is hidden along with its header.
+        val held =
+            listOf(posted("ha", 1, group = "a", header = true), posted("hb", 1, group = "b", header = true)) +
+                (1..5).map { posted("a$it", 100L + it, group = "a") } + (1..5).map { posted("b$it", it.toLong(), group = "b") }
+        val release = held.map { it.key }.toSet()
+        assertEquals(setOf("ha", "a5", "a4", "hb", "b5"), RestoreRun.withRoom(release, held, emptyList(), most = 5))
+        assertEquals(setOf("ha", "a5", "a4"), RestoreRun.withRoom(release, held, emptyList(), most = 3))
+    }
+
+    @Test
     fun `a header without a group, and another group, come back as any other`() {
         val lone = posted("lone", 9, group = "x", header = true)
         val held = listOf(lone, posted("h", 8, group = "y", header = true), posted("y1", 7, group = "y"), posted("old", 1))

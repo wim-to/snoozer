@@ -1,3 +1,8 @@
+# Full audit of Snoozer, 2026-12-28 (ninth round)
+
+By another new reviewer, after the eighth round's fix. **Nothing Critical or High: the first clean round of this series.** One Medium
+(S-64) and one Low (S-65), both fixed; see `findings.md`.
+
 # Full audit of Snoozer, 2026-12-28 (eighth round)
 
 By another new reviewer, who took Android's own code for versions 11 to 17 apart. One High: the fix of round 7 for S-62 was

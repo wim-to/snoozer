@@ -2,6 +2,8 @@
 
 | Id | Area | Title | Severity | Evidence | Status | Where |
 | --- | --- | --- | --- | --- | --- | --- |
+| S-64 | bug | After a phone restart Snoozer counted only what Android holds, not the snoozes Android remembers from before, so with some 400 in one snooze Android's limit was reached and nothing could be brought back for days | Medium | CONFIRMED, test and Android's source | FIXED | `SnoozeRoom.places` |
+| S-65 | bug | Android 11 to 14: with too little room for one app, a new notification of a group that waited completely was hidden while Snoozer was off | Low | CONFIRMED, Android's source | FIXED, unless an app has more groups than fit | `RestoreRun.leftOut` |
 | S-62 | data | Of a group too large to come back at once, a header older than the ones that fit stayed behind; up to Android 14 Android then snoozed the whole group again, so nothing of it came back. (Round 7 described this wrongly, and its fix made it happen with every such group; it was never released) | High | CONFIRMED in Android's code for 11 to 14, `RestoreGroupTest` | FIXED: the header comes back with the first of its group | `RestoreRun.withRoom` |
 | S-63 | docs | The release workflow still said the old secret names work | Low | CONFIRMED | FIXED | `release.yml` |
 
