@@ -91,7 +91,7 @@
     <string name="guide_access_privacy_title">Deine Privatsphäre</string>
     <string name="guide_access_privacy_body">Snoozer nutzt diesen Zugriff nur, um Benachrichtigungen schlummern zu lassen und wiederherzustellen. Inhalte werden nie gespeichert oder geteilt, und die App hat keinen Internetzugriff.</string>
 
-    <string name="guide_tile_title">Schnelleinstellungs-Kachel</string>
+    <string name="guide_tile_title">Kachel für Schnelleinstellungen</string>
     <string name="guide_shortcuts_title">Verknüpfungen</string>
     <string name="guide_shortcuts_intro">Schlummern oder aufwecken, ohne die App zu öffnen: über die Schnelleinstellungen oder den Startbildschirm.</string>
     <string name="guide_tile_quick_add_body">Dein Smartphone kann die Kachel für dich hinzufügen. Tippe auf den Button und bestätige.</string>

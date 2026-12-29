@@ -35,7 +35,7 @@
     <string name="bedtime_setup_title">Eenmalige instelling</string>
     <string name="bedtime_setup">Doe dit opnieuw na het herinstalleren van Snoozer. Bij updates blijven de rechten behouden.</string>
     <string name="bedtime_copy">Opdrachten kopiëren</string>
-    <string name="bedtime_copied">Commando\'s gekopieerd</string>
+    <string name="bedtime_copied">Opdrachten gekopieerd</string>
     <string name="bedtime_check_now">Nu controleren</string>
     <string name="bedtime_status_needs_setup">Instelling nodig: volg de stappen onder Eenmalige instelling.</string>
     <string name="bedtime_status_unreadable">Kan de Bedtijdstatus op deze telefoon niet lezen.</string>

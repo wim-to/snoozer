@@ -39,7 +39,7 @@ On your device only, Snoozer stores:
   keys contain the posting app's package name, a notification ID and the label ("tag") the
   posting app gave the notification, never its text. Some apps put a conversation or account
   id in that label. A key is forgotten when its notification is back, at the latest 7 days after
-  you unsnooze. If you take away notification access first, the list stays until you give it back or
+  you unsnooze. If you snooze again within those days, they start over the next time you unsnooze. If you take away notification access first, the list stays until you give it back or
   uninstall the app. While snoozing is on, Snoozer also keeps apart which of these keys were left from an
   earlier time, and after unsnoozing until when it waits for the last ones.
 

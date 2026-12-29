@@ -463,7 +463,7 @@ private fun BedtimePage(
 }
 
 @StringRes
-private fun bedtimeStatusText(status: BedtimeMonitor.Status): Int =
+internal fun bedtimeStatusText(status: BedtimeMonitor.Status): Int =
     when (status) {
         BedtimeMonitor.Status.NeedsSetup -> R.string.bedtime_status_needs_setup
         BedtimeMonitor.Status.Unreadable -> R.string.bedtime_status_unreadable

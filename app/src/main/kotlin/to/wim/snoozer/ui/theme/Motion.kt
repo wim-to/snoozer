@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
-import androidx.lifecycle.compose.LifecycleResumeEffect
 
 // Design kit for this app.
 
@@ -78,9 +77,6 @@ fun rememberReducedMotion(): Boolean {
 
     fun read() = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     var reduced by remember(context) { mutableStateOf(read()) }
-    LifecycleResumeEffect(context) {
-        reduced = read() // Changed in the system settings meanwhile.
-        onPauseOrDispose { }
-    }
+    OnResumeOrFocus { reduced = read() }
     return reduced
 }

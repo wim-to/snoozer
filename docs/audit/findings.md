@@ -1,3 +1,24 @@
+# Thirteenth audit, 2026-12-29
+
+Found again and still open: S-67 (Medium), S-59, S-77 and S-83 (Low). S-78 stays, but the privacy policy now says what happens.
+Fixed by the Material 3 check before this round: S-27, the glow's contrast, the scroll position of Settings, the hyphens in
+German, the Mode title, the 48dp warning line, the Tasker screen and the French shortcut name.
+
+| Id | Area | Title | Severity | Evidence | Status | Where |
+| --- | --- | --- | --- | --- | --- | --- |
+| S-93 | visual | At 200% text the turning clover cut off the ends of "Aufwecken" and "Stop snoozen" | Medium | CONFIRMED, drawn | FIXED, redrawn | `SnoozeToggle` |
+| S-94 | bug | A double tap on a settings row also tapped a switch on the page that came in | Low | CONFIRMED, test | FIXED, tested | `SnoozerNavigation` |
+| S-95 | visual | Rows that fold open showed their last lines first | Low | CONFIRMED, drawn | FIXED | `SettingsKit` |
+| S-96 | bug | "Check now" did nothing visible when the answer stayed the same | Low | CONFIRMED | FIXED: a short message | `SnoozerNavigation` |
+| S-97 | accessibility | Without access a screen reader said "Not snoozing" while notifications were still snoozed | Low | CONFIRMED | FIXED | `SnoozeToggle` |
+| S-98 | visual | The drawing on the Shortcuts page filled the screen of a phone on its side | Low | CONFIRMED, drawn | FIXED, redrawn | `QuickSettingsIllustration` |
+| S-99 | visual | The access guide kept showing its steps after access was given | Low | CONFIRMED, drawn | FIXED | `AccessGuideScreen` |
+| S-100 | accessibility | Keyboard focus on the big button was hard to see | Low | CONFIRMED, measured | FIXED: an outline | `SnoozeToggle` |
+| S-101 | bug | Switching animations off next to Snoozer on a split screen made the button flicker | Low | CONFIRMED, test | FIXED | `Motion` |
+| S-102 | bug | Two quick taps on the switches opened Android's settings over the permission dialog | Low | CONFIRMED in Android's source | FIXED | `SnoozerNavigation` |
+| S-103 | bug | Closing the first permission dialog with Back opens Android's settings | Low | CONFIRMED, code path | OPEN: Android doesn't tell this apart from a lasting refusal | `SnoozerNavigation` |
+| S-104 | visual | The access guide slides the wrong way when the tile opens it over Settings | Low | CONFIRMED, test | OPEN | `Destination` |
+
 # Findings: Snoozer, 2026-12-29 (twelfth full audit)
 
 Four other new reviewers, on the version with the eleventh round's fixes. Nothing Critical or High, for the second round in a row.

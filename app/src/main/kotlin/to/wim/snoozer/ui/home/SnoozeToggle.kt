@@ -9,6 +9,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -50,10 +54,14 @@ private const val ROTATION_PERIOD_MS = 60_000
 private const val BREATH_HALF_CYCLE_MS = 2_600
 private const val BREATH_SCALE = 1.03f
 
+/** Keeps the label inside the clover's notches in every position it turns through. */
+private const val LABEL_INSET = 0.155f
+
 /**
  * The big snooze switch: a Material 3 Expressive cookie shape that morphs into a slowly turning
  * flower while snoozing. It shows the action a tap performs ("Snooze" / "Unsnooze") and gently
- * "breathes" while snoozing is active.
+ * "breathes" while snoozing is active. [stateSnoozed] is what screen readers hear: without access the
+ * toggle looks off, but notifications can still be snoozed.
  */
 @Composable
 fun SnoozeToggle(
@@ -63,6 +71,7 @@ fun SnoozeToggle(
     onSnoozeChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = SnoozeToggleSize,
+    stateSnoozed: Boolean = snoozed,
 ) {
     val small = size < SnoozeToggleSize
     val colors = MaterialTheme.colorScheme
@@ -90,6 +99,7 @@ fun SnoozeToggle(
 
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    val focused by interactionSource.collectIsFocusedAsState()
     val pressScale by animateFloatAsState(
         targetValue = if (pressed) 0.93f else 1f,
         animationSpec = motion.fastSpatialSpec(),
@@ -132,7 +142,7 @@ fun SnoozeToggle(
             rotation.snapTo(rotation.value % 360f)
         }
     }
-    val stateText = stringResource(if (snoozed) R.string.state_snoozed else R.string.state_not_snoozed)
+    val stateText = stringResource(if (stateSnoozed) R.string.state_snoozed else R.string.state_not_snoozed)
 
     Box(
         modifier =
@@ -145,6 +155,15 @@ fun SnoozeToggle(
                     shape = MorphShape(ExpressiveShapes.CookieToFlower, morphProgress.value, rotation.value)
                     clip = true
                 }.background(containerColor)
+                .drawWithContent {
+                    drawContent()
+                    // Keyboard focus: Material's faint tint is hard to see on a shape this big. Half of
+                    // the line falls outside the shape and is clipped.
+                    if (focused) {
+                        val edge = MorphShape(ExpressiveShapes.CookieToFlower, morphProgress.value, rotation.value)
+                        drawOutline(edge.createOutline(this.size, layoutDirection, this), contentColor, style = Stroke(8.dp.toPx()))
+                    }
+                }
                 .toggleable(
                     value = snoozed,
                     interactionSource = interactionSource,
@@ -173,9 +192,9 @@ fun SnoozeToggle(
                     text = stringResource(if (showSnoozed) R.string.toggle_unsnooze else R.string.toggle_snooze),
                     style = labelStyle,
                     // Large text shrinks to fit rather than running over the edge of the shape.
-                    autoSize = TextAutoSize.StepBased(minFontSize = 12.sp / LocalDensity.current.fontScale, maxFontSize = labelStyle.fontSize),
+                    autoSize = TextAutoSize.StepBased(minFontSize = 10.sp / LocalDensity.current.fontScale, maxFontSize = labelStyle.fontSize),
                     maxLines = 1,
-                    modifier = Modifier.padding(horizontal = 24.dp),
+                    modifier = Modifier.padding(horizontal = size * LABEL_INSET),
                     fontWeight = FontWeight.SemiBold,
                     color = contentColor,
                     textAlign = TextAlign.Center,

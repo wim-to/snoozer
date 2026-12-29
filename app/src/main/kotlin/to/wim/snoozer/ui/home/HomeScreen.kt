@@ -157,6 +157,7 @@ fun HomeScreen(
                                 .padding(if (toggleSize < SnoozeToggleSize) 12.dp else 24.dp)
                                 .onGloballyPositioned { toggleCenter = it.positionInRoot() + it.size.center.toOffset() },
                         size = toggleSize,
+                        stateSnoozed = snoozed,
                     )
                     StatusText(snoozed = snoozed, accessGranted = accessGranted)
                     // Setup needed: the step that makes the toggle work, right under the message

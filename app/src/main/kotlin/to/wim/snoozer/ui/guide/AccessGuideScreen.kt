@@ -55,7 +55,8 @@ fun AccessGuideScreen(
                 )
             }
         }
-        item(key = "steps") {
+        // Once access is given, the steps have done their job.
+        if (!accessGranted) item(key = "steps") {
             GuideSection(
                 title = stringResource(R.string.guide_how_title),
                 steps = steps,
@@ -75,7 +76,7 @@ fun AccessGuideScreen(
                 },
             )
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (!accessGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             item(key = "restricted") {
                 GuideCallout(
                     title = stringResource(R.string.guide_access_restricted_title),
