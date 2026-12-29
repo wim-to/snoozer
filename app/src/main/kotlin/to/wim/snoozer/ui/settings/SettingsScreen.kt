@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
@@ -462,7 +463,7 @@ private fun BedtimePage(
 }
 
 @StringRes
-private fun bedtimeStatusText(status: BedtimeMonitor.Status): Int =
+internal fun bedtimeStatusText(status: BedtimeMonitor.Status): Int =
     when (status) {
         BedtimeMonitor.Status.NeedsSetup -> R.string.bedtime_status_needs_setup
         BedtimeMonitor.Status.Unreadable -> R.string.bedtime_status_unreadable
@@ -475,6 +476,8 @@ private fun copyToClipboard(
     text: String,
 ) {
     context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("adb", text))
+    // Android 13 and later show what was copied by themselves.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) Toast.makeText(context, R.string.bedtime_copied, Toast.LENGTH_SHORT).show()
 }
 
 @Composable

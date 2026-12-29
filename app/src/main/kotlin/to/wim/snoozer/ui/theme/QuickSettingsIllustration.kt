@@ -48,7 +48,8 @@ fun QuickSettingsIllustration(
         shape = TileDefaults.GroupShape,
         color = TileDefaults.color,
     ) {
-        Canvas(Modifier.fillMaxWidth().aspectRatio(ArtWidth / ArtHeight)) {
+        // No larger than on a phone held upright; on its side it would fill the screen.
+        Canvas(Modifier.readableWidth(max = 380.dp).aspectRatio(ArtWidth / ArtHeight)) {
             val s = size.width / ArtWidth
             clipRect {
                 scale(s, pivot = Offset.Zero) {

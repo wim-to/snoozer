@@ -28,13 +28,14 @@
     <string name="setting_mode_summary">Fügt unter Einstellungen › Modi einen Modus hinzu</string>
     <string name="setting_mode_blocked">„Bitte nicht stören“-Zugriff nötig. Tippe, um ihn zu erlauben.</string>
     <string name="setting_mode_unsupported">Erfordert Android 15 oder neuer</string>
-    <string name="setting_mode_details">Lege in den Moduseinstellungen fest, was er tut, etwa dunkles Design oder wer dich noch erreichen kann. Schaltest du das aus, wird der Modus entfernt.</string>
+    <string name="setting_mode_details">Lege in den Moduseinstellungen fest, was er tut, etwa dunkles Design oder wer dich noch erreichen kann. Bis du das änderst, können dich nur markierte Kontakte und wiederholte Anrufer anrufen. Schaltest du das aus, wird der Modus entfernt.</string>
     <string name="setting_mode_name_label">Name des Modus</string>
     <string name="section_bedtime">Schlafenszeit folgen</string>
     <string name="setting_bedtime_title">Während der Schlafenszeit schlummern</string>
     <string name="bedtime_setup_title">Einmalige Einrichtung</string>
     <string name="bedtime_setup">Wiederhole das nach einer Neuinstallation von Snoozer. Bei Updates bleiben die Berechtigungen erhalten.</string>
     <string name="bedtime_copy">Befehle kopieren</string>
+    <string name="bedtime_copied">Befehle kopiert</string>
     <string name="bedtime_check_now">Jetzt prüfen</string>
     <string name="bedtime_status_needs_setup">Einrichtung nötig: Folge den Schritten unter „Einmalige Einrichtung“.</string>
     <string name="bedtime_status_unreadable">Der Schlafenszeitstatus kann auf diesem Smartphone nicht gelesen werden.</string>
@@ -90,7 +91,7 @@
     <string name="guide_access_privacy_title">Deine Privatsphäre</string>
     <string name="guide_access_privacy_body">Snoozer nutzt diesen Zugriff nur, um Benachrichtigungen schlummern zu lassen und wiederherzustellen. Inhalte werden nie gespeichert oder geteilt, und die App hat keinen Internetzugriff.</string>
 
-    <string name="guide_tile_title">Schnelleinstellungs-Kachel</string>
+    <string name="guide_tile_title">Kachel für Schnelleinstellungen</string>
     <string name="guide_shortcuts_title">Verknüpfungen</string>
     <string name="guide_shortcuts_intro">Schlummern oder aufwecken, ohne die App zu öffnen: über die Schnelleinstellungen oder den Startbildschirm.</string>
     <string name="guide_tile_quick_add_body">Dein Smartphone kann die Kachel für dich hinzufügen. Tippe auf den Button und bestätige.</string>

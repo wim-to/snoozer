@@ -98,7 +98,7 @@ fun <T> ConnectedChoice(
                         Text(
                             text,
                             style = style,
-                            autoSize = if (narrow && oneWord) TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize) else null,
+                            autoSize = if (narrow && oneWord) TextAutoSize.StepBased(minFontSize = 10.sp / LocalDensity.current.fontScale, maxFontSize = style.fontSize) else null,
                             maxLines = if (oneWord) 1 else 2,
                             overflow = TextOverflow.Ellipsis,
                             textAlign = TextAlign.Center,

@@ -1,3 +1,17 @@
+# Full audit of Snoozer, 2026-12-29 (fourteenth round, with a check of the design)
+
+By four other new reviewers. **Nothing Critical or High: two clean rounds in a row, so the rounds stop here.** Four Medium: three fixed,
+one open (S-106, the same limit as S-67). See `findings.md` (S-105 to S-118). Every screen was drawn again. Nothing ran on a phone.
+
+**Proposal for S-106 and S-67:** decide by what Android really holds instead of by the remembered keys, also when the screen turns on,
+and store until when each key counts. It takes some 500 notifications within a week, and it changes what is stored.
+
+# Full audit of Snoozer, 2026-12-29 (thirteenth round, with a check of the design)
+
+By four new reviewers, after the Material 3 check of the same day. This time every screen was drawn: light, dark, on its side, tablet,
+large text and six languages, plus frames of the animations. **Nothing Critical or High.** Two Medium: one fixed, one is S-67 again.
+Most Low ones are fixed. See `findings.md` (S-93 to S-104). Nothing ran on a phone.
+
 # Full audit of Snoozer, 2026-12-29 (twelfth round)
 
 By four other new reviewers. **Nothing Critical or High: two clean rounds in a row, so the rounds stop here.** Six Medium: four fixed, one

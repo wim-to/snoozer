@@ -175,6 +175,7 @@ object SnoozeMode {
         name: String,
     ): AutomaticZenRule =
         // Android's defaults on purpose: no interruption filter or device effects of our own.
+        // Android's default filter lets only priority calls and messages through.
         AutomaticZenRule
             .Builder(name, CONDITION_ID)
             .setType(AutomaticZenRule.TYPE_OTHER)

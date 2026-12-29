@@ -1,3 +1,45 @@
+# Fourteenth audit, 2026-12-29
+
+Found again and still open: S-59, S-103 and S-104 (Low).
+
+| Id | Area | Title | Severity | Evidence | Status | Where |
+| --- | --- | --- | --- | --- | --- | --- |
+| S-105 | docs | The Mode silences calls from all but starred contacts and repeat callers until the user changes it; the app didn't say so and the docs said otherwise | Medium | CONFIRMED in Android's source (`AutomaticZenRule.Builder`, `ZenModeConfig`) | FIXED: the Mode page says it. Letting all calls through by default would be a change for the owner to choose | `SnoozeMode`, strings |
+| S-106 | bug | Android 13 and 14 hide new messages of a snoozed group by themselves; Snoozer doesn't count those, so Android's limit of 500 can be reached and nothing comes back for days | Medium, rare | CONFIRMED in Android's source, simulation | OPEN: proposal in `report.md` | `SnoozeRoom` |
+| S-107 | bug | No warning when only the category of the persistent notification is switched off | Medium | CONFIRMED, test | FIXED | `SnoozeIndicator.canShow` |
+| S-108 | accessibility | A switch that got a warning lost the keyboard focus to Back | Medium | CONFIRMED, test | FIXED: the row stays the same | `SettingsKit.SwitchSetting` |
+| S-109 | bug | On a split screen the warning went away, but the notification and mode came only later | Low | CONFIRMED | FIXED | `SnoozerNavigation` |
+| S-110 | bug | Opening Snoozer while Android's settings were on top of it made a second copy | Low | CONFIRMED in Android's source | FIXED | `MainActivity.intent` |
+| S-111 | bug | The button still flickered when animations were switched off next to it, until Snoozer got the focus | Low | CONFIRMED | FIXED | `SnoozeToggle` |
+| S-112 | visual | Theme names cut off at 200% text on a very narrow screen; buttons with two lines were not centered | Low | CONFIRMED, drawn | FIXED | `ConnectedChoice`, `AccessGuideScreen` |
+| S-113 | accessibility | Screen readers read a step's number apart from the step | Low | CONFIRMED | FIXED | `GuideComponents` |
+| S-114 | docs | The privacy policy said the Mode asks for Do Not Disturb access; it normally comes with notification access | Low | CONFIRMED | FIXED | `PRIVACY.md` |
+| S-115 | visual | A settings row keeps the old theme's color for a tenth of a second after changing the theme | Low | CONFIRMED, drawn | OPEN | `Tiles` |
+| S-116 | accessibility | Keyboard focus on rows and buttons is Material's faint tint | Low | CONFIRMED, measured | OPEN | `Tiles` |
+| S-117 | CI | Test APKs from two CI runs may have different signatures, so the old one must be uninstalled first | Low | SUSPECTED | OPEN: a fixed test key needs the owner's yes | `ci.yml` |
+| S-118 | CI | Starting CI by hand on `main` while it runs makes the release refuse that commit until CI runs again | Low | CONFIRMED | OPEN | `release.yml` |
+
+# Thirteenth audit, 2026-12-29
+
+Found again and still open: S-67 (Medium), S-59, S-77 and S-83 (Low). S-78 stays, but the privacy policy now says what happens.
+Fixed by the Material 3 check before this round: S-27, the glow's contrast, the scroll position of Settings, the hyphens in
+German, the Mode title, the 48dp warning line, the Tasker screen and the French shortcut name.
+
+| Id | Area | Title | Severity | Evidence | Status | Where |
+| --- | --- | --- | --- | --- | --- | --- |
+| S-93 | visual | At 200% text the turning clover cut off the ends of "Aufwecken" and "Stop snoozen" | Medium | CONFIRMED, drawn | FIXED, redrawn | `SnoozeToggle` |
+| S-94 | bug | A double tap on a settings row also tapped a switch on the page that came in | Low | CONFIRMED, test | FIXED, tested | `SnoozerNavigation` |
+| S-95 | visual | Rows that fold open showed their last lines first | Low | CONFIRMED, drawn | FIXED | `SettingsKit` |
+| S-96 | bug | "Check now" did nothing visible when the answer stayed the same | Low | CONFIRMED | FIXED: a short message | `SnoozerNavigation` |
+| S-97 | accessibility | Without access a screen reader said "Not snoozing" while notifications were still snoozed | Low | CONFIRMED | FIXED | `SnoozeToggle` |
+| S-98 | visual | The drawing on the Shortcuts page filled the screen of a phone on its side | Low | CONFIRMED, drawn | FIXED, redrawn | `QuickSettingsIllustration` |
+| S-99 | visual | The access guide kept showing its steps after access was given | Low | CONFIRMED, drawn | FIXED | `AccessGuideScreen` |
+| S-100 | accessibility | Keyboard focus on the big button was hard to see | Low | CONFIRMED, measured | FIXED: an outline | `SnoozeToggle` |
+| S-101 | bug | Switching animations off next to Snoozer on a split screen made the button flicker | Low | CONFIRMED, test | FIXED | `Motion` |
+| S-102 | bug | Two quick taps on the switches opened Android's settings over the permission dialog | Low | CONFIRMED in Android's source | FIXED | `SnoozerNavigation` |
+| S-103 | bug | Closing the first permission dialog with Back opens Android's settings | Low | CONFIRMED, code path | OPEN: Android doesn't tell this apart from a lasting refusal | `SnoozerNavigation` |
+| S-104 | visual | The access guide slides the wrong way when the tile opens it over Settings | Low | CONFIRMED, test | OPEN | `Destination` |
+
 # Findings: Snoozer, 2026-12-29 (twelfth full audit)
 
 Four other new reviewers, on the version with the eleventh round's fixes. Nothing Critical or High, for the second round in a row.

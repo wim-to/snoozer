@@ -28,13 +28,14 @@
     <string name="setting_mode_summary">Añade un modo en Ajustes › Modos</string>
     <string name="setting_mode_blocked">Necesita acceso a No molestar. Toca para permitirlo.</string>
     <string name="setting_mode_unsupported">Requiere Android 15 o posterior</string>
-    <string name="setting_mode_details">Elige qué hace el modo en sus ajustes, por ejemplo el tema oscuro o quién puede seguir contactándote. Si lo desactivas, el modo se elimina.</string>
+    <string name="setting_mode_details">Elige qué hace el modo en sus ajustes, por ejemplo el tema oscuro o quién puede seguir contactándote. Hasta que lo cambies, solo pueden llamarte los contactos destacados y quienes insistan. Si lo desactivas, el modo se elimina.</string>
     <string name="setting_mode_name_label">Nombre del modo</string>
     <string name="section_bedtime">Seguir el modo Descanso</string>
     <string name="setting_bedtime_title">Posponer durante el modo Descanso</string>
     <string name="bedtime_setup_title">Configuración única</string>
     <string name="bedtime_setup">Repítelo después de reinstalar Snoozer. Las actualizaciones conservan los permisos.</string>
     <string name="bedtime_copy">Copiar comandos</string>
+    <string name="bedtime_copied">Comandos copiados</string>
     <string name="bedtime_check_now">Comprobar ahora</string>
     <string name="bedtime_status_needs_setup">Falta configurar: sigue los pasos de Configuración única.</string>
     <string name="bedtime_status_unreadable">No se puede leer el estado del modo Descanso en este teléfono.</string>

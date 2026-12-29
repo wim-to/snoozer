@@ -46,7 +46,8 @@ class MainActivity : ComponentActivity() {
         ): Intent =
             Intent(context, MainActivity::class.java)
                 .putExtra(EXTRA_DESTINATION, destination.name)
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                // Also when a page of Android's settings is on top: back to this copy, not a second one.
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
         private fun destinationFrom(intent: Intent?): Destination? {
             // Settings › Modes › Snoozer opens the app through this action.

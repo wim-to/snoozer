@@ -24,13 +24,14 @@ private const val TWO_PI = (2 * PI).toFloat()
 /**
  * Soft, slowly breathing pools of colour behind the toggle, like a dim night-light. No lines or
  * rings, just light that drifts and swells over ~24 seconds. With animations disabled
- * system-wide it is drawn once, standing still.
+ * system-wide it is drawn once, standing still. [strength] dims it where text on top needs the contrast.
  */
 @Composable
 fun SnoozeGlow(
     primary: Color,
     secondary: Color,
     center: Offset?,
+    strength: Float,
     animate: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -56,20 +57,20 @@ fun SnoozeGlow(
         // Main pool: centred on the toggle, slowly swelling and fading like breathing.
         drawPool(
             color = primary,
-            alpha = 0.30f + 0.08f * sin(phase * 2),
+            alpha = strength * (0.30f + 0.08f * sin(phase * 2)),
             center = origin + Offset(cos(phase) * drift * 0.5f, sin(phase) * drift * 0.5f),
             radius = maxDimension * (0.55f + 0.06f * sin(phase * 2)),
         )
         // Two companions drifting around it in opposite directions for depth.
         drawPool(
             color = secondary,
-            alpha = 0.22f + 0.06f * cos(phase),
+            alpha = strength * (0.22f + 0.06f * cos(phase)),
             center = origin + Offset(cos(phase + PI.toFloat()) * drift * 3, sin(phase) * drift * 2),
             radius = maxDimension * (0.42f + 0.05f * cos(phase)),
         )
         drawPool(
             color = primary,
-            alpha = 0.14f + 0.05f * sin(phase),
+            alpha = strength * (0.14f + 0.05f * sin(phase)),
             center = origin + Offset(sin(-phase) * drift * 2.5f, cos(-phase) * drift * 3.5f),
             radius = maxDimension * 0.38f,
         )
