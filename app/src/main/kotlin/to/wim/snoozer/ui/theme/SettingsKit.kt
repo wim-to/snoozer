@@ -266,7 +266,11 @@ fun SwitchSetting(
     warning: String? = null,
     onWarningClick: (() -> Unit)? = null,
 ) {
-    if (warning == null) {
+    // The last warning stays readable while it folds away.
+    var shownWarning by remember { mutableStateOf(warning) }
+    if (warning != null) shownWarning = warning
+    // One and the same row with and without a warning, so it keeps the keyboard's and TalkBack's focus.
+    Column {
         TileButton(
             title = title,
             summary = summary,
@@ -276,27 +280,14 @@ fun SwitchSetting(
             leading = icon?.let { { Icon(it, contentDescription = null) } },
             trailing = { SettingSwitch(checked = checked, enabled = enabled) },
         )
-        return
-    }
-    Tile {
-        Column {
-            TileRow(
-                title = title,
-                summary = summary,
-                enabled = enabled,
-                leading = icon?.let { { Icon(it, contentDescription = null) } },
-                trailing = { SettingSwitch(checked = checked, enabled = enabled) },
-                modifier =
-                    Modifier.toggleable(
-                        value = checked,
-                        enabled = enabled,
-                        role = Role.Switch,
-                        onValueChange = onCheckedChange,
-                    ),
-            )
-            if (warning != null) {
+        AnimatedVisibility(
+            visible = warning != null,
+            enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
+            exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
+        ) {
+            Tile(Modifier.padding(top = TileDefaults.Gap)) {
                 Text(
-                    text = warning,
+                    text = shownWarning.orEmpty(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                     modifier =

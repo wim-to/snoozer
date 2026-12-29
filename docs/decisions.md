@@ -435,7 +435,7 @@ Command ids (`snooze`, `unsnooze`, `toggle`) are stored inside users' Tasker tas
 
 On Android 15+ Snoozer can own one `AutomaticZenRule` and activate it while snoozing.
 
-- It is created with Android's defaults and no interruption filter or device effects of its own. Users choose effects (dim wallpaper, dark theme, who may interrupt) in **Settings › Modes**, so Snoozer never fights their configuration.
+- It is created with Android's defaults and no device effects of its own. Android's default for a new mode is priority interruptions only: starred contacts and repeat callers get through, other calls don't ring (corrected 2026-12-29; the Mode page says so). Users choose effects (dim wallpaper, dark theme, who may interrupt) in **Settings › Modes**, so Snoozer never fights their configuration.
 - It is created with `setManualInvocationAllowed(false)` so Snoozer stays the only thing that turns it on.
 - Only the name is managed from the app.
 - The condition id `snoozer://mode/dim` and the preference key `dim_enabled` are leftovers from an earlier "dim" feature. They are kept so existing rules and settings keep working.

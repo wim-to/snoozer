@@ -28,7 +28,7 @@
     <string name="setting_mode_summary">Añade un modo en Ajustes › Modos</string>
     <string name="setting_mode_blocked">Necesita acceso a No molestar. Toca para permitirlo.</string>
     <string name="setting_mode_unsupported">Requiere Android 15 o posterior</string>
-    <string name="setting_mode_details">Elige qué hace el modo en sus ajustes, por ejemplo el tema oscuro o quién puede seguir contactándote. Si lo desactivas, el modo se elimina.</string>
+    <string name="setting_mode_details">Elige qué hace el modo en sus ajustes, por ejemplo el tema oscuro o quién puede seguir contactándote. Hasta que lo cambies, solo pueden llamarte los contactos destacados y quienes insistan. Si lo desactivas, el modo se elimina.</string>
     <string name="setting_mode_name_label">Nombre del modo</string>
     <string name="section_bedtime">Seguir el modo Descanso</string>
     <string name="setting_bedtime_title">Posponer durante el modo Descanso</string>

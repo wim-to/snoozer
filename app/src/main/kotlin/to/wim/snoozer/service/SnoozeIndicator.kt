@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -50,6 +51,18 @@ object SnoozeIndicator {
                 PackageManager.PERMISSION_GRANTED
         return permitted && NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
+
+    /** Like [canPost], and the user hasn't switched off this notification's own category either. */
+    fun canShow(context: Context): Boolean =
+        canPost(context) &&
+            context.getSystemService(NotificationManager::class.java)?.getNotificationChannel(CHANNEL_ID)?.importance !=
+            NotificationManager.IMPORTANCE_NONE
+
+    /** Android's settings page of the indicator's category. */
+    fun channelSettings(context: Context): Intent =
+        Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .putExtra(Settings.EXTRA_CHANNEL_ID, CHANNEL_ID)
 
     /** Shows or hides the indicator so it matches the current state. Safe to call often. */
     @SuppressLint("MissingPermission") // Checked in canPost(); SecurityException is caught too.

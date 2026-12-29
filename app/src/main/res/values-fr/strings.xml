@@ -28,7 +28,7 @@
     <string name="setting_mode_summary">Ajoute un mode dans Paramètres › Modes</string>
     <string name="setting_mode_blocked">Accès à Ne pas déranger requis. Appuyez pour l\'autoriser.</string>
     <string name="setting_mode_unsupported">Nécessite Android 15 ou version ultérieure</string>
-    <string name="setting_mode_details">Choisissez ce que fait le mode dans ses paramètres, par exemple le thème sombre ou qui peut encore vous joindre. Désactiver cette option supprime le mode.</string>
+    <string name="setting_mode_details">Choisissez ce que fait le mode dans ses paramètres, par exemple le thème sombre ou qui peut encore vous joindre. Tant que vous ne le modifiez pas, seuls les contacts favoris et les appels répétés sonnent. Désactiver cette option supprime le mode.</string>
     <string name="setting_mode_name_label">Nom du mode</string>
     <string name="section_bedtime">Suivre le Coucher</string>
     <string name="setting_bedtime_title">Mettre en pause pendant le Coucher</string>

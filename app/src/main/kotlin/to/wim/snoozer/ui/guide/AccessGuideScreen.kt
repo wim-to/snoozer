@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import to.wim.snoozer.R
 import to.wim.snoozer.service.NotificationAccess
 
@@ -43,7 +44,7 @@ fun AccessGuideScreen(
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     actions = {
                         Button(onClick = onBack, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.guide_access_back_home))
+                            Text(stringResource(R.string.guide_access_back_home), textAlign = TextAlign.Center)
                         }
                     },
                 )
@@ -70,6 +71,7 @@ fun AccessGuideScreen(
                         Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                         Text(
                             text = stringResource(R.string.guide_access_open_settings),
+                            textAlign = TextAlign.Center,
                             modifier = Modifier.padding(start = ButtonIconSpacing),
                         )
                     }
@@ -90,7 +92,7 @@ fun AccessGuideScreen(
                             shapes = ButtonDefaults.shapes(),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(stringResource(R.string.guide_access_open_app_info))
+                            Text(stringResource(R.string.guide_access_open_app_info), textAlign = TextAlign.Center)
                         }
                     },
                 )

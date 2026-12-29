@@ -28,7 +28,7 @@
     <string name="setting_mode_summary">Voegt een modus toe onder Instellingen › Modi</string>
     <string name="setting_mode_blocked">Toegang tot Niet storen nodig. Tik om toe te staan.</string>
     <string name="setting_mode_unsupported">Vereist Android 15 of nieuwer</string>
-    <string name="setting_mode_details">Kies in de modusinstellingen wat hij doet, bijvoorbeeld het donkere thema of wie je nog kan bereiken. Zet je dit uit, dan verdwijnt de modus.</string>
+    <string name="setting_mode_details">Kies in de modusinstellingen wat hij doet, bijvoorbeeld het donkere thema of wie je nog kan bereiken. Tot je dat wijzigt, kunnen alleen contacten met ster en herhaalde bellers je bellen. Zet je dit uit, dan verdwijnt de modus.</string>
     <string name="setting_mode_name_label">Naam van modus</string>
     <string name="section_bedtime">Bedtijd volgen</string>
     <string name="setting_bedtime_title">Snoozen tijdens Bedtijd</string>

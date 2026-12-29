@@ -28,7 +28,7 @@
     <string name="setting_mode_summary">Fügt unter Einstellungen › Modi einen Modus hinzu</string>
     <string name="setting_mode_blocked">„Bitte nicht stören“-Zugriff nötig. Tippe, um ihn zu erlauben.</string>
     <string name="setting_mode_unsupported">Erfordert Android 15 oder neuer</string>
-    <string name="setting_mode_details">Lege in den Moduseinstellungen fest, was er tut, etwa dunkles Design oder wer dich noch erreichen kann. Schaltest du das aus, wird der Modus entfernt.</string>
+    <string name="setting_mode_details">Lege in den Moduseinstellungen fest, was er tut, etwa dunkles Design oder wer dich noch erreichen kann. Bis du das änderst, können dich nur markierte Kontakte und wiederholte Anrufer anrufen. Schaltest du das aus, wird der Modus entfernt.</string>
     <string name="setting_mode_name_label">Name des Modus</string>
     <string name="section_bedtime">Schlafenszeit folgen</string>
     <string name="setting_bedtime_title">Während der Schlafenszeit schlummern</string>

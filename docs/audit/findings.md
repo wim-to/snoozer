@@ -1,3 +1,24 @@
+# Fourteenth audit, 2026-12-29
+
+Found again and still open: S-59, S-103 and S-104 (Low).
+
+| Id | Area | Title | Severity | Evidence | Status | Where |
+| --- | --- | --- | --- | --- | --- | --- |
+| S-105 | docs | The Mode silences calls from all but starred contacts and repeat callers until the user changes it; the app didn't say so and the docs said otherwise | Medium | CONFIRMED in Android's source (`AutomaticZenRule.Builder`, `ZenModeConfig`) | FIXED: the Mode page says it. Letting all calls through by default would be a change for the owner to choose | `SnoozeMode`, strings |
+| S-106 | bug | Android 13 and 14 hide new messages of a snoozed group by themselves; Snoozer doesn't count those, so Android's limit of 500 can be reached and nothing comes back for days | Medium, rare | CONFIRMED in Android's source, simulation | OPEN: proposal in `report.md` | `SnoozeRoom` |
+| S-107 | bug | No warning when only the category of the persistent notification is switched off | Medium | CONFIRMED, test | FIXED | `SnoozeIndicator.canShow` |
+| S-108 | accessibility | A switch that got a warning lost the keyboard focus to Back | Medium | CONFIRMED, test | FIXED: the row stays the same | `SettingsKit.SwitchSetting` |
+| S-109 | bug | On a split screen the warning went away, but the notification and mode came only later | Low | CONFIRMED | FIXED | `SnoozerNavigation` |
+| S-110 | bug | Opening Snoozer while Android's settings were on top of it made a second copy | Low | CONFIRMED in Android's source | FIXED | `MainActivity.intent` |
+| S-111 | bug | The button still flickered when animations were switched off next to it, until Snoozer got the focus | Low | CONFIRMED | FIXED | `SnoozeToggle` |
+| S-112 | visual | Theme names cut off at 200% text on a very narrow screen; buttons with two lines were not centered | Low | CONFIRMED, drawn | FIXED | `ConnectedChoice`, `AccessGuideScreen` |
+| S-113 | accessibility | Screen readers read a step's number apart from the step | Low | CONFIRMED | FIXED | `GuideComponents` |
+| S-114 | docs | The privacy policy said the Mode asks for Do Not Disturb access; it normally comes with notification access | Low | CONFIRMED | FIXED | `PRIVACY.md` |
+| S-115 | visual | A settings row keeps the old theme's color for a tenth of a second after changing the theme | Low | CONFIRMED, drawn | OPEN | `Tiles` |
+| S-116 | accessibility | Keyboard focus on rows and buttons is Material's faint tint | Low | CONFIRMED, measured | OPEN | `Tiles` |
+| S-117 | CI | Test APKs from two CI runs may have different signatures, so the old one must be uninstalled first | Low | SUSPECTED | OPEN: a fixed test key needs the owner's yes | `ci.yml` |
+| S-118 | CI | Starting CI by hand on `main` while it runs makes the release refuse that commit until CI runs again | Low | CONFIRMED | OPEN | `release.yml` |
+
 # Thirteenth audit, 2026-12-29
 
 Found again and still open: S-67 (Medium), S-59, S-77 and S-83 (Low). S-78 stays, but the privacy policy now says what happens.

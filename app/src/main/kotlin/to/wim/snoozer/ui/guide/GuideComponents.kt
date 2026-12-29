@@ -129,7 +129,8 @@ private fun GuideStep(
     number: Int,
     text: String,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    // One stop for screen readers: the number and its step.
+    Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(
             modifier =
                 Modifier

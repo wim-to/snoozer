@@ -20,7 +20,8 @@ this access only to:
   only for such headers, it looks at the title and at whether there is text, a picture or a button.
   None of it is stored. It never reads the title or text of any other notification.
 
-If you switch on the optional **Mode**, Snoozer also asks for **Do Not Disturb access**. It uses that
+The optional **Mode** also uses **Do Not Disturb access**, which Android gives together with
+notification access; if it is missing, Snoozer asks for it. It uses that
 only to add its own mode, switch it on and off with snoozing, and delete it again.
 
 On Android 13 and later it asks for permission to show **notifications**, only for its own persistent

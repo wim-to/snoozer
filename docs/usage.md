@@ -45,7 +45,7 @@ Open the cogwheel on the home screen. Settings is a short list; each row opens i
 |---|---|---|---|
 | **While snoozing** | **Enable toast notification** | Off | "Notification from *app* snoozed" each time something is snoozed. Bursts are merged ("Notifications from 3 apps snoozed"). Asks for notification permission on Android 13+: without it Android shows no messages from an app you are not looking at. |
 | **While snoozing** | **Persistent notification** | Off | Silent ongoing notification with status-bar icon and **Unsnooze** while snoozing. Asks for notification permission on Android 13+. If swiped away, it comes back. |
-| **Mode** | **Mode** (Android 15+) | Off | Turns on a system mode named "Snoozer" (or a custom name) while snoozing. Needs Do Not Disturb access. Configure its effects under Android **Settings › Modes**. Switching it off deletes the mode. |
+| **Mode** | **Mode** (Android 15+) | Off | Turns on a system mode named "Snoozer" (or a custom name) while snoozing. Needs Do Not Disturb access, which normally comes with notification access. Until you change the mode, only starred contacts and repeat callers can call you while it is on. Configure its effects under Android **Settings › Modes**. Switching it off deletes the mode. |
 | **Follow Bedtime** | **Follow Bedtime** (experimental) | Off | Snoozes when Pixel Bedtime starts and unsnoozes when it ends. Needs the one-time adb setup below. |
 | **Shortcuts** | | | Add the tile, and a guide for the launcher shortcut |
 | **Tasker plugin** | | | Setup steps and links |

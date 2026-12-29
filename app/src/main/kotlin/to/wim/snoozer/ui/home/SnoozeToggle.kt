@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -44,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.currentCoroutineContext
 import to.wim.snoozer.R
 import to.wim.snoozer.ui.theme.Motion
 import kotlin.math.roundToInt
@@ -56,6 +58,9 @@ private const val BREATH_SCALE = 1.03f
 
 /** Keeps the label inside the clover's notches in every position it turns through. */
 private const val LABEL_INSET = 0.155f
+
+/** False once animations are switched off for the phone. A loop would then race through a step per frame. */
+private suspend fun animationsOn(): Boolean = currentCoroutineContext()[MotionDurationScale]?.scaleFactor != 0f
 
 /**
  * The big snooze switch: a Material 3 Expressive cookie shape that morphs into a slowly turning
@@ -111,7 +116,7 @@ fun SnoozeToggle(
     val settleSpec = motion.slowSpatialSpec<Float>()
     LaunchedEffect(snoozed, enabled, animate) {
         if (snoozed && enabled && animate) {
-            while (true) {
+            while (animationsOn()) {
                 breath.animateTo(BREATH_SCALE, tween(BREATH_HALF_CYCLE_MS, easing = FastOutSlowInEasing))
                 breath.animateTo(1f, tween(BREATH_HALF_CYCLE_MS, easing = FastOutSlowInEasing))
             }
@@ -132,7 +137,7 @@ fun SnoozeToggle(
     val rotation = remember { Animatable(0f) }
     LaunchedEffect(snoozed, enabled, animate) {
         if (snoozed && enabled && animate) {
-            while (true) {
+            while (animationsOn()) {
                 rotation.animateTo(rotation.value + 360f, tween(ROTATION_PERIOD_MS, easing = LinearEasing))
                 rotation.snapTo(rotation.value % 360f)
             }

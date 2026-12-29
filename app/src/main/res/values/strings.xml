@@ -34,7 +34,7 @@
     <string name="setting_mode_summary">Adds a mode under Settings › Modes</string>
     <string name="setting_mode_blocked">Needs Do Not Disturb access. Tap to allow.</string>
     <string name="setting_mode_unsupported">Requires Android 15 or newer</string>
-    <string name="setting_mode_details">Choose what the mode does in its settings, for example dark theme or who can still reach you. Turning this off removes the mode.</string>
+    <string name="setting_mode_details">Choose what the mode does in its settings, for example dark theme or who can still reach you. Until you change it, only starred contacts and repeat callers can call you. Turning this off removes the mode.</string>
     <string name="setting_mode_name_label">Mode name</string>
     <string name="section_bedtime">Follow Bedtime</string>
     <string name="setting_bedtime_title">Snooze during Bedtime</string>

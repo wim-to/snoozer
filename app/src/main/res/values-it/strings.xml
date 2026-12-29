@@ -28,7 +28,7 @@
     <string name="setting_mode_summary">Aggiunge una modalità in Impostazioni › Modalità</string>
     <string name="setting_mode_blocked">Serve l\'accesso a Non disturbare. Tocca per consentirlo.</string>
     <string name="setting_mode_unsupported">Richiede Android 15 o versioni successive</string>
-    <string name="setting_mode_details">Scegli cosa fa la modalità nelle sue impostazioni, ad esempio il tema scuro o chi può ancora contattarti. Se disattivi l’opzione, la modalità viene rimossa.</string>
+    <string name="setting_mode_details">Scegli cosa fa la modalità nelle sue impostazioni, ad esempio il tema scuro o chi può ancora contattarti. Finché non la modifichi, possono chiamarti solo i contatti speciali e chi richiama più volte. Se disattivi l’opzione, la modalità viene rimossa.</string>
     <string name="setting_mode_name_label">Nome della modalità</string>
     <string name="section_bedtime">Segui la modalità Riposo</string>
     <string name="setting_bedtime_title">Posticipa durante la modalità Riposo</string>

@@ -82,15 +82,14 @@ fun SnoozerNavigation(
     val context = LocalContext.current
     val activity = LocalActivity.current
     var canPostNotifications by remember { mutableStateOf(SnoozeIndicator.canPost(context)) }
+    var canShowIndicator by remember { mutableStateOf(SnoozeIndicator.canShow(context)) }
     var hasPolicyAccess by remember { mutableStateOf(SnoozeMode.hasAccess(context)) }
     var bedtimeReady by remember { mutableStateOf(BedtimeMonitor.hasPermissions(context)) }
-    LifecycleResumeEffect(Unit) {
+    OnResumeOrFocus {
         // Permission or access may have changed in Settings while we were away.
         app.refreshSnoozeCues()
-        onPauseOrDispose { }
-    }
-    OnResumeOrFocus {
         canPostNotifications = SnoozeIndicator.canPost(context)
+        canShowIndicator = SnoozeIndicator.canShow(context)
         hasPolicyAccess = SnoozeMode.hasAccess(context)
         bedtimeReady = BedtimeMonitor.hasPermissions(context)
     }
@@ -102,6 +101,7 @@ fun SnoozerNavigation(
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             asking = false
             canPostNotifications = SnoozeIndicator.canPost(context)
+            canShowIndicator = SnoozeIndicator.canShow(context)
             app.refreshSnoozeCues()
             // The system stops showing the dialog after two refusals; then only Settings can help.
             val canAskAgain =
@@ -205,7 +205,7 @@ fun SnoozerNavigation(
                                     toastEnabled = toastEnabled,
                                     toastBlocked = toastEnabled && !canPostNotifications,
                                     indicatorEnabled = indicatorEnabled,
-                                    indicatorBlocked = indicatorEnabled && !canPostNotifications,
+                                    indicatorBlocked = indicatorEnabled && !canShowIndicator,
                                     modeSupported = SnoozeMode.isSupported(),
                                     modeEnabled = modeEnabled,
                                     modeBlocked = modeEnabled && !hasPolicyAccess,
@@ -225,6 +225,9 @@ fun SnoozerNavigation(
                                     onIndicatorEnabledChange = { enabled ->
                                         app.appScope.launch { repository.setIndicatorEnabled(enabled) }
                                         if (enabled) ensureCanPostNotifications(fromSettingsItem = true)
+                                        if (enabled && SnoozeIndicator.canPost(context) && !SnoozeIndicator.canShow(context)) {
+                                            openNotificationSettings(context, SnoozeIndicator.channelSettings(context))
+                                        }
                                     },
                                     onModeEnabledChange = { enabled ->
                                         app.appScope.launch {
@@ -289,10 +292,17 @@ private fun openPolicyAccessSettings(context: Context) {
     }
 }
 
-private fun openAppNotificationSettings(context: Context) {
-    val intent =
+private fun openAppNotificationSettings(context: Context) =
+    openNotificationSettings(
+        context,
         Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+    )
+
+private fun openNotificationSettings(
+    context: Context,
+    intent: Intent,
+) {
     try {
         context.startActivity(intent)
     } catch (_: ActivityNotFoundException) {
