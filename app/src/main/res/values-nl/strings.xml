@@ -77,7 +77,7 @@
     <string name="guide_access_why_title">Waarom is dit nodig?</string>
     <string name="guide_access_why_body">Android laat alleen apps met toegang tot meldingen de meldingen van andere apps snoozen. Zonder deze toegang kan Snoozer zijn werk niet doen.</string>
     <string name="guide_access_step1">Tik hieronder op \"Naar instellingen\".</string>
-    <string name="guide_access_step2">Zoek %1$s in de lijst en zet \"Toegang tot meldingen toestaan\" aan.</string>
+    <string name="guide_access_step2">Zet \"Toegang tot meldingen toestaan\" aan. Zie je een lijst, kies dan eerst %1$s.</string>
     <string name="guide_access_step3">Bevestig door op \"Toestaan\" te tikken.</string>
     <string name="guide_access_step4">Kom hier terug. De snoozeknop is nu klaar voor gebruik.</string>
     <string name="guide_access_open_settings">Naar instellingen</string>
@@ -85,7 +85,7 @@
     <string name="guide_access_granted_body">Toegang tot meldingen staat aan. Je kunt nu met één tik alle meldingen snoozen.</string>
     <string name="guide_access_back_home">Terug naar Snoozer</string>
     <string name="guide_access_restricted_title">Schakelaar grijs?</string>
-    <string name="guide_access_restricted_body">Als je Snoozer buiten een appwinkel hebt geïnstalleerd, blokkeert Android deze instelling eerst. Open App-info, tik op het ⋮-menu in de hoek, kies \"Beperkte instellingen toestaan\" en probeer het opnieuw.</string>
+    <string name="guide_access_restricted_body">Als je Snoozer buiten een appwinkel hebt geïnstalleerd, blokkeert Android deze instelling eerst. Tik één keer op de grijze schakelaar en sluit de melding. Open daarna App-info, tik op het ⋮-menu in de hoek, kies \"Beperkte instellingen toestaan\" en probeer het opnieuw.</string>
     <string name="guide_access_open_app_info">App-info openen</string>
     <string name="guide_access_privacy_title">Je privacy</string>
     <string name="guide_access_privacy_body">Snoozer gebruikt deze toegang alleen om meldingen te snoozen en terug te zetten. De inhoud wordt nooit opgeslagen of gedeeld, en de app heeft geen internettoegang.</string>

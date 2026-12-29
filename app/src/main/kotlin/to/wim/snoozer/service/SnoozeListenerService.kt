@@ -469,7 +469,7 @@ class SnoozeListenerService : NotificationListenerService() {
             // Android snoozed it (after a restart).
             snoozedAt -= restored
             releasedKeys += restored
-            releasedHeaders += held.orEmpty().filter { it.key in restored && isHeader(it) }.map { it.key }
+            releasedHeaders += held.orEmpty().filter { it.key in restored && (isHeader(it) || isMadeByAndroid(it)) }.map { it.key }
             releasedKeys -= plan.forget
             trackedKeys -= plan.forget
             unsavedKeys -= plan.forget
@@ -487,6 +487,8 @@ class SnoozeListenerService : NotificationListenerService() {
 
     private fun isHeader(sbn: StatusBarNotification): Boolean =
         sbn.isGroup && sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0 && shouldSnooze(sbn)
+
+    private fun isMadeByAndroid(sbn: StatusBarNotification): Boolean = SnoozeFilter.isAutogroupSummary(sbn.notification.flags)
 
     /**
      * Removes the group headers that came back without anything under them (see [EmptyHeaders]). Only
@@ -513,10 +515,13 @@ class SnoozeListenerService : NotificationListenerService() {
     }
 
     private fun emptyHeaders(): Set<String> {
-        val held = heldNotifications()?.map(::appGroup)?.toSet()
+        val held = heldNotifications()
         return try {
-            val visible = activeNotifications.orEmpty().map { EmptyHeaders.Shown(it.key, appGroup(it), if (it.key in releasedHeaders && isHeader(it)) header(it) else null) }
-            EmptyHeaders.removable(releasedHeaders, visible, held)
+            val active = activeNotifications.orEmpty()
+            val visible = active.map { EmptyHeaders.Shown(it.key, appGroup(it), if (it.key in releasedHeaders && isHeader(it)) header(it) else null) }
+            val byAndroid = active.map { EmptyHeaders.Shown(it.key, it.groupKey, if (isMadeByAndroid(it)) EmptyHeaders.MADE_BY_ANDROID else null) }
+            EmptyHeaders.removable(releasedHeaders, visible, held?.map(::appGroup)?.toSet()) +
+                EmptyHeaders.removable(releasedHeaders, byAndroid, held?.map { it.groupKey }?.toSet())
         } catch (_: RuntimeException) {
             emptySet() // Not connected, or something in a notification that can't be read: it stays.
         }
@@ -644,10 +649,13 @@ class SnoozeListenerService : NotificationListenerService() {
             pm.getApplicationLabel(info)
         } catch (_: PackageManager.NameNotFoundException) {
             // Package visibility may hide the app; the posting app's info travels with the notification.
-            BundleCompat
-                .getParcelable(sbn.notification.extras, EXTRA_APP_INFO, ApplicationInfo::class.java)
-                ?.loadLabel(pm)
-                ?: sbn.packageName
+            try {
+                BundleCompat
+                    .getParcelable(sbn.notification.extras, EXTRA_APP_INFO, ApplicationInfo::class.java)
+                    ?.loadLabel(pm)
+            } catch (_: RuntimeException) {
+                null // An app can pack something unreadable in there.
+            } ?: sbn.packageName
         }
     }
 

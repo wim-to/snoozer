@@ -24,7 +24,7 @@ snoozer/
 ├── gradle.properties                 JVM args, build cache, configuration cache
 ├── gradle/
 │   ├── libs.versions.toml            Version catalog (all dependency versions)
-│   └── wrapper/                      Gradle 9.8.1 wrapper
+│   └── wrapper/                      Gradle 9.9.4 wrapper
 └── app/
     ├── build.gradle.kts              App ID, versioning, signing, lint, dependencies, printApkBaseName
     ├── proguard-rules.pro            Empty by design (no reflection)
@@ -49,6 +49,7 @@ snoozer/
         │   │   │   ├── SnoozeListenerService.kt
         │   │   │   ├── RestoreRun.kt         Brings snoozed notifications back one by one
         │   │   │   ├── SnoozeFilter.kt       Which notifications are put aside
+        │   │   │   ├── ToastBurst.kt         Which apps the next toast names
         │   │   │   ├── EmptyHeaders.kt       Which group headers came back with nothing under them
         │   │   │   ├── SnoozeRoom.kt         Stays below Android's limit of snoozed notifications
         │   │   │   ├── SnoozeMode.kt

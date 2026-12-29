@@ -1,51 +1,51 @@
 package to.wim.snoozer.service
 
 import android.content.Context
-import android.os.SystemClock
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import to.wim.snoozer.R
 
 /**
  * Shows "Notification from {app} snoozed" toasts. Bursts (for example when snoozing is switched
- * on with many notifications present) are merged into one toast, which also keeps us below the
- * platform's toast rate limit: several notifications from one app still name that app, and
- * notifications from several apps become "Notifications from N apps snoozed".
+ * on with many notifications present) are collected first and shown as one toast: Android refuses
+ * a fourth toast within 20 seconds, also when the earlier ones were replaced at once.
  *
  * Must be used from the main thread.
  */
 class SnoozeToaster(
     private val context: Context,
 ) {
+    private val handler = Handler(Looper.getMainLooper())
+    private val burst = ToastBurst()
     private var toast: Toast? = null
-    private val burstPackages = LinkedHashSet<String>()
-    private var lastShownAt = 0L
 
     fun announce(
         packageName: String,
         appName: CharSequence,
     ) {
-        val now = SystemClock.elapsedRealtime()
-        if (now - lastShownAt >= BURST_WINDOW_MS) burstPackages.clear()
-        burstPackages += packageName
-        lastShownAt = now
+        if (burst.add(packageName, appName)) handler.postDelayed(::show, COLLECT_MS)
+    }
 
-        val appCount = burstPackages.size
+    private fun show() {
         val text =
-            if (appCount == 1) {
-                context.getString(R.string.toast_snoozed_from_app, appName)
-            } else {
-                context.resources.getQuantityString(R.plurals.toast_snoozed_apps, appCount, appCount)
+            when (val content = burst.take()) {
+                null -> return
+                is ToastBurst.OneApp -> context.getString(R.string.toast_snoozed_from_app, content.name)
+                is ToastBurst.Apps -> context.resources.getQuantityString(R.plurals.toast_snoozed_apps, content.count, content.count)
             }
         toast?.cancel()
         toast = Toast.makeText(context, text, Toast.LENGTH_SHORT).also { it.show() }
     }
 
     fun cancel() {
+        handler.removeCallbacksAndMessages(null)
+        burst.take()
         toast?.cancel()
         toast = null
     }
 
     private companion object {
-        const val BURST_WINDOW_MS = 2_000L
+        const val COLLECT_MS = 500L
     }
 }

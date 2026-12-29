@@ -41,9 +41,8 @@ class SnoozerApp : Application() {
         appScope.launch {
             combine(
                 repository.snoozeEnabled.filterNotNull(),
-                repository.indicatorEnabled,
-                repository.modeSettings.filterNotNull(),
-            ) { _, _, _ -> }
+                repository.cueSettings.filterNotNull(),
+            ) { _, _ -> }
                 .collect { refreshSnoozeCues() }
         }
     }
@@ -58,12 +57,6 @@ class SnoozerApp : Application() {
         appScope.launch(Dispatchers.IO) { File(noBackupFilesDir, "later_icons").deleteRecursively() }
     }
 
-    /** True while the persistent "Snoozing notifications" notification should be visible. */
-    fun indicatorWanted(): Boolean =
-        repository.snoozeEnabled.value == true &&
-            repository.indicatorEnabled.value &&
-            NotificationAccess.isGranted(this)
-
     /**
      * Shows or hides the persistent notification and the optional Snoozer mode. Also called when the app resumes, because
      * notification permission or access may have changed in Settings meanwhile.
@@ -71,16 +64,11 @@ class SnoozerApp : Application() {
     @Synchronized // Called from several threads: the last one in must act on the newest state.
     fun refreshSnoozeCues() {
         // Not read yet is not "off": acting on it would take the notification away for a moment.
-        if (repository.snoozeEnabled.value == null) return
-        SnoozeIndicator.update(this, indicatorWanted())
-        // Until the settings are read, leave the mode as it is (see SnoozeRepository.modeSettings).
-        val (modeEnabled, modeName) = repository.modeSettings.value ?: return
-        SnoozeMode.apply(
-            this,
-            enabled = modeEnabled,
-            active = repository.snoozeEnabled.value == true && NotificationAccess.isGranted(this),
-            name = modeName,
-        )
+        val snoozing = repository.snoozeEnabled.value ?: return
+        val settings = repository.cueSettings.value ?: return
+        val active = snoozing && NotificationAccess.isGranted(this)
+        SnoozeIndicator.update(this, visible = active && settings.indicator)
+        SnoozeMode.apply(this, enabled = settings.mode, active = active, name = settings.modeName)
     }
 
     /** Keeps every surface (tile, listener) in sync no matter where the toggle came from. */

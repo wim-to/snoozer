@@ -58,6 +58,14 @@ class EmptyHeadersTest {
     }
 
     @Test
+    fun `a summary Android made itself goes once nothing is in its group any more`() {
+        val byAndroid = header.copy(header = EmptyHeaders.MADE_BY_ANDROID)
+        assertEquals(setOf("header"), removable(byAndroid, Shown("came back loose", "loose")))
+        assertEquals(emptySet<String>(), removable(byAndroid, child))
+        assertEquals(emptySet<String>(), removable(byAndroid, held = setOf("g")))
+    }
+
+    @Test
     fun `text, pictures and anything unknown count as content`() {
         assertTrue(EmptyHeaders.showsSomething("android.text", "Take your vitamins"))
         assertTrue(EmptyHeaders.showsSomething("android.textLines", arrayOf<CharSequence>("One")))

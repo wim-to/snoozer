@@ -52,6 +52,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import to.wim.snoozer.R
 import to.wim.snoozer.bedtime.BedtimeMonitor
 import to.wim.snoozer.data.Appearance
@@ -357,7 +358,12 @@ private fun ModeNameField(
             label = { Text(stringResource(R.string.setting_mode_name_label)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { if (changed) onSave(text.trim()) }),
+            keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (changed) onSave(text.trim())
+                        defaultKeyboardAction(ImeAction.Done) // Closes the keyboard.
+                    },
+                ),
             modifier = modifier,
         )
     }
@@ -530,7 +536,12 @@ private fun ShortcutsPage() {
 private fun TaskerPage() {
     val context = LocalContext.current
     val appName = stringResource(R.string.app_name)
-    val taskerLaunchIntent = remember(context) { context.packageManager.getLaunchIntentForPackage(TASKER_PACKAGE) }
+    var taskerLaunchIntent by remember { mutableStateOf(context.packageManager.getLaunchIntentForPackage(TASKER_PACKAGE)) }
+    LifecycleResumeEffect(Unit) {
+        // Tasker may have been installed meanwhile.
+        taskerLaunchIntent = context.packageManager.getLaunchIntentForPackage(TASKER_PACKAGE)
+        onPauseOrDispose { }
+    }
 
     SettingsSection(title = null) {
         SettingsBlock {
@@ -540,7 +551,7 @@ private fun TaskerPage() {
             title = stringResource(if (taskerLaunchIntent != null) R.string.guide_tasker_open else R.string.guide_tasker_get),
             summary = null,
             onClick = {
-                if (taskerLaunchIntent != null) safeStart(context, taskerLaunchIntent) else openStoreListing(context)
+                taskerLaunchIntent?.let { safeStart(context, it) } ?: openStoreListing(context)
             },
             trailing = { OpensElsewhereIcon() },
         )

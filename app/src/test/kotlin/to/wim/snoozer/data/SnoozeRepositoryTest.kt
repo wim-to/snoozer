@@ -206,6 +206,34 @@ class SnoozeRepositoryTest {
         }
 
     @Test
+    fun `Follow Bedtime switched off and on during Bedtime still ends its snooze`() =
+        runBlocking {
+            val repository = repository()
+            repository.setFollowBedtime(true)
+            repository.onBedtimeReading(active = true)
+            repository.awaitSnoozed(true)
+
+            repository.setFollowBedtime(false)
+            repository.setFollowBedtime(true)
+            repository.onBedtimeReading(active = true)
+            repository.onBedtimeReading(active = false)
+            repository.awaitSnoozed(false)
+            assertEquals(false, repository.isSnoozeStored())
+        }
+
+    @Test
+    fun `a snooze switched off and on by hand during Bedtime is not Bedtime's any more`() =
+        runBlocking {
+            val repository = repository()
+            repository.setFollowBedtime(true)
+            repository.onBedtimeReading(active = true)
+            repository.toggleSnooze()
+            repository.setSnoozeEnabled(true)
+            repository.onBedtimeReading(active = false)
+            assertEquals(true, repository.isSnoozeStored())
+        }
+
+    @Test
     fun `a Bedtime reading that comes in after switching Follow Bedtime off does nothing`() =
         runBlocking {
             val repository = repository()

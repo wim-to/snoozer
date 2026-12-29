@@ -69,8 +69,10 @@ object SnoozeMode {
             // Every write changes the Do Not Disturb configuration (and wakes automation apps
             // watching it), so only send the state when it actually changes.
             val on = enabled && active
-            if (id == lastRuleId && on == lastActive) return
             val state = if (on) Condition.STATE_TRUE else Condition.STATE_FALSE
+            // Android forgets the state when the user edits the mode or switches it off and on, so ask.
+            // A mode the user stopped by hand stays stopped: Android keeps that until the state is false.
+            if (id == lastRuleId && on == lastActive && manager.getAutomaticZenRuleState(id) == state) return
             manager.setAutomaticZenRuleState(
                 id,
                 Condition(CONDITION_ID, context.getString(R.string.mode_trigger_description), state),
@@ -137,7 +139,7 @@ object SnoozeMode {
 
     /**
      * Renames the mode. Called only when the user saves a new name in Snoozer; Android keeps a
-     * name the user set in Settings › Modes, in which case this has no effect.
+     * name the user set in Settings › Modes, in which case this has no effect. Follow it with [apply].
      */
     @Synchronized
     fun rename(
@@ -159,6 +161,8 @@ object SnoozeMode {
             val (id, rule) = manager.automaticZenRules.entries.firstOrNull() ?: return
             if (rule.name != name) {
                 manager.updateAutomaticZenRule(id, AutomaticZenRule.Builder(rule).setName(name).build())
+                // Android switches a mode off when its app changes it, so the next [apply] sends the state again.
+                lastActive = null
             }
         } catch (error: RuntimeException) {
             Log.w("Snoozer", "Could not rename the Snoozer mode", error)

@@ -78,7 +78,7 @@
     <string name="guide_access_why_title">Pourquoi est-ce nécessaire ?</string>
     <string name="guide_access_why_body">Android ne permet qu\'aux apps ayant accès aux notifications de mettre en pause celles des autres apps. Sans cet accès, Snoozer ne peut pas fonctionner.</string>
     <string name="guide_access_step1">Appuyez sur « Ouvrir les paramètres » ci-dessous.</string>
-    <string name="guide_access_step2">Trouvez %1$s dans la liste et activez « Autoriser l\'accès aux notifications ».</string>
+    <string name="guide_access_step2">Activez « Autoriser l\'accès aux notifications ». Si une liste s\'affiche, choisissez d\'abord %1$s.</string>
     <string name="guide_access_step3">Confirmez en appuyant sur « Autoriser ».</string>
     <string name="guide_access_step4">Revenez ici. Le bouton de pause est prêt à l\'emploi.</string>
     <string name="guide_access_open_settings">Ouvrir les paramètres</string>
@@ -86,7 +86,7 @@
     <string name="guide_access_granted_body">L\'accès aux notifications est activé. Vous pouvez maintenant mettre toutes les notifications en pause d\'un seul geste.</string>
     <string name="guide_access_back_home">Retour à Snoozer</string>
     <string name="guide_access_restricted_title">Interrupteur grisé ?</string>
-    <string name="guide_access_restricted_body">Si vous avez installé Snoozer en dehors d\'une boutique d\'applications, Android bloque d\'abord ce paramètre. Ouvrez Infos sur l\'appli, appuyez sur le menu ⋮ en haut, choisissez « Autoriser les paramètres restreints », puis réessayez.</string>
+    <string name="guide_access_restricted_body">Si vous avez installé Snoozer en dehors d\'une boutique d\'applications, Android bloque d\'abord ce paramètre. Appuyez une fois sur l\'interrupteur grisé et fermez le message. Ouvrez ensuite Infos sur l\'appli, appuyez sur le menu ⋮ en haut, choisissez « Autoriser les paramètres restreints », puis réessayez.</string>
     <string name="guide_access_open_app_info">Ouvrir Infos sur l\'appli</string>
     <string name="guide_access_privacy_title">Votre confidentialité</string>
     <string name="guide_access_privacy_body">Snoozer utilise cet accès uniquement pour mettre en pause et restaurer les notifications. Il ne stocke ni ne partage jamais leur contenu, et n\'a pas accès à Internet.</string>

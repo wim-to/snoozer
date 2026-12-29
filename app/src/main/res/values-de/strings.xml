@@ -77,7 +77,7 @@
     <string name="guide_access_why_title">Warum ist das nötig?</string>
     <string name="guide_access_why_body">Android erlaubt nur Apps mit Benachrichtigungszugriff, Benachrichtigungen anderer Apps schlummern zu lassen. Ohne diesen Zugriff kann Snoozer nicht arbeiten.</string>
     <string name="guide_access_step1">Tippe unten auf „Zu den Einstellungen“.</string>
-    <string name="guide_access_step2">Suche %1$s in der Liste und aktiviere „Benachrichtigungszugriff zulassen“.</string>
+    <string name="guide_access_step2">Aktiviere „Benachrichtigungszugriff erlauben“. Wenn du eine Liste siehst, wähle zuerst %1$s.</string>
     <string name="guide_access_step3">Bestätige mit „Zulassen“.</string>
     <string name="guide_access_step4">Komm hierher zurück. Der Schlummer-Button ist jetzt einsatzbereit.</string>
     <string name="guide_access_open_settings">Zu den Einstellungen</string>
@@ -85,7 +85,7 @@
     <string name="guide_access_granted_body">Der Benachrichtigungszugriff ist aktiv. Du kannst jetzt mit einem Tippen alle Benachrichtigungen schlummern lassen.</string>
     <string name="guide_access_back_home">Zurück zu Snoozer</string>
     <string name="guide_access_restricted_title">Schalter ausgegraut?</string>
-    <string name="guide_access_restricted_body">Wenn du Snoozer außerhalb eines App-Stores installiert hast, sperrt Android diese Einstellung zunächst. Öffne die App-Info, tippe oben auf das ⋮-Menü, wähle „Eingeschränkte Einstellungen zulassen“ und versuche es erneut.</string>
+    <string name="guide_access_restricted_body">Wenn du Snoozer außerhalb eines App-Stores installiert hast, sperrt Android diese Einstellung zunächst. Tippe einmal auf den ausgegrauten Schalter und schließe die Meldung. Öffne dann die App-Info, tippe oben auf das ⋮-Menü, wähle „Eingeschränkte Einstellungen zulassen“ und versuche es erneut.</string>
     <string name="guide_access_open_app_info">App-Info öffnen</string>
     <string name="guide_access_privacy_title">Deine Privatsphäre</string>
     <string name="guide_access_privacy_body">Snoozer nutzt diesen Zugriff nur, um Benachrichtigungen schlummern zu lassen und wiederherzustellen. Inhalte werden nie gespeichert oder geteilt, und die App hat keinen Internetzugriff.</string>

@@ -20,6 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
 import to.wim.snoozer.R
 
@@ -52,7 +54,18 @@ fun BoldLargeTopAppBar(
                 // The closed bar has room for one line; the open one shows a long title (large
                 // text, German) in full.
                 val open = LocalTextStyle.current.fontSize == type.headlineLarge.fontSize
-                Text(title, maxLines = if (open) 2 else 1, overflow = TextOverflow.Ellipsis)
+                // A single long word (German) that doesn't fit gets a hyphen; more words break between them.
+                val oneWord = ' ' !in title
+                Text(
+                    title,
+                    maxLines = if (open) 2 else 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style =
+                        LocalTextStyle.current.copy(
+                            hyphens = if (open && oneWord) Hyphens.Auto else Hyphens.None,
+                            lineBreak = if (open && oneWord) LineBreak.Heading else LineBreak.Simple,
+                        ),
+                )
             },
             modifier = modifier,
             navigationIcon = navigationIcon,

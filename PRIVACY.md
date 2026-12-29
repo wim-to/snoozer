@@ -1,6 +1,6 @@
 # Snoozer privacy policy
 
-_Last updated: 24 December 2026 (empty group headers)_
+_Last updated: 29 December 2026 (list of what is stored completed)_
 
 Snoozer is designed to collect nothing.
 
@@ -23,12 +23,15 @@ this access only to:
 If you switch on the optional **Mode**, Snoozer also asks for **Do Not Disturb access**. It uses that
 only to add its own mode, switch it on and off with snoozing, and delete it again.
 
+On Android 13 and later it asks for permission to show **notifications**, only for its own persistent
+notification and toast messages.
+
 ## What the app stores
 
 On your device only, Snoozer stores:
 
-- whether snoozing is switched on;
-- your settings: the toast message, the persistent notification, the optional mode and the
+- whether snoozing is switched on, and since when;
+- your settings: the theme and colors, the toast message, the persistent notification, the optional mode and the
   name you gave it, and Follow Bedtime;
 - for Follow Bedtime, whether Bedtime was on at the last check and whether Snoozer started the
   current snooze because of it;
@@ -37,7 +40,8 @@ On your device only, Snoozer stores:
   posting app gave the notification, never its text. Some apps put a conversation or account
   id in that label. A key is forgotten when its notification is back, at the latest 7 days after
   you unsnooze. If you take away notification access first, the list stays until you give it back or
-  uninstall the app.
+  uninstall the app. While snoozing is on, Snoozer also keeps apart which of these keys were left from an
+  earlier time, and after unsnoozing until when it waits for the last ones.
 
 Your settings (theme, toast message, persistent notification, mode and its name) are included in
 Android's own backup to your Google account, if you turned that on, and in a transfer to a new
@@ -52,8 +56,9 @@ crash-reporting SDKs, and cannot send data anywhere.
 
 ## Follow Bedtime (optional)
 
-If you grant the two permissions for **Follow Bedtime** with adb and switch it on, Snoozer asks
-Android, on your device, for the state of its notification service. That report holds more than
+If you grant the two permissions for **Follow Bedtime** with adb, Snoozer asks Android, on your
+device, for the state of its notification service: while Follow Bedtime is on, and when you open
+Snoozer's settings, to show whether Bedtime is on. That report holds more than
 the modes (among other things, which apps posted notifications). Snoozer only looks at the list
 of active modes in it to see whether Bedtime is on; nothing from it is stored or sent anywhere.
 

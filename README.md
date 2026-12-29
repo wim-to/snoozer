@@ -27,7 +27,7 @@ Source available for reference; all rights reserved. See [LICENSE](LICENSE).
 
 ## Quick start
 
-Install the latest `snoozer-x.y.z.apk` from [Releases](https://github.com/wim-to/snoozer/releases), open it, tap **Enable notification access** and tap **Snooze**.
+Install the latest `snoozer-x.y.z.apk` from [Releases](https://github.com/wim-to/snoozer/releases), open it, tap **Allow access** and tap **Snooze**.
 
 To build and install a debug build from source on a connected phone:
 
@@ -41,12 +41,12 @@ cd snoozer
 
 | Area | Technology |
 |---|---|
-| Language | Kotlin 2.4, coroutines and `StateFlow` |
+| Language | Kotlin 2.5, coroutines and `StateFlow` |
 | UI | Jetpack Compose, Material 3 (dynamic colour), `androidx.graphics:graphics-shapes` |
 | Storage | Jetpack DataStore (Preferences) |
 | Platform APIs | `NotificationListenerService`, `TileService`, `AutomaticZenRule` (modes), app shortcuts, Locale/Tasker plug-in intents |
-| Build | Gradle 9.8 (Kotlin DSL, version catalog), AGP 9.4, R8 |
-| CI/CD | GitHub Actions: tests, lint and an installable debug APK on every pull request; versioned, signed release APKs; Dependabot |
+| Build | Gradle 9.9 (Kotlin DSL, version catalog), AGP 9.5, R8 |
+| CI/CD | GitHub Actions: an installable debug APK on every pull request, tests and lint on `main` and on pull requests from others; versioned, signed release APKs; Dependabot |
 | Tests | JUnit 4 (JVM unit tests) |
 
 ## Quick installation

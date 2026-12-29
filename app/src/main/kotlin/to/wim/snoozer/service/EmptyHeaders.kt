@@ -23,6 +23,12 @@ internal object EmptyHeaders {
         val names: Set<String>,
     )
 
+    /**
+     * The summary Android makes itself for an app's loose notifications: never anything but an icon. For
+     * this one the groups are Android's own, because its notifications have no group from their app.
+     */
+    val MADE_BY_ANDROID = Header(title = null, more = false, names = emptySet())
+
     /** Only a title that says no more than the app's or channel's name, or no title at all. */
     fun isEmpty(header: Header): Boolean {
         val title = header.title?.trim().orEmpty()

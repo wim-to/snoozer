@@ -8,6 +8,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown: # A release that turns out to be malicious is usually caught within days.
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       gradle-minor-and-patch:
@@ -20,6 +22,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown: # A release that turns out to be malicious is usually caught within days.
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       actions-minor-and-patch:

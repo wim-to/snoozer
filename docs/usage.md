@@ -4,7 +4,7 @@
 
 1. Open Snoozer and tap **Allow access** under the toggle.
 2. In the system screen, switch Snoozer on and confirm.
-3. If the switch is greyed out (Android 13+, apps installed outside a store), tap **Open App info** in the guide. Then choose **⋮ › Allow restricted settings** and try again.
+3. If the switch is grayed out (Android 13+, apps installed outside a store), tap it once and close the message: only then does Android offer the way around it. Then tap **Open App info** in the guide, choose **⋮ › Allow restricted settings** and try again.
 4. Back in Snoozer, the guide shows **You're all set**.
 
 Without access, the tile and shortcut open this guide instead of toggling.
@@ -23,6 +23,7 @@ A few things to know:
 - **Clear all** in Android's notification shade also throws away everything that is snoozed. Android does that itself; Snoozer can't bring those back.
 - Unsnooze before you uninstall Snoozer, clear its storage or take away its notification access. Otherwise what is snoozed stays hidden for up to 7 days. Only when you took away access can you still get it back sooner: allow access again and unsnooze.
 - If one app has more than 45 notifications (20 on Android 11), the newest come back first. The rest follow as you dismiss some of them, because Android throws away what an app has too many of. Dismiss them one by one: **Clear all** would throw away the rest too.
+- From Android 15 on, Android may throw away a notification that is more than 14 days old when it comes back. So don't leave snoozing on for more than two weeks if you want everything back.
 
 Android can hold 500 snoozed notifications. Snoozer stops at 400, because at 500 nothing can be brought back early; from then on new notifications stay visible.
 
@@ -84,7 +85,7 @@ Contract details: [api.md](api.md).
 
 | Problem | Fix |
 |---|---|
-| Notification access switch grayed out | **App info › ⋮ › Allow restricted settings**, then retry |
+| Notification access switch grayed out | Tap the switch once and close the message, then **App info › ⋮ › Allow restricted settings**, then retry |
 | Some notifications stay | They are non-clearable (calls, media, navigation) and are left alone by design. A notification that shares a group with a call or player can stay too |
 | Tile says "Setup needed" or opens the guide | Notification access was revoked; grant it again |
 | Toast or persistent notification doesn't appear | Allow notifications for Snoozer (Android 13+); the setting opens the right screen if they are blocked |

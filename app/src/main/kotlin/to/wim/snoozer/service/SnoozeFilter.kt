@@ -20,6 +20,9 @@ internal object SnoozeFilter {
         flags: Int,
     ): Boolean = !own && clearable && !mediaSession && category !in LIVE_CATEGORIES && !isAutogroupSummary(flags)
 
-    /** Hiding this one is no loss: Android makes it itself, and again when needed. */
+    /**
+     * Hiding this one is no loss: Android makes it itself, and again when needed. Up to Android 13 it is
+     * hidden along with its group all the same, and Android then forgets that it made it (see [EmptyHeaders]).
+     */
     fun isAutogroupSummary(flags: Int): Boolean = flags and FLAG_AUTOGROUP_SUMMARY != 0
 }
