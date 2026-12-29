@@ -35,6 +35,7 @@
     <string name="bedtime_setup_title">Configuración única</string>
     <string name="bedtime_setup">Repítelo después de reinstalar Snoozer. Las actualizaciones conservan los permisos.</string>
     <string name="bedtime_copy">Copiar comandos</string>
+    <string name="bedtime_copied">Comandos copiados</string>
     <string name="bedtime_check_now">Comprobar ahora</string>
     <string name="bedtime_status_needs_setup">Falta configurar: sigue los pasos de Configuración única.</string>
     <string name="bedtime_status_unreadable">No se puede leer el estado del modo Descanso en este teléfono.</string>

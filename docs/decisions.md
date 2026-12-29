@@ -1,5 +1,12 @@
 # Technical decisions
 
+## 2026-12-29: Material 3 check of components, animations and shadows
+
+- **The snooze button lost its shadow** and is light blue instead of grey when off. Every other change is in
+  `docs/design.md`.
+- **No preview of the previous screen during the back gesture.** Tried: with the shared axis the two screens
+  showed through each other while the finger rested. Back itself works as before.
+
 ## 2026-12-29: Fixes from the eleventh and twelfth full audits
 
 - **An empty summary made by Android itself is removed too** (Android 11 to 13). It only ever holds the app's

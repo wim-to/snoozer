@@ -13,7 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import to.wim.snoozer.data.ThemeMode
 import to.wim.snoozer.snoozerApp
@@ -96,9 +99,21 @@ private val DarkColors =
         surfaceContainerHighest = Color(0xFF343538),
     )
 
-// Screen titles (top bars, the status on the home screen) are bold.
+// Screen titles (top bars, the status on the home screen) are bold. A word that doesn't fit on a
+// line of its own (German, large text) gets a hyphen; otherwise lines only break between words.
 private val AppTypography: Typography =
-    Typography().run { copy(titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold)) }
+    Typography().run {
+        fun TextStyle.hyphenated() = copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Simple)
+        copy(
+            headlineSmall = headlineSmall.hyphenated(),
+            titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold).hyphenated(),
+            titleMedium = titleMedium.hyphenated(),
+            bodyLarge = bodyLarge.hyphenated(),
+            bodyMedium = bodyMedium.hyphenated(),
+            bodySmall = bodySmall.hyphenated(),
+            labelLarge = labelLarge.hyphenated(),
+        )
+    }
 
 @Composable
 fun SnoozerTheme(

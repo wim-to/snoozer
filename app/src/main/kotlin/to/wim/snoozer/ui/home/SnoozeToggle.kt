@@ -1,16 +1,11 @@
 package to.wim.snoozer.ui.home
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -18,6 +13,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
@@ -45,12 +41,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import to.wim.snoozer.R
+import to.wim.snoozer.ui.theme.Motion
 import kotlin.math.roundToInt
 
 val SnoozeToggleSize: Dp = 232.dp
 
 private const val ROTATION_PERIOD_MS = 60_000
 private const val BREATH_HALF_CYCLE_MS = 2_600
+private const val BREATH_SCALE = 1.03f
 
 /**
  * The big snooze switch: a Material 3 Expressive cookie shape that morphs into a slowly turning
@@ -68,13 +66,15 @@ fun SnoozeToggle(
 ) {
     val small = size < SnoozeToggleSize
     val colors = MaterialTheme.colorScheme
+    val motion = MaterialTheme.motionScheme
     val containerColor by animateColorAsState(
         targetValue =
             when {
                 !enabled -> colors.onSurface.copy(alpha = 0.10f)
                 snoozed -> colors.primary
-                else -> colors.surfaceContainerHighest
+                else -> colors.secondaryContainer
             },
+        animationSpec = motion.defaultEffectsSpec(),
         label = "toggle-container",
     )
     val contentColor by animateColorAsState(
@@ -84,6 +84,7 @@ fun SnoozeToggle(
                 snoozed -> colors.onPrimary
                 else -> colors.primary
             },
+        animationSpec = motion.defaultEffectsSpec(),
         label = "toggle-content",
     )
 
@@ -91,28 +92,30 @@ fun SnoozeToggle(
     val pressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
         targetValue = if (pressed) 0.93f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = motion.fastSpatialSpec(),
         label = "toggle-press",
     )
     // Animated values below are read inside graphicsLayer {} (layer phase), not during
     // composition, so the running animations never recompose the toggle's content.
-    val breathScale =
-        if (animate && snoozed && enabled) {
-            rememberInfiniteTransition(label = "breath").animateFloat(
-                initialValue = 1f,
-                targetValue = 1.03f,
-                animationSpec = infiniteRepeatable(tween(BREATH_HALF_CYCLE_MS, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-                label = "breath-scale",
-            )
+    val breath = remember { Animatable(1f) }
+    val settleSpec = motion.slowSpatialSpec<Float>()
+    LaunchedEffect(snoozed, enabled, animate) {
+        if (snoozed && enabled && animate) {
+            while (true) {
+                breath.animateTo(BREATH_SCALE, tween(BREATH_HALF_CYCLE_MS, easing = FastOutSlowInEasing))
+                breath.animateTo(1f, tween(BREATH_HALF_CYCLE_MS, easing = FastOutSlowInEasing))
+            }
         } else {
-            null
+            // Eases back from wherever it was; dropping the scale at once showed as a jump.
+            breath.animateTo(1f, settleSpec)
         }
+    }
 
-    // Expressive morph: cookie when awake, flower while snoozing, with a bouncy spring.
+    // Expressive morph: cookie when awake, flower while snoozing.
     val morphProgress =
         animateFloatAsState(
             targetValue = if (snoozed && enabled) 1f else 0f,
-            animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow),
+            animationSpec = motion.slowSpatialSpec(),
             label = "toggle-morph",
         )
     // While snoozing the shape turns very slowly; when woken it settles on a resting angle.
@@ -125,7 +128,7 @@ fun SnoozeToggle(
             }
         } else {
             val step = ExpressiveShapes.COOKIE_SYMMETRY_DEGREES
-            rotation.animateTo((rotation.value / step).roundToInt() * step, spring(stiffness = Spring.StiffnessVeryLow))
+            rotation.animateTo((rotation.value / step).roundToInt() * step, settleSpec)
             rotation.snapTo(rotation.value % 360f)
         }
     }
@@ -136,12 +139,11 @@ fun SnoozeToggle(
             modifier
                 .size(size)
                 .graphicsLayer {
-                    val scale = pressScale * (breathScale?.value ?: 1f)
+                    val scale = pressScale * breath.value
                     scaleX = scale
                     scaleY = scale
                     shape = MorphShape(ExpressiveShapes.CookieToFlower, morphProgress.value, rotation.value)
                     clip = true
-                    shadowElevation = if (enabled) 10.dp.toPx() else 0f
                 }.background(containerColor)
                 .toggleable(
                     value = snoozed,
@@ -153,28 +155,32 @@ fun SnoozeToggle(
                 ).semantics { stateDescription = stateText },
         contentAlignment = Alignment.Center,
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(
-                painter = painterResource(if (snoozed) R.drawable.ic_notifications_paused else R.drawable.ic_notifications),
-                contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(if (small) 48.dp else 72.dp),
-            )
-            val labelStyle = if (small) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall
-            Text(
-                text = stringResource(if (snoozed) R.string.toggle_unsnooze else R.string.toggle_snooze),
-                style = labelStyle,
-                // Large text shrinks to fit rather than running over the edge of the shape.
-                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp / LocalDensity.current.fontScale, maxFontSize = labelStyle.fontSize),
-                maxLines = 1,
-                modifier = Modifier.padding(horizontal = 24.dp),
-                fontWeight = FontWeight.SemiBold,
-                color = contentColor,
-                textAlign = TextAlign.Center,
-            )
+        // The bell and the label change together, along with the status text below the toggle.
+        AnimatedContent(snoozed, transitionSpec = { Motion.fadeThrough() }, label = "toggle-label") { showSnoozed ->
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    painter = painterResource(if (showSnoozed) R.drawable.ic_notifications_paused else R.drawable.ic_notifications),
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(if (small) 48.dp else 72.dp),
+                )
+                val labelStyle = if (small) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall
+                Text(
+                    text = stringResource(if (showSnoozed) R.string.toggle_unsnooze else R.string.toggle_snooze),
+                    style = labelStyle,
+                    // Large text shrinks to fit rather than running over the edge of the shape.
+                    autoSize = TextAutoSize.StepBased(minFontSize = 12.sp / LocalDensity.current.fontScale, maxFontSize = labelStyle.fontSize),
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                    fontWeight = FontWeight.SemiBold,
+                    color = contentColor,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }

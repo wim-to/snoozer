@@ -1,6 +1,7 @@
 package to.wim.snoozer.ui.theme
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
@@ -52,6 +54,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -188,11 +191,23 @@ fun MainSwitch(
     enabled: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
+    val motion = MaterialTheme.motionScheme
+    // In step with the switch itself, which also glides to its new color.
+    val container by animateColorAsState(
+        if (checked) colors.primaryContainer else colors.surfaceContainerHighest,
+        motion.defaultEffectsSpec(),
+        label = "main-switch-container",
+    )
+    val content by animateColorAsState(
+        if (checked) colors.onPrimaryContainer else colors.onSurface,
+        motion.defaultEffectsSpec(),
+        label = "main-switch-content",
+    )
     Surface(
         modifier = modifier.fillMaxWidth().padding(horizontal = TileDefaults.Margin),
         shape = RoundedCornerShape(36.dp),
-        color = if (checked) colors.primaryContainer else colors.surfaceContainerHighest,
-        contentColor = if (checked) colors.onPrimaryContainer else colors.onSurface,
+        color = container,
+        contentColor = content,
     ) {
         Row(
             modifier =
@@ -204,7 +219,12 @@ fun MainSwitch(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                // The summary stays readable: it says why the switch is off limits.
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    modifier = Modifier.alpha(if (enabled) 1f else DisabledAlpha),
+                )
                 if (summary != null) Text(summary, style = MaterialTheme.typography.bodyMedium)
             }
             SettingSwitch(checked = checked, enabled = enabled)
@@ -283,7 +303,9 @@ fun SwitchSetting(
                         Modifier
                             .fillMaxWidth()
                             .then(if (onWarningClick != null) Modifier.clickable(role = Role.Button, onClick = onWarningClick) else Modifier)
-                            .padding(start = if (icon != null) 56.dp else 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
+                            .heightIn(min = 48.dp)
+                            .wrapContentHeight()
+                            .padding(start = if (icon != null) 56.dp else 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
                 )
             }
         }
@@ -399,7 +421,7 @@ fun ExpandableSetting(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var expanded by rememberSaveable(key) { mutableStateOf(initiallyExpanded) }
-    val chevronRotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
+    val chevronRotation by animateFloatAsState(if (expanded) 180f else 0f, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "chevron")
     val stateText = stringResource(if (expanded) R.string.section_expanded else R.string.section_collapsed)
     Tile {
         Column {

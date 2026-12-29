@@ -35,6 +35,7 @@
     <string name="bedtime_setup_title">Configurazione iniziale</string>
     <string name="bedtime_setup">Ripeti dopo aver reinstallato Snoozer. Con gli aggiornamenti le autorizzazioni restano.</string>
     <string name="bedtime_copy">Copia comandi</string>
+    <string name="bedtime_copied">Comandi copiati</string>
     <string name="bedtime_check_now">Controlla ora</string>
     <string name="bedtime_status_needs_setup">Configurazione necessaria: segui i passaggi in Configurazione iniziale.</string>
     <string name="bedtime_status_unreadable">Impossibile leggere lo stato della modalità Riposo su questo telefono.</string>

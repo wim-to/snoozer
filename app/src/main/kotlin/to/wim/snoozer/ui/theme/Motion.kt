@@ -2,6 +2,7 @@ package to.wim.snoozer.ui.theme
 
 import android.provider.Settings
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -12,9 +13,13 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
+import androidx.lifecycle.compose.LifecycleResumeEffect
 
 // Design kit for this app.
 
@@ -35,6 +40,14 @@ object Motion {
         durationMillis: Int = MEDIUM_2,
         delayMillis: Int = 0,
     ): FiniteAnimationSpec<T> = tween(durationMillis, delayMillis, Standard)
+
+    /** Fade through for text that is replaced in place: the old text is gone before the new one appears. */
+    fun fadeThrough(): ContentTransform =
+        ContentTransform(
+            targetContentEnter = fadeIn(fadeSpec(210, delayMillis = 90)),
+            initialContentExit = fadeOut(fadeSpec(90)),
+            sizeTransform = SizeTransform(clip = false),
+        )
 
     /** Progress bars and other values that move to a new state. */
     fun <T> progressSpec(): FiniteAnimationSpec<T> = tween(LONG_2, easing = Emphasized)
@@ -62,7 +75,12 @@ object Motion {
 @Composable
 fun rememberReducedMotion(): Boolean {
     val context = LocalContext.current
-    return remember(context) {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+
+    fun read() = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    var reduced by remember(context) { mutableStateOf(read()) }
+    LifecycleResumeEffect(context) {
+        reduced = read() // Changed in the system settings meanwhile.
+        onPauseOrDispose { }
     }
+    return reduced
 }

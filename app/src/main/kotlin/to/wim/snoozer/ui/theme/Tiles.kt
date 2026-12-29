@@ -175,4 +175,4 @@ fun TileRow(
     )
 }
 
-private const val DisabledAlpha = 0.38f
+internal const val DisabledAlpha = 0.38f

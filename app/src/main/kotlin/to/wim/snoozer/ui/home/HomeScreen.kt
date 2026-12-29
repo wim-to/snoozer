@@ -1,5 +1,7 @@
 package to.wim.snoozer.ui.home
 
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -37,13 +39,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -53,11 +58,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toOffset
 import to.wim.snoozer.R
 import to.wim.snoozer.ui.theme.IconTooltip
+import to.wim.snoozer.ui.theme.Motion
 import to.wim.snoozer.ui.theme.SnoozerTheme
 import to.wim.snoozer.ui.theme.rememberReducedMotion
 
 /** Slow cross-fade into and out of the snoozing look. */
 private const val GLOW_FADE_MS = 1_600
+
+/** On a dark page the light glow comes too close to the light text at full strength. */
+private const val DARK_GLOW = 0.6f
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,6 +124,7 @@ fun HomeScreen(
                     primary = colors.primary,
                     secondary = colors.tertiary,
                     center = toggleCenter?.minus(boxOrigin),
+                    strength = if (colors.surface.luminance() < 0.5f) DARK_GLOW else 1f,
                     animate = animate,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -125,7 +135,8 @@ fun HomeScreen(
                     .padding(innerPadding),
             ) {
                 // On a phone on its side the full size would push the status text off the screen.
-                val toggleSize = (maxHeight * 0.55f).coerceIn(144.dp, SnoozeToggleSize)
+                // Without access there is a button below it too, and that is the one to tap.
+                val toggleSize = (maxHeight * if (accessGranted) 0.55f else 0.4f).coerceIn(128.dp, SnoozeToggleSize)
                 Column(
                     modifier =
                         Modifier
@@ -166,35 +177,64 @@ fun HomeScreen(
     }
 }
 
+private enum class HomeStatus(
+    @param:StringRes val title: Int,
+    @param:StringRes val body: Int,
+) {
+    Awake(R.string.status_active_title, R.string.status_active_body),
+    Snoozing(R.string.status_snoozed_title, R.string.status_snoozed_body),
+    NoAccess(R.string.status_no_access_title, R.string.status_no_access_body),
+
+    /** Access was taken away while snoozing: only Snoozer can bring those back early. */
+    NoAccessSnoozing(R.string.status_no_access_title, R.string.status_no_access_snoozed_body),
+}
+
 @Composable
 private fun StatusText(
     snoozed: Boolean,
     accessGranted: Boolean,
 ) {
-    val (title, body) =
+    val status =
         when {
-            // Access was taken away while snoozing: only Snoozer can bring those back early.
-            !accessGranted && snoozed -> R.string.status_no_access_title to R.string.status_no_access_snoozed_body
-            !accessGranted -> R.string.status_no_access_title to R.string.status_no_access_body
-            snoozed -> R.string.status_snoozed_title to R.string.status_snoozed_body
-            else -> R.string.status_active_title to R.string.status_active_body
+            !accessGranted -> if (snoozed) HomeStatus.NoAccessSnoozing else HomeStatus.NoAccess
+            snoozed -> HomeStatus.Snoozing
+            else -> HomeStatus.Awake
         }
+    Box(contentAlignment = Alignment.TopCenter) {
+        // Both texts a tap switches between keep their room, so the toggle doesn't move under the finger.
+        if (accessGranted) {
+            listOf(HomeStatus.Awake, HomeStatus.Snoozing).forEach { StatusLines(it, Modifier.alpha(0f).clearAndSetSemantics {}) }
+        }
+        AnimatedContent(
+            targetState = status,
+            contentAlignment = Alignment.TopCenter,
+            transitionSpec = { Motion.fadeThrough() },
+            label = "status",
+        ) { StatusLines(it) }
+    }
+}
+
+@Composable
+private fun StatusLines(
+    status: HomeStatus,
+    modifier: Modifier = Modifier,
+) {
     Column(
-        modifier = Modifier.widthIn(max = 360.dp),
+        modifier = modifier.widthIn(max = 360.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = stringResource(title),
+            text = stringResource(status.title),
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            text = stringResource(body),
+            text = stringResource(status.body),
             style = MaterialTheme.typography.bodyLarge,
             // The glow behind it leaves too little contrast for the softer text color.
-            color = if (snoozed && accessGranted) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (status == HomeStatus.Snoozing) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }

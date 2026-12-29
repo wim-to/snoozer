@@ -35,6 +35,7 @@
     <string name="bedtime_setup_title">Configuration unique</string>
     <string name="bedtime_setup">Recommencez après avoir réinstallé Snoozer. Les mises à jour conservent les autorisations.</string>
     <string name="bedtime_copy">Copier les commandes</string>
+    <string name="bedtime_copied">Commandes copiées</string>
     <string name="bedtime_check_now">Vérifier maintenant</string>
     <string name="bedtime_status_needs_setup">Configuration requise : suivez les étapes de la Configuration unique.</string>
     <string name="bedtime_status_unreadable">Impossible de lire l\'état du Coucher sur ce téléphone.</string>
@@ -70,7 +71,7 @@
     <string name="tile_subtitle_setup">Configuration requise</string>
 
     <string name="shortcut_toggle_short">Pause oui/non</string>
-    <string name="shortcut_toggle_long">Activer/désactiver la pause</string>
+    <string name="shortcut_toggle_long">Pause oui/non</string>
 
     <string name="guide_how_title">Comment l\'activer</string>
 

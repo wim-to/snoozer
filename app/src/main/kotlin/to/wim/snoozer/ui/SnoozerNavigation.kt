@@ -22,12 +22,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -77,11 +79,13 @@ fun SnoozerNavigation(
     var bedtimeReady by remember { mutableStateOf(BedtimeMonitor.hasPermissions(context)) }
     LifecycleResumeEffect(Unit) {
         // Permission or access may have changed in Settings while we were away.
+        app.refreshSnoozeCues()
+        onPauseOrDispose { }
+    }
+    OnResumeOrFocus {
         canPostNotifications = SnoozeIndicator.canPost(context)
         hasPolicyAccess = SnoozeMode.hasAccess(context)
         bedtimeReady = BedtimeMonitor.hasPermissions(context)
-        app.refreshSnoozeCues()
-        onPauseOrDispose { }
     }
 
     // Android 13+ needs the notification permission for the persistent notification and the toasts.
@@ -114,18 +118,21 @@ fun SnoozerNavigation(
 
     val backStack = rememberSaveable(saver = BackStackSaver) { mutableStateListOf(Screen.Home) }
 
+    // Each screen keeps its scroll position while another one is on top of it.
+    val screenStates = rememberSaveableStateHolder()
+
     fun push(screen: Screen) {
         if (backStack.last() != screen) backStack.add(screen)
     }
 
     fun pop() {
-        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+        if (backStack.size > 1) screenStates.removeState(backStack.removeAt(backStack.lastIndex).encode())
     }
 
     LaunchedEffect(requested) {
         if (requested != null) {
             if (requested == Destination.Home) {
-                while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+                while (backStack.size > 1) pop()
             } else {
                 push(Screen(requested))
             }
@@ -145,92 +152,97 @@ fun SnoozerNavigation(
         },
         label = "screen",
     ) { screen ->
-        when (screen.destination) {
-            Destination.Home -> {
-                HomeScreen(
-                    snoozed = snoozed == true,
-                    accessGranted = accessGranted,
-                    onSnoozeChange = { enabled ->
-                        app.appScope.launch { repository.setSnoozeEnabled(enabled) }
-                        if (enabled && indicatorEnabled) ensureCanPostNotifications(fromSettingsItem = false)
-                    },
-                    onOpenAccessGuide = { push(Screen(Destination.AccessGuide)) },
-                    onOpenSettings = { push(Screen.Settings) },
-                )
-            }
+        screenStates.SaveableStateProvider(screen.encode()) {
+            when (screen.destination) {
+                Destination.Home -> {
+                    HomeScreen(
+                        snoozed = snoozed == true,
+                        accessGranted = accessGranted,
+                        onSnoozeChange = { enabled ->
+                            app.appScope.launch { repository.setSnoozeEnabled(enabled) }
+                            if (enabled && indicatorEnabled) ensureCanPostNotifications(fromSettingsItem = false)
+                        },
+                        onOpenAccessGuide = { push(Screen(Destination.AccessGuide)) },
+                        onOpenSettings = { push(Screen.Settings) },
+                    )
+                }
 
-            Destination.AccessGuide -> {
-                AccessGuideScreen(accessGranted = accessGranted, onBack = ::pop)
-            }
+                Destination.AccessGuide -> {
+                    AccessGuideScreen(accessGranted = accessGranted, onBack = ::pop)
+                }
 
-            Destination.Settings -> {
-                // One fresh Bedtime reading so the status line is current.
-                LaunchedEffect(Unit) { app.appScope.launch { BedtimeMonitor.read(app) } }
-                SettingsScreen(
-                    page = screen.page,
-                    onOpenPage = { push(Screen.page(it)) },
-                    state =
-                        SettingsState(
-                            toastEnabled = toastEnabled,
-                            toastBlocked = toastEnabled && !canPostNotifications,
-                            indicatorEnabled = indicatorEnabled,
-                            indicatorBlocked = indicatorEnabled && !canPostNotifications,
-                            modeSupported = SnoozeMode.isSupported(),
-                            modeEnabled = modeEnabled,
-                            modeBlocked = modeEnabled && !hasPolicyAccess,
-                            modeName = modeName,
-                            followBedtime = followBedtime,
-                            bedtimeReady = bedtimeReady,
-                            bedtimeStatus = bedtimeStatus,
-                            appearance = appearance ?: Appearance(),
-                        ),
-                    actions =
-                        SettingsActions(
-                            onToastEnabledChange = { enabled ->
-                                app.appScope.launch { repository.setToastEnabled(enabled) }
-                                // Android shows no toasts from an app in the background without it.
-                                if (enabled) ensureCanPostNotifications(fromSettingsItem = true)
-                            },
-                            onIndicatorEnabledChange = { enabled ->
-                                app.appScope.launch { repository.setIndicatorEnabled(enabled) }
-                                if (enabled) ensureCanPostNotifications(fromSettingsItem = true)
-                            },
-                            onModeEnabledChange = { enabled ->
-                                app.appScope.launch {
-                                    repository.setModeEnabled(enabled)
-                                    if (!enabled) {
-                                        // Wait until everyone sees "off", so nothing recreates the mode.
-                                        repository.cueSettings.first { it?.mode == false }
-                                        SnoozeMode.remove(app)
-                                        app.refreshSnoozeCues() // In case it was switched on again meanwhile.
+                Destination.Settings -> {
+                    // One fresh Bedtime reading so the status line is current.
+                    LifecycleResumeEffect(Unit) {
+                        app.appScope.launch { BedtimeMonitor.read(app) }
+                        onPauseOrDispose { }
+                    }
+                    SettingsScreen(
+                        page = screen.page,
+                        onOpenPage = { push(Screen.page(it)) },
+                        state =
+                            SettingsState(
+                                toastEnabled = toastEnabled,
+                                toastBlocked = toastEnabled && !canPostNotifications,
+                                indicatorEnabled = indicatorEnabled,
+                                indicatorBlocked = indicatorEnabled && !canPostNotifications,
+                                modeSupported = SnoozeMode.isSupported(),
+                                modeEnabled = modeEnabled,
+                                modeBlocked = modeEnabled && !hasPolicyAccess,
+                                modeName = modeName,
+                                followBedtime = followBedtime,
+                                bedtimeReady = bedtimeReady,
+                                bedtimeStatus = bedtimeStatus,
+                                appearance = appearance ?: Appearance(),
+                            ),
+                        actions =
+                            SettingsActions(
+                                onToastEnabledChange = { enabled ->
+                                    app.appScope.launch { repository.setToastEnabled(enabled) }
+                                    // Android shows no toasts from an app in the background without it.
+                                    if (enabled) ensureCanPostNotifications(fromSettingsItem = true)
+                                },
+                                onIndicatorEnabledChange = { enabled ->
+                                    app.appScope.launch { repository.setIndicatorEnabled(enabled) }
+                                    if (enabled) ensureCanPostNotifications(fromSettingsItem = true)
+                                },
+                                onModeEnabledChange = { enabled ->
+                                    app.appScope.launch {
+                                        repository.setModeEnabled(enabled)
+                                        if (!enabled) {
+                                            // Wait until everyone sees "off", so nothing recreates the mode.
+                                            repository.cueSettings.first { it?.mode == false }
+                                            SnoozeMode.remove(app)
+                                            app.refreshSnoozeCues() // In case it was switched on again meanwhile.
+                                        }
                                     }
-                                }
-                                // Normally already granted together with notification access.
-                                if (enabled && !SnoozeMode.hasAccess(context)) openPolicyAccessSettings(context)
-                            },
-                            onModeNameSave = { name ->
-                                app.appScope.launch {
-                                    repository.setModeName(name)
-                                    SnoozeMode.rename(app, name)
-                                    app.refreshSnoozeCues()
-                                }
-                            },
-                            onOpenModeSettings = { SnoozeMode.openSettings(context) },
-                            onFollowBedtimeChange = { enabled ->
-                                app.appScope.launch {
-                                    repository.setFollowBedtime(enabled)
-                                    BedtimeMonitor.read(app)
-                                }
-                            },
-                            onBedtimeCheckNow = {
-                                bedtimeReady = BedtimeMonitor.hasPermissions(context)
-                                app.appScope.launch { BedtimeMonitor.read(app) }
-                            },
-                            onThemeModeChange = { mode -> app.appScope.launch { repository.setThemeMode(mode) } },
-                            onDynamicColorChange = { enabled -> app.appScope.launch { repository.setDynamicColor(enabled) } },
-                        ),
-                    onBack = ::pop,
-                )
+                                    // Normally already granted together with notification access.
+                                    if (enabled && !SnoozeMode.hasAccess(context)) openPolicyAccessSettings(context)
+                                },
+                                onModeNameSave = { name ->
+                                    app.appScope.launch {
+                                        repository.setModeName(name)
+                                        SnoozeMode.rename(app, name)
+                                        app.refreshSnoozeCues()
+                                    }
+                                },
+                                onOpenModeSettings = { SnoozeMode.openSettings(context) },
+                                onFollowBedtimeChange = { enabled ->
+                                    app.appScope.launch {
+                                        repository.setFollowBedtime(enabled)
+                                        BedtimeMonitor.read(app)
+                                    }
+                                },
+                                onBedtimeCheckNow = {
+                                    bedtimeReady = BedtimeMonitor.hasPermissions(context)
+                                    app.appScope.launch { BedtimeMonitor.read(app) }
+                                },
+                                onThemeModeChange = { mode -> app.appScope.launch { repository.setThemeMode(mode) } },
+                                onDynamicColorChange = { enabled -> app.appScope.launch { repository.setDynamicColor(enabled) } },
+                            ),
+                        onBack = ::pop,
+                    )
+                }
             }
         }
     }
@@ -255,14 +267,24 @@ private fun openAppNotificationSettings(context: Context) {
     }
 }
 
-/** Re-checked every time the app resumes, e.g. when returning from the system settings. */
+/**
+ * Runs [check] each time the app comes back: from the system settings, or next to them on a split
+ * screen, where the app never pauses but does get the focus again.
+ */
+@Composable
+private fun OnResumeOrFocus(check: () -> Unit) {
+    val focused = LocalWindowInfo.current.isWindowFocused
+    LifecycleResumeEffect(focused) {
+        check()
+        onPauseOrDispose { }
+    }
+}
+
+/** Re-checked every time the app comes back, e.g. when returning from the system settings. */
 @Composable
 fun rememberNotificationAccessGranted(): Boolean {
     val context = LocalContext.current
     var granted by remember { mutableStateOf(NotificationAccess.isGranted(context)) }
-    LifecycleResumeEffect(Unit) {
-        granted = NotificationAccess.isGranted(context)
-        onPauseOrDispose { }
-    }
+    OnResumeOrFocus { granted = NotificationAccess.isGranted(context) }
     return granted
 }

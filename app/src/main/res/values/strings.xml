@@ -41,6 +41,7 @@
     <string name="bedtime_setup_title">One-time setup</string>
     <string name="bedtime_setup">Repeat this after reinstalling Snoozer. Updates keep the permissions.</string>
     <string name="bedtime_copy">Copy commands</string>
+    <string name="bedtime_copied">Commands copied</string>
     <string name="bedtime_check_now">Check now</string>
     <string name="bedtime_status_needs_setup">Setup needed: follow the steps under One-time setup.</string>
     <string name="bedtime_status_unreadable">Can\'t read the Bedtime status on this phone.</string>

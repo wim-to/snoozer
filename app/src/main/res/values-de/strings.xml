@@ -35,6 +35,7 @@
     <string name="bedtime_setup_title">Einmalige Einrichtung</string>
     <string name="bedtime_setup">Wiederhole das nach einer Neuinstallation von Snoozer. Bei Updates bleiben die Berechtigungen erhalten.</string>
     <string name="bedtime_copy">Befehle kopieren</string>
+    <string name="bedtime_copied">Befehle kopiert</string>
     <string name="bedtime_check_now">Jetzt prüfen</string>
     <string name="bedtime_status_needs_setup">Einrichtung nötig: Folge den Schritten unter „Einmalige Einrichtung“.</string>
     <string name="bedtime_status_unreadable">Der Schlafenszeitstatus kann auf diesem Smartphone nicht gelesen werden.</string>
