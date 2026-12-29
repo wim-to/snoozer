@@ -72,9 +72,9 @@ class SnoozerApp : Application() {
     fun refreshSnoozeCues() {
         // Not read yet is not "off": acting on it would take the notification away for a moment.
         if (repository.snoozeEnabled.value == null) return
-        SnoozeIndicator.update(this, indicatorWanted())
-        // Until the settings are read, leave the mode as it is (see SnoozeRepository.modeSettings).
+        // The same for the settings (see SnoozeRepository.modeSettings).
         val (modeEnabled, modeName) = repository.modeSettings.value ?: return
+        SnoozeIndicator.update(this, indicatorWanted())
         SnoozeMode.apply(
             this,
             enabled = modeEnabled,

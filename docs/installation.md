@@ -10,7 +10,7 @@
 | Git | any | |
 | adb (Platform-Tools) | optional | Only for `installDebug` and the Follow Bedtime permissions |
 
-Gradle 9.8.1 is downloaded by the wrapper. No environment variables, database or external services are needed.
+Gradle 9.9.4 is downloaded by the wrapper. No environment variables, database or external services are needed.
 
 ## 1. Clone the repo
 
@@ -57,7 +57,7 @@ To test a pull request without building, open it on GitHub › **Checks** › **
 
 ## 5. Grant notification access
 
-Open Snoozer and tap **Allow access** under the toggle. On Android 13+ sideloaded installs can show the switch greyed out; enable **App info › ⋮ › Allow restricted settings** first. Debug builds installed from Android Studio or adb are usually not restricted.
+Open Snoozer and tap **Allow access** under the toggle. On Android 13+ sideloaded installs can show the switch grayed out: tap it once and close the message, then choose **App info › ⋮ › Allow restricted settings**. Debug builds installed from Android Studio or adb are usually not restricted.
 
 ## Verify it works
 
@@ -97,8 +97,6 @@ One-time setup, so only `main` can be signed with the real key:
 | `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
 | `ANDROID_KEY_ALIAS` | Key alias |
 | `ANDROID_KEY_PASSWORD` | Key password |
-
-The same names without the `ANDROID_` prefix are also accepted, because earlier releases used them.
 
 ## Making a release
 

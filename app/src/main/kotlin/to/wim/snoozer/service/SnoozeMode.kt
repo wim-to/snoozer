@@ -137,7 +137,7 @@ object SnoozeMode {
 
     /**
      * Renames the mode. Called only when the user saves a new name in Snoozer; Android keeps a
-     * name the user set in Settings › Modes, in which case this has no effect.
+     * name the user set in Settings › Modes, in which case this has no effect. Follow it with [apply].
      */
     @Synchronized
     fun rename(
@@ -159,6 +159,8 @@ object SnoozeMode {
             val (id, rule) = manager.automaticZenRules.entries.firstOrNull() ?: return
             if (rule.name != name) {
                 manager.updateAutomaticZenRule(id, AutomaticZenRule.Builder(rule).setName(name).build())
+                // Android switches a mode off when its app changes it, so the next [apply] sends the state again.
+                lastActive = null
             }
         } catch (error: RuntimeException) {
             Log.w("Snoozer", "Could not rename the Snoozer mode", error)

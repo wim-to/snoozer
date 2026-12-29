@@ -1,3 +1,29 @@
+# Findings: Snoozer, 2026-12-29 (eleventh full audit)
+
+Four new reviewers (snoozing core, the rest of the app, security and CI, screens and text) who didn't see the
+earlier lists. Nothing Critical or High.
+
+| Id | Area | Title | Severity | Evidence | Status | Where |
+| --- | --- | --- | --- | --- | --- | --- |
+| S-69 | bug | Android 11 to 13: the summary Android makes for an app's loose notifications could come back empty and stay | Medium | CONFIRMED in Android's source, test | FIXED, to be tried on a phone | `EmptyHeaders`, `SnoozeListenerService` |
+| S-70 | bug | Renaming the mode while snoozing switched the mode off until the next snooze | Medium | CONFIRMED in Android's source (`populateZenRule`) | FIXED, to be tried on a phone | `SnoozeMode.rename` |
+| S-71 | text | "Switch grayed out?" left out that the switch must be tapped first; without that Android doesn't offer "Allow restricted settings" | Medium | CONFIRMED in the source of Android's settings | FIXED | strings, docs |
+| S-25 | CI | Actions in the release job were pinned by tag | Medium | CONFIRMED (zizmor) | FIXED: pinned by commit, Dependabot waits 7 days | workflows |
+| S-72 | bug | Refusing the notification permission once opened Android's settings at once | Low | CONFIRMED | FIXED | `SnoozerNavigation` |
+| S-73 | bug | The persistent notification could disappear for a moment when the app starts | Low | CONFIRMED, code path | FIXED | `SnoozerApp` |
+| S-74 | visual | Done on the keyboard didn't close it; "Get Tasker" stayed after installing Tasker | Low | CONFIRMED | FIXED | `SettingsScreen` |
+| S-75 | text | Guide spoke of a list that isn't shown; wrong German switch label; Spanish and Italian terms | Low | CONFIRMED | FIXED | strings |
+| S-76 | docs | Privacy policy and docs left out some stored values and named old versions | Low | CONFIRMED | FIXED | `PRIVACY.md`, docs |
+| S-77 | bug | A key tidied away above 1000 isn't stored again while the app keeps running | Low | CONFIRMED, rare | OPEN | `SnoozedKeys` |
+| S-78 | bug | Who snoozes every day never reaches the end of the 7 days waiting, so leftover keys stay until there are 1000 | Low | CONFIRMED | OPEN: harmless | `SnoozeRepository.setSnooze` |
+| S-79 | bug | A mode switched off and on again in Android's settings while snoozing stays off until the next snooze | Low | CONFIRMED in Android's source | OPEN | `SnoozeMode` |
+| S-80 | bug | After a language change some texts stay in the old language until the app restarts | Low | CONFIRMED | OPEN | `SnoozerApp` |
+| S-81 | visual | Dark mode on its side: the text over the glow drops to 3.5:1 for part of the animation | Low | Calculated | OPEN | `SnoozeGlow` |
+| S-82 | visual | German access title breaks on narrow phones; no feedback after copying on Android 11 and 12; Settings forgets its scroll position | Low | CONFIRMED | OPEN | several |
+| S-83 | CI | The release prints the certificate's fingerprint but doesn't compare it | Low | CONFIRMED | OPEN | `release.yml` |
+
+Known and unchanged: S-1, S-59, S-60.
+
 # Findings: Snoozer, 2026-12-27 (seventh full audit)
 
 | Id | Area | Title | Severity | Evidence | Status | Where |

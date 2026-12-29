@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -25,6 +26,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,6 +68,7 @@ fun SnoozerNavigation(
     val appearance by repository.appearance.collectAsStateWithLifecycle()
     val accessGranted = rememberNotificationAccessGranted()
     val context = LocalContext.current
+    val activity = LocalActivity.current
     var canPostNotifications by remember { mutableStateOf(SnoozeIndicator.canPost(context)) }
     var hasPolicyAccess by remember { mutableStateOf(SnoozeMode.hasAccess(context)) }
     var bedtimeReady by remember { mutableStateOf(BedtimeMonitor.hasPermissions(context)) }
@@ -85,7 +88,10 @@ fun SnoozerNavigation(
             canPostNotifications = SnoozeIndicator.canPost(context)
             app.refreshSnoozeCues()
             // The system stops showing the dialog after two refusals; then only Settings can help.
-            if (!granted && openSettingsIfDenied) openAppNotificationSettings(context)
+            val canAskAgain =
+                activity != null &&
+                    ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)
+            if (!granted && openSettingsIfDenied && !canAskAgain) openAppNotificationSettings(context)
         }
 
     fun ensureCanPostNotifications(fromSettingsItem: Boolean) {
@@ -201,6 +207,7 @@ fun SnoozerNavigation(
                                 app.appScope.launch {
                                     repository.setModeName(name)
                                     SnoozeMode.rename(app, name)
+                                    app.refreshSnoozeCues()
                                 }
                             },
                             onOpenModeSettings = { SnoozeMode.openSettings(context) },

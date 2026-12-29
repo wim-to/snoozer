@@ -1,5 +1,12 @@
 # Technical decisions
 
+## 2026-12-29: Fixes from the eleventh full audit
+
+- **An empty summary made by Android itself is removed too** (Android 11 to 13). It only ever holds the app's
+  icon, so once nothing is in its group it is certainly empty.
+- **GitHub Actions are pinned to a commit** instead of a version tag, which its owner can move. Dependabot
+  still updates them, a week after a new version appears.
+
 ## 2026-12-25: A header's group is the one its app gave it
 
 - **The check for empty headers no longer uses Android's own grouping.** Android 16 and later can move a

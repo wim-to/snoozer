@@ -4,7 +4,7 @@
 
 1. Open Snoozer and tap **Allow access** under the toggle.
 2. In the system screen, switch Snoozer on and confirm.
-3. If the switch is greyed out (Android 13+, apps installed outside a store), tap **Open App info** in the guide. Then choose **⋮ › Allow restricted settings** and try again.
+3. If the switch is grayed out (Android 13+, apps installed outside a store), tap it once and close the message: only then does Android offer the way around it. Then tap **Open App info** in the guide, choose **⋮ › Allow restricted settings** and try again.
 4. Back in Snoozer, the guide shows **You're all set**.
 
 Without access, the tile and shortcut open this guide instead of toggling.
@@ -84,7 +84,7 @@ Contract details: [api.md](api.md).
 
 | Problem | Fix |
 |---|---|
-| Notification access switch grayed out | **App info › ⋮ › Allow restricted settings**, then retry |
+| Notification access switch grayed out | Tap the switch once and close the message, then **App info › ⋮ › Allow restricted settings**, then retry |
 | Some notifications stay | They are non-clearable (calls, media, navigation) and are left alone by design. A notification that shares a group with a call or player can stay too |
 | Tile says "Setup needed" or opens the guide | Notification access was revoked; grant it again |
 | Toast or persistent notification doesn't appear | Allow notifications for Snoozer (Android 13+); the setting opens the right screen if they are blocked |
