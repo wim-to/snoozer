@@ -1,9 +1,12 @@
 # Technical decisions
 
-## 2026-12-29: Fixes from the eleventh full audit
+## 2026-12-29: Fixes from the eleventh and twelfth full audits
 
 - **An empty summary made by Android itself is removed too** (Android 11 to 13). It only ever holds the app's
   icon, so once nothing is in its group it is certainly empty.
+- **One toast per burst, after half a second.** Android refuses an app's fourth toast within 20 seconds, so
+  replacing the toast for each notification left nothing on the screen.
+- **A snooze Bedtime started stays Bedtime's** when Follow Bedtime is switched off and on again meanwhile.
 - **GitHub Actions are pinned to a commit** instead of a version tag, which its owner can move. Dependabot
   still updates them, a week after a new version appears.
 

@@ -56,8 +56,9 @@ crash-reporting SDKs, and cannot send data anywhere.
 
 ## Follow Bedtime (optional)
 
-If you grant the two permissions for **Follow Bedtime** with adb and switch it on, Snoozer asks
-Android, on your device, for the state of its notification service. That report holds more than
+If you grant the two permissions for **Follow Bedtime** with adb, Snoozer asks Android, on your
+device, for the state of its notification service: while Follow Bedtime is on, and when you open
+Snoozer's settings, to show whether Bedtime is on. That report holds more than
 the modes (among other things, which apps posted notifications). Snoozer only looks at the list
 of active modes in it to see whether Bedtime is on; nothing from it is stored or sent anywhere.
 

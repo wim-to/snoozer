@@ -23,6 +23,7 @@ A few things to know:
 - **Clear all** in Android's notification shade also throws away everything that is snoozed. Android does that itself; Snoozer can't bring those back.
 - Unsnooze before you uninstall Snoozer, clear its storage or take away its notification access. Otherwise what is snoozed stays hidden for up to 7 days. Only when you took away access can you still get it back sooner: allow access again and unsnooze.
 - If one app has more than 45 notifications (20 on Android 11), the newest come back first. The rest follow as you dismiss some of them, because Android throws away what an app has too many of. Dismiss them one by one: **Clear all** would throw away the rest too.
+- From Android 15 on, Android may throw away a notification that is more than 14 days old when it comes back. So don't leave snoozing on for more than two weeks if you want everything back.
 
 Android can hold 500 snoozed notifications. Snoozer stops at 400, because at 500 nothing can be brought back early; from then on new notifications stay visible.
 

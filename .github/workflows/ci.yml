@@ -1,4 +1,4 @@
-# Checks every change: unit tests, lint, debug + release builds.
+# Checks every change: debug + release builds, and unit tests and lint (pull requests from claude/ branches skip those).
 # The debug APK is attached to each run so a pull request can be tested on a phone.
 name: CI
 

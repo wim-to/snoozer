@@ -30,7 +30,7 @@ No component calls another to "snooze now". They change state, and the listener 
 | `SnoozeListenerService` | `service/SnoozeListenerService.kt` | The `NotificationListenerService`. Snoozes active and incoming notifications while the switch is on, restores them when it turns off, reposts the indicator if swiped away, and runs the Follow Bedtime watch. |
 | `SnoozeIndicator` / `UnsnoozeReceiver` | `service/SnoozeIndicator.kt` | Optional silent, ongoing "Snoozing notifications" notification with an **Unsnooze** action (a plain notification, not a foreground service). |
 | `SnoozeMode` | `service/SnoozeMode.kt` | Optional Android 15+ `AutomaticZenRule` that is activated while snoozing, so users can attach system mode effects (dim wallpaper, dark theme). |
-| `SnoozeToaster` | `service/SnoozeToaster.kt` | Optional "Notification from *app* snoozed" toasts, merged per 2-second burst. |
+| `SnoozeToaster` | `service/SnoozeToaster.kt` | Optional "Notification from *app* snoozed" toasts, collected for half a second into one toast. |
 | `NotificationAccess` | `service/NotificationAccess.kt` | Checks the notification-listener grant and deep-links to the most specific settings screen available. |
 | `BedtimeMonitor` / `BedtimeParser` / `ProtoReader` | `bedtime/` | Experimental: runs `dumpsys notification --proto` and checks whether Pixel's Bedtime ("winddown") rule is among the active zen rules. |
 | `SnoozeTileService` | `tile/` | Toggleable Quick Settings tile; opens the access guide when access is missing. |
@@ -69,7 +69,7 @@ Persisting the keys is what lets a restore work after the process was killed whi
 
 ### Persistent notification and mode
 
-`SnoozerApp.refreshSnoozeCues()` is the single place that reconciles the optional cues with current state. It runs when the switch or the relevant settings change, and on every `MainActivity` resume because permissions may have changed in system Settings meanwhile. `SnoozeMode` caches the last rule id and state so it writes to the zen configuration only when something actually changes.
+`SnoozerApp.refreshSnoozeCues()` is the single place that reconciles the optional cues with current state. It runs when the switch or the relevant settings change, and on every `MainActivity` resume because permissions may have changed in system Settings meanwhile. `SnoozeMode` remembers the last rule id and state and asks Android whether that still holds, so it writes to the zen configuration only when something changed (Android forgets the state when the user edits the mode).
 
 ### Follow Bedtime
 

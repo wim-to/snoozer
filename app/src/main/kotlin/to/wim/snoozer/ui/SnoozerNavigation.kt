@@ -12,6 +12,8 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -135,6 +138,8 @@ fun SnoozerNavigation(
     val axisOffset = with(LocalDensity.current) { 30.dp.roundToPx() }
     AnimatedContent(
         targetState = backStack.last(),
+        // Between two screens nothing covers the window, whose color follows the phone's theme, not the app's.
+        modifier = Modifier.background(MaterialTheme.colorScheme.surface),
         transitionSpec = {
             Motion.sharedAxisX(forward = targetState.depth > initialState.depth, offsetPx = axisOffset)
         },
@@ -195,7 +200,7 @@ fun SnoozerNavigation(
                                     repository.setModeEnabled(enabled)
                                     if (!enabled) {
                                         // Wait until everyone sees "off", so nothing recreates the mode.
-                                        repository.modeSettings.first { it?.first == false }
+                                        repository.cueSettings.first { it?.mode == false }
                                         SnoozeMode.remove(app)
                                         app.refreshSnoozeCues() // In case it was switched on again meanwhile.
                                     }

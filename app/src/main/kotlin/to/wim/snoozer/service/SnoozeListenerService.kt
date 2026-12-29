@@ -649,10 +649,13 @@ class SnoozeListenerService : NotificationListenerService() {
             pm.getApplicationLabel(info)
         } catch (_: PackageManager.NameNotFoundException) {
             // Package visibility may hide the app; the posting app's info travels with the notification.
-            BundleCompat
-                .getParcelable(sbn.notification.extras, EXTRA_APP_INFO, ApplicationInfo::class.java)
-                ?.loadLabel(pm)
-                ?: sbn.packageName
+            try {
+                BundleCompat
+                    .getParcelable(sbn.notification.extras, EXTRA_APP_INFO, ApplicationInfo::class.java)
+                    ?.loadLabel(pm)
+            } catch (_: RuntimeException) {
+                null // An app can pack something unreadable in there.
+            } ?: sbn.packageName
         }
     }
 

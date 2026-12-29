@@ -142,14 +142,20 @@ class SnoozeRepository internal constructor(
             .distinctUntilChanged()
             .stateIn(scope, SharingStarted.Eagerly, "")
 
+    data class CueSettings(
+        val indicator: Boolean,
+        val mode: Boolean,
+        val modeName: String,
+    )
+
     /**
-     * The mode switch and name together, null until the settings file has been read. What applies
-     * the mode waits for this: acting on the not-yet-loaded "off" would switch the user's mode off
-     * for a moment each time the app starts.
+     * What to show while snoozing, null until the settings file has been read. What applies it
+     * waits for this: acting on the not-yet-loaded "off" would take the persistent notification
+     * and the user's mode away for a moment each time the app starts.
      */
-    val modeSettings: StateFlow<Pair<Boolean, String>?> =
+    val cueSettings: StateFlow<CueSettings?> =
         settings
-            .map { (it[MODE_ENABLED] ?: false) to it[MODE_NAME].orEmpty() }
+            .map { CueSettings(it[INDICATOR_ENABLED] ?: false, it[MODE_ENABLED] ?: false, it[MODE_NAME].orEmpty()) }
             .distinctUntilChanged()
             .stateIn(scope, SharingStarted.Eagerly, null)
 
@@ -167,9 +173,9 @@ class SnoozeRepository internal constructor(
     suspend fun setFollowBedtime(enabled: Boolean) {
         dataStore.edit {
             it[FOLLOW_BEDTIME] = enabled
-            // Start fresh: the first check after enabling counts as a change.
+            // Start fresh: the first check after enabling counts as a change. A snooze that Bedtime
+            // started stays its own, so switched off and on again it still ends with Bedtime.
             it.remove(BEDTIME_LAST_ACTIVE)
-            it.remove(BEDTIME_SNOOZED)
         }
     }
 

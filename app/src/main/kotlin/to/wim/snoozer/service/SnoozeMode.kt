@@ -69,8 +69,10 @@ object SnoozeMode {
             // Every write changes the Do Not Disturb configuration (and wakes automation apps
             // watching it), so only send the state when it actually changes.
             val on = enabled && active
-            if (id == lastRuleId && on == lastActive) return
             val state = if (on) Condition.STATE_TRUE else Condition.STATE_FALSE
+            // Android forgets the state when the user edits the mode or switches it off and on, so ask.
+            // A mode the user stopped by hand stays stopped: Android keeps that until the state is false.
+            if (id == lastRuleId && on == lastActive && manager.getAutomaticZenRuleState(id) == state) return
             manager.setAutomaticZenRuleState(
                 id,
                 Condition(CONDITION_ID, context.getString(R.string.mode_trigger_description), state),

@@ -46,7 +46,7 @@ cd snoozer
 | Storage | Jetpack DataStore (Preferences) |
 | Platform APIs | `NotificationListenerService`, `TileService`, `AutomaticZenRule` (modes), app shortcuts, Locale/Tasker plug-in intents |
 | Build | Gradle 9.9 (Kotlin DSL, version catalog), AGP 9.5, R8 |
-| CI/CD | GitHub Actions: tests, lint and an installable debug APK on every pull request; versioned, signed release APKs; Dependabot |
+| CI/CD | GitHub Actions: an installable debug APK on every pull request, tests and lint on `main` and on pull requests from others; versioned, signed release APKs; Dependabot |
 | Tests | JUnit 4 (JVM unit tests) |
 
 ## Quick installation

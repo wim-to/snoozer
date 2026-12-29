@@ -1,3 +1,11 @@
+# Full audit of Snoozer, 2026-12-29 (twelfth round)
+
+By four other new reviewers. **Nothing Critical or High: two clean rounds in a row, so the rounds stop here.** Six Medium: four fixed, one
+documented because it is Android's own limit, one left as a proposal. See `findings.md` (S-84 to S-92). Nothing ran on a phone.
+
+**Proposal for S-67:** store until when each remembered key can still count for Android's limit. It takes a restart plus some 500
+different notifications within a week. It changes what is stored, and two earlier attempts at a simpler rule made things worse, so it is not done here.
+
 # Full audit of Snoozer, 2026-12-29 (eleventh round)
 
 The first of a new series, after version 1.11.3, by four new reviewers. **Nothing Critical or High.** Four Medium, all fixed; of the
